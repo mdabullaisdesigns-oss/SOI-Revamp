@@ -264,7 +264,7 @@ body:not(.soi-home) .soi-menubar { background: #FBFAF6; }
 .soi-guide-txt { padding: 16px 18px 20px; } .soi-guide-txt b { display: block; } .soi-guide-txt small { display: block; margin-top: 4px; font-size: 13px; color: #53656D; }
 .soi-topics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
 .soi-topic { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 16px; overflow: hidden; text-decoration: none; }
-.soi-topic .soi-ph { position: absolute; inset: 0; transition: transform .4s; } .soi-topic:hover .soi-ph { transform: scale(1.05); }
+.soi-topic .soi-ph { position: absolute; inset: 0; transition: transform .4s; } .soi-topic:hover .soi-ph { transform: none; }
 .soi-topic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(23, 58, 72, .55), rgba(23, 58, 72, 0) 55%); }
 .soi-topic b { position: absolute; left: 14px; top: 14px; right: 10px; z-index: 1; color: #fff; font-family: var(--soi-display); font-weight: 700; font-size: clamp(1rem, 1.7vw, 1.375rem); text-shadow: 0 1px 8px rgba(0, 0, 0, .35); }
 .soi-getapp { background: var(--soi-teal-dark); border-radius: 28px; padding: 48px; display: flex; gap: 40px; align-items: center; flex-wrap: wrap; color: #fff; }
@@ -1102,9 +1102,9 @@ svg.soi-fi.soi-fi-st, .soi-menu-list svg.soi-fi-st, .soi-menu-ico svg.soi-fi-st,
 @media (hover: none) { .soi-icard-no { opacity: 1; transform: none; } }
 .soi-icard-sub { display: none; }
 /* list view L3: cover + month (red line) + number of articles; the year stays on top while its issues scroll */
-.soi-arch[data-view="list"] .soi-year > .soi-h-row { position: sticky; top: 64px; z-index: 5; margin: 0 -12px 12px; padding: 10px 16px; border-radius: 14px; background: #204E60; }
-.soi-arch[data-view="list"] .soi-year > .soi-h-row .soi-h, .soi-arch[data-view="list"] .soi-year > .soi-h-row span { color: #fff; margin: 0; }
-.soi-arch[data-view="list"] .soi-year > .soi-h-row .soi-h::after { display: none; }
+.soi-arch .soi-year > .soi-h-row { position: sticky; top: 64px; z-index: 5; margin: 0 -12px 12px; padding: 10px 16px; border-radius: 14px; background: #204E60; }
+.soi-arch .soi-year > .soi-h-row .soi-h, .soi-arch .soi-year > .soi-h-row span { color: #fff; margin: 0; }
+.soi-arch .soi-year > .soi-h-row .soi-h::after { display: none; }
 .soi-arch[data-view="list"] .soi-covers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .soi-arch[data-view="list"] .soi-icard { display: grid; grid-template-columns: 92px 1fr; grid-template-rows: auto 1fr; column-gap: 16px; padding: 12px; background: #fff; border: 1px solid var(--soi-line); border-radius: 16px; align-items: start; }
 .soi-arch[data-view="list"] .soi-icard-link { display: contents; }
@@ -1123,7 +1123,7 @@ svg.soi-fi.soi-fi-st, .soi-menu-list svg.soi-fi-st, .soi-menu-ico svg.soi-fi-st,
 .soi-arch[data-view="list"] .soi-icard-act { flex-wrap: nowrap; }
 .soi-arch[data-view="list"] .soi-icard-act .soi-ib-main { flex: 0 1 auto; flex-basis: auto; }
 .soi-arch[data-view="list"] .soi-icard-act .soi-ib:not(.soi-ib-main) { flex: 0 0 auto; }
-@media (max-width: 600px) { .soi-arch[data-view="list"] .soi-year > .soi-h-row { margin-left: 0; margin-right: 0; } }
+@media (max-width: 600px) { .soi-arch .soi-year > .soi-h-row { margin-left: 0; margin-right: 0; } }
 .soi-arch { overflow-x: clip; }
 
 /* home: your reading */
@@ -1205,8 +1205,13 @@ svg.soi-fi.soi-fi-st, .soi-menu-list svg.soi-fi-st, .soi-menu-ico svg.soi-fi-st,
 @keyframes soiQswap { from { opacity: 0; transform: translateY(8px); } }
 @media (max-width: 640px) { .soi-q2-act.is-big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .soi-q2-act.is-big button { justify-content: center; padding: 0 8px; } }
 /* Your reading: sample view for new readers */
-.soi-you-demo { margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; color: #53656D; display: flex; gap: 8px; align-items: flex-start; }
-.soi-you-demo::before { content: "Sample"; flex: none; padding: 2px 8px; border-radius: 99px; background: #F3EBC0; color: #6E6420; font-weight: 800; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; }
+.soi-you-demo { display: flex; align-items: center; gap: 16px; margin: 0 0 18px; padding: 16px 18px; border-radius: 18px; background: #FBF7DF; border: 1px solid #EFE6B0; }
+.soi-you-demo[hidden] { display: none; }
+.soi-you-demo p { flex: 1; margin: 0; font-size: 13.5px; line-height: 1.55; color: #4A5A60; }
+.soi-you-demo p b { display: block; margin-bottom: 2px; font-family: var(--soi-display); font-weight: 400; font-size: 1.1rem; color: #173A48; }
+.soi-you-demo .soi-ib { flex: none; }
+@media (max-width: 520px) { .soi-you-demo { flex-direction: column; align-items: stretch; text-align: left; } .soi-you-demo .soi-ib { justify-content: center; } }
+.soi-you.is-demo .soi-you-card { opacity: .92; }
 /* OTP box: a sensible size on every screen */
 .soi-cf-code { font-size: 20px !important; letter-spacing: 6px; width: 100%; max-width: 190px !important; height: 50px; padding: 0 10px !important; box-sizing: border-box; font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) { .soi-cf-code { max-width: 170px !important; height: 46px; font-size: 18px !important; letter-spacing: 5px; } }
@@ -1226,3 +1231,13 @@ svg.soi-fi.soi-fi-st, .soi-menu-list svg.soi-fi-st, .soi-menu-ico svg.soi-fi-st,
 .soi-invite-ph { height: 110px; }
 /* covers appear at once: no slow fade */
 .soi-cover > img { transition: opacity .15s ease; }
+
+/* grid view too: the year stays on top while its covers scroll */
+.soi-arch .soi-year { overflow: visible; }
+/* quote of the day: a labelled "Another quote" pill top right, room between the quote and its buttons */
+.soi-q2-rand { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; top: 16px; right: 16px; z-index: 3; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px 0 10px; border-radius: 99px; background: rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; font: 700 13px var(--soi-body, "Plus Jakarta Sans"), sans-serif; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+.soi-q2-rand svg { width: 19px; height: 19px; fill: currentColor; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.soi-q2-rand:hover, .soi-q2-rand:focus-visible { background: var(--soi-crimson); box-shadow: none; }
+.soi-qotd-spot.is-swap .soi-q2-rand svg { transform: rotate(360deg); }
+.soi-qotd-spot .soi-q2-spot-in { padding-top: 66px; }
+.soi-qotd-spot .soi-q2-act.is-big { margin-top: 28px; gap: 10px; }

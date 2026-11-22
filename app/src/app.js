@@ -143,7 +143,7 @@
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg>'
   };
   var LOGO = '<img src="/assets/brand/Peogen-logo.png" alt="" width="470" height="453"><span class="soi-app-logo-rule"></span><img src="/assets/brand/soi-mark-white.svg" alt="Spirit of Islam" width="790" height="511">';
-  IC.menu = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  IC.menu = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h11M4 17h16"/></svg>';
   IC.archive = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h3.2v16H4zM9.4 4h3.2v16H9.4zM14.6 5.1l3.1-.8 3.8 15-3.1.8z"/></svg>';
   IC.gem = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11l4 5.5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9 3.5 7.5 9 12 20.5 16.5 9 15 3.5"/></svg>';
   IC.close = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -167,10 +167,11 @@
       var t = document.createElement('div'), out = ''; t.innerHTML = h;
       var f = $('a[href^="/issues/"]', t); if (f) $('#soi-app-dl', d).setAttribute('href', f.getAttribute('href'));
       Array.prototype.forEach.call(t.querySelectorAll('.soi-foot2-col'), function (c) {   /* every footer column except "Read" (already above) */
-        var hh = $('h2', c); if (hh && /^read$/i.test(hh.textContent.trim())) return;
+        var hh = $('h2', c); if (hh && /^(read|more from cps|follow|follow us)$/i.test(hh.textContent.trim())) return;
+        if ($('.soi-soc', c)) return;
         out += '<div class="soi-app-dg' + ($('.soi-soc', c) ? ' is-soc' : '') + '">' + c.innerHTML + '</div>';
       });
-      $('.soi-app-drawer-more', d).innerHTML = out;
+      $('.soi-app-drawer-more', d).innerHTML = out + '<a class="soi-app-dcredit" href="#designer"><small>Design &amp; development</small><b>Md Abullais</b><span aria-hidden="true">›</span></a>';
     }).catch(function () {});
     /* Popshot-style: the page slides right and shrinks into a card; the menu sits behind it */
     function shell() {
@@ -228,6 +229,16 @@
 
   /* ---------- sharing and links that open the app ---------- */
   var Share = plugin('Share');
+  var FS = plugin('Filesystem');
+  if (Share && FS) window.soiShareImage = function (blob, name, text) {   /* picture + link through the phone's share sheet (WhatsApp, Status, …) */
+    var r = new FileReader();
+    r.onload = function () {
+      FS.writeFile({ path: name, data: String(r.result).split(',')[1], directory: 'CACHE' })
+        .then(function (w) { return Share.share({ text: text, files: [w.uri], dialogTitle: 'Share' }); })
+        .catch(function (e) { if (!/cancel/i.test(String(e && e.message))) Share.share({ text: text, dialogTitle: 'Share' }).catch(function () {}); });
+    };
+    r.readAsDataURL(blob);
+  };
   if (Share) window.soiNativeShare = function (title, url) { Share.share({ title: title, text: title + ' – Spirit of Islam', url: url, dialogTitle: 'Share' }).catch(function () {}); };
   var App = plugin('App');
   if (App && App.addListener) {

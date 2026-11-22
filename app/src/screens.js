@@ -32,15 +32,17 @@ window.soiScreens = function () {
   function readCount(i) { var r = S.store.read()[i.slug] || {}; return Object.keys(r).length; }
 
   /* ================= Home ================= */
-  var GREET = {
-    dawn: ['Assalamu alaikum. A peaceful morning to you', 'Good morning. Start the day with a reflection', 'A new morning, a new chance to grow'],
-    day: ['Assalamu alaikum. Welcome back', 'Good to see you again', 'Take a quiet moment with us today'],
-    eve: ['Good evening. Time to slow down and reflect', 'Assalamu alaikum. Unwind with a good read', 'An evening thought is waiting for you'],
-    night: ['Assalamu alaikum. A calm read before rest', 'Still awake? Here is something to reflect on', 'End the day with a peaceful thought']
+  var GREET = {                                          /* the heading already says good morning/evening; these add something new */
+    dawn: ['Start the day with one good thought.', 'A short read to set the tone of your day.', 'Morning is the best time to reflect. Today’s pick is ready.', 'Begin with gratitude; the rest follows.'],
+    day: ['A five-minute pause with a good read?', 'A thoughtful break in the middle of the day.', 'Something worth sharing is waiting for you.', 'Listen to an article while you work.'],
+    eve: ['Slow down with an article to unwind.', 'Let the day end on a reflective note.', 'A calm read after a long day.', 'An evening thought is waiting for you.'],
+    night: ['A peaceful thought before you rest.', 'Quiet hours are good for reflection.', 'Listen to an article and let the day settle.', 'One gentle read, then sleep well.']
   };
   function greeting() {
     var h = new Date().getHours(), set = h < 5 ? GREET.night : h < 12 ? GREET.dawn : h < 17 ? GREET.day : h < 21 ? GREET.eve : GREET.night;
     var k = Number(S.LS.get('soiGreetN', 0)) || 0; S.LS.set('soiGreetN', k + 1);
+    var p = S.store.progress();
+    if (p && p.title && k % 3 === 2) return 'Pick up “' + p.title + '” where you left off.';
     return set[k % set.length];
   }
   var QUICK = [
@@ -59,7 +61,7 @@ window.soiScreens = function () {
     var today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     root.innerHTML =
       '<section class="soi-h-sky" data-tod="' + tod + '"><span class="soi-h-orb" aria-hidden="true"></span><span class="soi-h-stars" aria-hidden="true">' + '<i></i>'.repeat(9) + '</span>' +
-      '<small>' + esc(today) + '</small><h1><span>' + part + ',</span>Assalamu alaikum</h1><p class="soi-app-greet">' + esc(greeting().replace(/^Assalamu alaikum\.\s*/, '')) + '</p>' +
+      '<small>' + esc(today) + '</small><h1><span>' + part + ',</span>Assalamu alaikum</h1><p class="soi-app-greet">' + esc(greeting()) + '</p>' +
       '<a class="soi-h-search" href="/search.html?focus=1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/></svg><span>Search articles, topics, Quran 51:56…</span></a></section>' +
       '<nav class="soi-app-quick" aria-label="Explore">' + QUICK.map(function (q) { return '<a href="' + q[1] + '"><span><svg viewBox="0 0 24 24" aria-hidden="true">' + q[2] + '</svg></span>' + q[0] + '</a>'; }).join('') + '</nav>' +
       '<div id="soi-app-cont"></div>' +
@@ -70,7 +72,7 @@ window.soiScreens = function () {
       '<div class="soi-you-card soi-you-prog"><h3>Your progress</h3><div class="soi-you-body"></div></div>' +
       '<div class="soi-you-card soi-you-sug"><h3>Suggested for you</h3><div class="soi-you-body"></div></div>' +
       '<div class="soi-you-card soi-you-mix"><h3>What you read</h3><div class="soi-you-body"></div></div></div></section>' +
-      '<div class="soi-app-hrow"><h2>Quote of the day</h2><a href="/quotes/">One at a time →</a></div>' +
+      '<div class="soi-app-hrow"><h2>Quote of the day</h2><a href="/quotes/">All quotes →</a></div>' +
       '<div class="soi-q2-spot soi-qotd-spot" id="soi-qotd-home"><div class="soi-q2-spot-in"><blockquote><p>&nbsp;</p></blockquote></div></div>' +
       '<div class="soi-app-hrow"><h2>How to use SOI</h2><a href="/index.html?welcome=1">Welcome tour</a></div>' +
       '<div class="soi-app-guides">' + GUIDES.map(function (g, k) { return '<div class="soi-app-guide"><span class="soi-ph soi-ph-wait soi-ph-' + k + '"></span><span class="soi-app-guide-play" aria-hidden="true">' + PLAY + '</span><b>' + esc(g) + '</b><small>Video coming soon</small></div>'; }).join('') + '</div>';
@@ -243,19 +245,28 @@ window.soiScreens = function () {
 
   /* ================= Profile (sample data) ================= */
   function profile() {
+    var signed = false; try { signed = !!localStorage.getItem('soi-signed-in'); } catch (e) {}
+    var P = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
     var tiles = [['Saved', '/saved.html', '<path d="M6 3h12v18l-6-4-6 4z"/>'], ['Downloads', '/saved.html#issues', '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'],
-      ['Quizzes', '', '<path d="M9 9a3 3 0 115 2c-1 .7-2 1.3-2 3M12 18h.01"/><circle cx="12" cy="12" r="9"/>'], ['Alerts', '', '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>']];
-    var rows = [['Reading theme & text size', ''], ['Notifications for new issues', ''], ['Downloads & storage', '/saved.html#issues'], ['How to use SOI', ''], ['About Spirit of Islam', '/about/our-mission/'], ['Rate the app', ''], ['Log out', '']];
-    root.innerHTML = '<h1 class="soi-app-h1">Profile</h1>' +
-      '<p class="soi-app-note">' + sample('Sample data') + ' Name, gems, rank and the dashboard show example figures. They become yours when sign-in is added.</p>' +
-      '<div class="soi-app-card"><div class="soi-app-who"><span class="soi-app-avatar" aria-hidden="true">' + SAMPLE.name.charAt(0) + '</span><span><b>Hi ' + SAMPLE.name + '!</b><a href="#" data-soon>Edit profile ›</a></span></div>' +
-      '<a class="soi-app-rank" href="/gems.html"><span>' + SAMPLE.gems.toLocaleString() + ' gems · <strong>Rank #' + SAMPLE.rankWeek + '</strong> this week</span><b>Leaderboard ›</b></a></div>' +
-      '<div class="soi-app-tiles">' + tiles.map(function (t) { return '<a class="soi-app-card" href="' + (t[1] || '#') + '"' + (t[1] ? '' : ' data-soon') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + t[2] + '</svg>' + t[0] + '</a>'; }).join('') + '</div>' +
-      '<div class="soi-app-card soi-app-dash"><div class="soi-app-dash-h"><h2>My reading</h2><span>This month</span></div><div class="soi-app-stats">' +
-      '<div class="is-main"><b>' + SAMPLE.streak + ' days</b><span>Reading streak</span></div><div><b>' + SAMPLE.finished + '</b><span>Articles finished</span></div>' +
-      '<div><b>' + SAMPLE.listened + '</b><span>Listened</span></div><div><b>' + SAMPLE.quiz + '</b><span>Average quiz score</span></div></div>' +
-      '<p class="soi-app-cap">Last 14 days</p><div class="soi-app-cal" role="img" aria-label="Reading streak calendar: 13 of the last 14 days">' + SAMPLE.days.map(function (d) { return '<span' + (d ? ' class="is-on"' : '') + '></span>'; }).join('') + '</div></div>' +
-      '<div class="soi-app-card soi-app-settings"><h2>Settings</h2>' + rows.map(function (r) { return '<a href="' + (r[1] || '#') + '"' + (r[1] ? '' : ' data-soon') + (r[0] === 'Log out' ? ' class="is-out"' : '') + '>' + esc(r[0]) + '<span aria-hidden="true">›</span></a>'; }).join('') + '</div>';
+      ['Quotes', '/quotes/', '<path d="M5 6.5A1.5 1.5 0 0 1 6.5 5h2A1.5 1.5 0 0 1 10 6.5V11c0 3.4-1.5 5.8-4.6 7.2M14 6.5A1.5 1.5 0 0 1 15.5 5h2A1.5 1.5 0 0 1 19 6.5V11c0 3.4-1.5 5.8-4.6 7.2"/>'], ['Gems', '/gems.html', '<path d="M6.5 3.5h11l4 5.5L12 20.5 2.5 9z"/><path d="M2.5 9h19"/>']];
+    var groups = [['Reading', [['Reading theme & text size', '', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/>'], ['Notifications for new issues', '', '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>'], ['Downloads & storage', '/saved.html#issues', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>']]],
+      ['Spirit of Islam', [['About Spirit of Islam', '/about/', '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'], ['How to use SOI', '', '<path d="M9 9a3 3 0 115 2c-1 .7-2 1.3-2 3M12 18h.01"/><circle cx="12" cy="12" r="9"/>'], ['Rate the app', '', '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'], ['Design & development · Md Abullais', '#designer', '<path d="m4 20 4-1L19 8l-3-3L5 16zM14 7l3 3"/>']]]];
+    if (signed) groups.push(['Account', [['Log out', '', '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>']]]);
+    var ph = window.soiNP ? window.soiNP('profile', 'land') : '/assets/photos/n/n12.webp';
+    root.innerHTML = '<section class="soi-pf-hero" style="background-image:url(' + ph + ')"><div class="soi-pf-hin">' +
+      '<span class="soi-app-avatar" aria-hidden="true">' + SAMPLE.name.charAt(0) + '</span><h1>' + (signed ? 'Hi ' + esc(SAMPLE.name) : 'Your profile') + '</h1>' +
+      '<p>' + (signed ? 'Reading since ' + SAMPLE.since : 'Sign in to keep your progress, saved articles and gems on every device.') + '</p>' +
+      (signed ? '' : '<a class="soi-pf-signin" href="/profile.html?signin=1">Sign in</a>') + '</div></section>' +
+      '<div class="soi-pf-body">' +
+      '<a class="soi-app-rank soi-pf-rank" href="/gems.html"><span class="soi-pf-gem">' + P('<path d="M6.5 3.5h11l4 5.5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9 3.5 7.5 9 12 20.5 16.5 9 15 3.5"/>') + '</span><span><b>' + SAMPLE.gems.toLocaleString() + ' gems</b><small>Rank #' + SAMPLE.rankWeek + ' this week</small></span><em>Leaderboard ›</em></a>' +
+      '<div class="soi-pf-tiles">' + tiles.map(function (t) { return '<a href="' + t[1] + '"><span>' + P(t[2]) + '</span>' + t[0] + '</a>'; }).join('') + '</div>' +
+      '<div class="soi-pf-card soi-app-dash"><div class="soi-pf-h"><h2>My reading</h2>' + sample('Sample') + '</div><div class="soi-pf-stats">' +
+      '<div class="is-main"><b>' + SAMPLE.streak + '</b><span>day streak</span></div><div><b>' + SAMPLE.finished + '</b><span>articles finished</span></div>' +
+      '<div><b>' + SAMPLE.listened + '</b><span>listened</span></div><div><b>' + SAMPLE.quiz + '</b><span>quiz average</span></div></div>' +
+      '<p class="soi-pf-cap">Last 14 days</p><div class="soi-app-cal" role="img" aria-label="Reading streak calendar: 13 of the last 14 days">' + SAMPLE.days.map(function (d) { return '<span' + (d ? ' class="is-on"' : '') + '></span>'; }).join('') + '</div>' +
+      '<p class="soi-pf-note">These are example figures. They become yours once sign-in is switched on.</p></div>' +
+      groups.map(function (g) { return '<h3 class="soi-pf-gh">' + g[0] + '</h3><div class="soi-pf-card soi-pf-list">' + g[1].map(function (r) { return '<a href="' + (r[1] || '#') + '"' + (r[1] ? '' : ' data-soon') + (r[0] === 'Log out' ? ' class="is-out"' : '') + '><span>' + P(r[2]) + '</span><b>' + esc(r[0]) + '</b><i aria-hidden="true">›</i></a>'; }).join('') + '</div>'; }).join('') +
+      '<p class="soi-pf-ver">Spirit of Islam app</p></div>';
     root.addEventListener('click', function (e) { if (e.target.closest('[data-soon]')) soon(e); });
   }
 

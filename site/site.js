@@ -99,8 +99,11 @@
       var fw = x.measureText('spiritofislam.co.in').width; x.fillStyle = '#D4CC73'; x.fillRect(W / 2 - fw / 2 - 114, H - 83, 90, 2); x.fillRect(W / 2 + fw / 2 + 24, H - 83, 90, 2);
       c.toBlob(function (b) {
         var f = new File([b], 'spirit-of-islam-quote.png', { type: 'image/png' });
+        var shareText = waText || 'spiritofislam.co.in';
+        if (how === 'share' && window.soiShareImage) { window.soiShareImage(b, f.name, shareText); return; }   /* the app: the phone's own share sheet */
+        if (how === 'share' && !(navigator.canShare && navigator.canShare({ files: [f] })) && navigator.share) { navigator.share({ text: shareText }).catch(function () {}); return; }
         if (how === 'wa' && !(navigator.canShare && navigator.canShare({ files: [f] }))) { window.open('https://wa.me/?text=' + encodeURIComponent(waText || 'spiritofislam.co.in'), '_blank', 'noopener'); return; }
-        if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: 'spiritofislam.co.in' }).catch(function (e) { if (!e || e.name !== 'AbortError') { var a2 = document.createElement('a'); a2.href = URL.createObjectURL(b); a2.download = f.name; document.body.appendChild(a2); a2.click(); a2.remove(); } }); return; }
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: shareText }).catch(function (e) { if (!e || e.name !== 'AbortError') { var a2 = document.createElement('a'); a2.href = URL.createObjectURL(b); a2.download = f.name; document.body.appendChild(a2); a2.click(); a2.remove(); } }); return; }
         var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast('Image saved');
       }, 'image/png');
     }
@@ -282,14 +285,16 @@
         img: '<svg class="soi-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m0 16H5v-1.6l4-4 3 3 4-4 3 3zm0-5.4-3-3-4 4-3-3-4 4V5h14zM8.5 10A1.5 1.5 0 1 0 8.5 7a1.5 1.5 0 0 0 0 3"/></svg>',
         wa: '<svg class="soi-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2m0 2a8 8 0 1 1-4.2 14.8l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4"/></svg>',
         copy: '<svg class="soi-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8h-9a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1m-1 11h-7v-9h7zM4 3h9a1 1 0 0 1 1 1v2h-2V5H5v9h1v2H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1"/></svg>',
+        share: '<svg class="soi-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1m0-12a1 1 0 1 1 0 2 1 1 0 0 1 0-2M6 13a1 1 0 1 1 0-2 1 1 0 0 1 0 2m12 7a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/></svg>',
         rand: '<svg class="soi-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2.1H20v-5.5l-2 2z"/></svg>',
         save: '<svg class="soi-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2H7a2 2 0 0 0-2 2v17.4a.6.6 0 0 0 .95.5L12 18l6.05 3.9a.6.6 0 0 0 .95-.5V4a2 2 0 0 0-2-2m0 16.5-5-3.2-5 3.2V4h10z"/></svg>' };
       var txt = '“' + q.t + '”\n— ' + (q.hd === 'saying' ? 'Prophet Muhammad ﷺ' + (q.ref ? ' (' + q.ref + ')' : '') + '\nShared from Spirit of Islam · ' : 'Spirit of Islam Magazine · ') + 'spiritofislam.co.in';
       box.innerHTML = (ph ? '<img class="soi-q2-bg" src="' + ph + '" alt="" loading="lazy">' : '') +
         '<div class="soi-q2-spot-in"><svg class="soi-q2-qmark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5A1.5 1.5 0 0 1 6.5 5h2A1.5 1.5 0 0 1 10 6.5V11c0 3.4-1.5 5.8-4.6 7.2M14 6.5A1.5 1.5 0 0 1 15.5 5h2A1.5 1.5 0 0 1 19 6.5V11c0 3.4-1.5 5.8-4.6 7.2M5 11h5M14 11h5"/></svg>' +
         '<blockquote><p>' + esc(q.t) + '</p></blockquote><p class="soi-q2-src">' + (q.hd === 'saying' ? '<span class="soi-q-hadith">Saying of the Prophet ﷺ</span><b class="soi-q-by">— Prophet Muhammad ﷺ' + (q.ref ? ' <small>(' + esc(q.ref) + ')</small>' : '') + '</b>Quoted in ' : (q.hd === 'has' ? '<span class="soi-q-hadith">Includes a saying of the Prophet ﷺ</span>' : '') + (q.by ? esc(q.by) + ' · ' : '')) + '<a href="/issues/' + q.s + '/#soi-' + q.a + '">' + esc(q.at) + '</a> · Issue ' + q.n + (q.p ? ', ' + esc(q.p) : '') + '</p>' +
+        '<button type="button" class="soi-q2-rand" data-act="rand" aria-label="Show another quote">' + I.rand + '<span>Another quote</span></button>' +
         '<p class="soi-q2-act is-big">' + (speak ? '<button type="button" data-act="listen">' + I.listen + '<span>Listen</span></button>' : '') +
-        '<button type="button" data-act="rand">' + I.rand + '<span>Random</span></button><button type="button" data-act="img">' + I.img + '<span>Picture</span></button><button type="button" data-act="wa">' + I.wa + '<span>WhatsApp</span></button>' +
+        '<button type="button" data-act="share">' + I.share + '<span>Share</span></button>' +
         '<button type="button" data-act="copy">' + I.copy + '<span>Copy</span></button><button type="button" data-act="save" aria-pressed="' + on + '">' + I.save + '<span>' + (on ? 'Saved' : 'Save') + '</span></button></p></div>';
       box.onclick = function (e) {
         var b = e.target.closest('button[data-act]'); if (!b) return; var a = b.dataset.act;
@@ -304,8 +309,7 @@
         }
         if (a === 'save') { var s = store.toggleQuote(q); b.setAttribute('aria-pressed', s); b.querySelector('span').textContent = s ? 'Saved' : 'Save'; toast(s ? 'Saved to this device' : 'Removed from Saved'); return; }
         if (a === 'copy') { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('Copied'); }, function () { toast('Could not copy'); }); return; }
-        if (a === 'wa') { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); return; }
-        quoteImage(q);
+        if (a === 'share') { quoteImage(q, ph, 'share', txt.replace('spiritofislam.co.in', 'https://spiritofislam.co.in/quotes/')); return; }
       };
       box.classList.add('is-ready');
     }).catch(function () {});
@@ -364,8 +368,12 @@
         read = fake;
       }
       box.classList.toggle('is-demo', demo);
-      var note = $('.soi-you-demo', box); if (!note) { note = document.createElement('p'); note.className = 'soi-you-demo'; box.appendChild(note); }
-      note.textContent = demo ? 'A sample of how this looks. Your own progress appears here once you have read a few articles.' : '';
+      var signed = false; try { signed = !!localStorage.getItem('soi-signed-in'); } catch (e) {}
+      var app = document.documentElement.classList.contains('soi-app'), grid = $('.soi-you-grid', box);
+      var note = $('.soi-you-demo', box); if (!note) { note = document.createElement('div'); note.className = 'soi-you-demo'; grid.parentNode.insertBefore(note, grid); }
+      note.innerHTML = !demo ? '' : signed
+        ? '<p><b>A sample for now</b>Read a few more articles on different topics and your own progress, suggestions and topics will replace this sample.</p>'
+        : '<p><b>This is how it will look</b>Sign in and start reading: your own progress, suggestions and topics appear here, on every device.</p><a class="soi-ib soi-ib-main" href="' + (app ? '/profile.html?signin=1' : '/signin/') + '">Sign in</a>';
       note.hidden = !demo;
       var isRead = function (a) { return read[a[0]] && read[a[0]][a[1]]; };
       /* 1. progress: the issue read most recently, else the latest issue */

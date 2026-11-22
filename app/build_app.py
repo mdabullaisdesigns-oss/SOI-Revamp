@@ -17,7 +17,15 @@ sys.path.insert(0, os.path.join(ROOT, "site"))
 
 FONT_DIR = os.path.join(HERE, "node_modules", "@fontsource", "plus-jakarta-sans", "files")
 FACES = [(400, "normal"), (400, "italic"), (500, "normal"), (600, "normal"), (700, "normal"), (800, "normal")]
-INJECT = '<link rel="stylesheet" href="/assets/app.css">\n<script src="/assets/app.js"></script>\n</head>'
+# Painted before anything else: the page stays hidden until the app has drawn its own screen over the website
+# page, so the website's header, old logo or layout never flashes on the phone (a safety timer shows it anyway).
+EARLY = ('<style>html.soi-app{background:#F4F2EA}html.soi-app:not(.soi-ready) body{opacity:0}'
+         'html.soi-app.soi-ready body{opacity:1;transition:opacity .14s ease-out}</style>\n'
+         '<script>(function(d,p){d.classList.add("soi-app");'
+         'if(/^\\/archive\\/(index\\.html)?$/.test(p))d.classList.add("soi-x-archmode");'
+         'if(/^\\/quotes\\/(index\\.html)?$/.test(p))d.classList.add("soi-x-q3mode");'
+         'setTimeout(function(){d.classList.add("soi-ready")},1500)})(document.documentElement,location.pathname)</script>\n')
+INJECT = EARLY + '<link rel="stylesheet" href="/assets/app.css">\n<script src="/assets/app.js"></script>\n</head>'
 SCREENS = {"index.html": ("home", "Spirit of Islam"), "search.html": ("search", "Search"), "saved.html": ("saved", "Saved"),
            "profile.html": ("profile", "Profile"), "gems.html": ("gems", "SOI Gems")}
 
@@ -42,7 +50,7 @@ def screen(name, title, extra=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title} – Spirit of Islam</title>
-<link rel="stylesheet" href="/assets/site.css">
+{EARLY}<link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/site.js"></script>
 <link rel="stylesheet" href="/assets/app.css">
 <script src="/assets/app.js"></script>

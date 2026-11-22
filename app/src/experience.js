@@ -44,7 +44,7 @@
   function hsh(s) { var h = 7; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
   function nph(key, shape, small) { return '/assets/photos/n/' + take(key) + (small ? '-s' : '') + '.webp'; }
   window.soiNP = nph;
-  var TOPICS = [['God', 'n46'], ['Knowledge & Wisdom', 'n15'], ['Peace', 'n04'], ['Prayer & Worship', 'n47'], ['Hereafter', 'n41'], ['Patience', 'n05'], ['Gratitude', 'n01'], ['Character', 'n37'], ['Positive Thinking', 'n49'], ['Quran & the Prophet', 'n06'], ['Society & Family', 'n14'], ["Life's Purpose", 'n43']];
+  var TOPICS = [['God', 't-god'], ['Knowledge & Wisdom', 'n15'], ['Peace', 'n04'], ['Prayer & Worship', 'n47'], ['Hereafter', 'n41'], ['Patience', 'n05'], ['Gratitude', 'n01'], ['Character', 'n37'], ['Positive Thinking', 'n49'], ['Quran & the Prophet', 'n06'], ['Society & Family', 'n14'], ["Life's Purpose", 'n43']];
   var LOGO = '<img src="/assets/brand/Peogen-logo.png" alt="" width="470" height="453"><span class="soi-x-rule"></span><img src="/assets/brand/soi-mark-white.svg" alt="Spirit of Islam" width="790" height="511">';
   function toast(t) { if (window.soi && window.soi.toast) window.soi.toast(t); }
 
@@ -74,11 +74,11 @@
     var n = arts.length;
     w.innerHTML = arts.map(function (art, k) {
       var h = heads[k];
-      return '<section class="soi-x-slide' + (k === 0 ? ' soi-w-first' : '') + '"><div class="soi-w-panel"><div class="soi-w-art">' + art + '</div>' +
+      return '<section class="soi-x-slide' + (k === 0 ? ' soi-w-first' : '') + '"><div class="soi-w-panel" style="--wph:url(' + nph('welcome' + k) + ')"><div class="soi-w-art">' + art + '</div>' +
         (h[1] ? '<div class="soi-w-txt"><span class="soi-x-k">' + h[0] + '</span><h2>' + h[1] + '</h2><p>' + h[2] + '</p></div>' : '') + '</div></section>';
     }).join('') +
-      '<section class="soi-x-slide soi-x-sign"><div class="soi-w-panel"><div class="soi-w-art"><div class="soi-w-logo is-small"><img class="soi-w-dove" src="/assets/brand/Peogen-logo.png" alt=""><span class="soi-w-line"></span><img class="soi-w-mark" src="/assets/brand/soi-mark-white.svg" alt="Spirit of Islam"></div></div>' +
-      '<div class="soi-w-txt"><h2>Assalamu alaikum</h2><p>Sign in to keep your progress, saved articles and gems on every phone and on the website.</p>' +
+      '<section class="soi-x-slide soi-x-sign"><div class="soi-w-panel" style="--wph:url(' + nph('welcome-sign') + ')"><div class="soi-w-art"><div class="soi-w-logo is-small"><img class="soi-w-dove" src="/assets/brand/Peogen-logo.png" alt=""><span class="soi-w-line"></span><img class="soi-w-mark" src="/assets/brand/soi-mark-white.svg" alt="Spirit of Islam"></div></div>' +
+      '<div class="soi-w-txt"><h2>Welcome</h2><p>Sign in to keep your progress, saved articles and gems on every phone and on the website.</p>' +
       '<a class="soi-x-sbtn is-w" href="/profile.html?signin=google">' + I.google + 'Continue with Google</a>' +
       '<a class="soi-x-sbtn is-w" href="/profile.html?signin=apple">' + I.apple + 'Continue with Apple</a>' +
       '<a class="soi-x-sbtn is-d" href="/profile.html?signin=email">' + I.mail + 'Continue with email</a>' +
@@ -146,11 +146,12 @@
     hero.innerHTML = '<div class="soi-x-hph" style="background-image:url(' + nph('issue' + slug) + ')"></div>' +
       '<div class="soi-x-htop"><button type="button" class="soi-x-wbtn soi-x-hback" aria-label="Back">' + I.back + '</button><span></span>' +
       '<button type="button" class="soi-x-wbtn soi-x-hshare" aria-label="Share this issue">' + I.share + '</button><button type="button" class="soi-x-wbtn soi-x-hsave" aria-label="Save this issue on the phone">' + I.save + '</button></div>' +
-      '<div class="soi-x-years" aria-label="Other issues of ' + year + '"></div>';
+      '';
     var sheet = document.createElement('div'); sheet.id = 'soi-x-sheet';
     sheet.innerHTML = '<p class="soi-x-src"><img src="/assets/brand/Peogen-logo.png" alt="">Spirit of Islam' + (year ? ' · ' + year : '') + '</p>' +
       '<div class="soi-x-trow"><h1>' + esc(title) + '</h1><span class="soi-x-badge">' + (num ? '<b>' + num + '</b><small>Issue</small>' : '') + '</span></div>' +
       '<p class="soi-x-meta">' + items.length + ' articles · ' + withAudio.length + ' to listen</p>' +
+      '<div class="soi-x-ystrip"><div class="soi-x-years" aria-label="Other issues of ' + year + '"></div></div>' +
       '<div class="soi-x-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="read">' + ICT.read + 'Read &amp; Listen</button>' +
       '<button type="button" role="tab" aria-selected="false" data-tab="audio">' + ICT.audio + 'Audio only</button>' +
       '<button type="button" data-tab="quiz">' + ICT.quiz + 'Quiz</button><a class="soi-x-tpdf" href="#" hidden>' + ICT.pdf + 'PDF</a></div>' +
@@ -172,11 +173,11 @@
     if (window.soiApp) window.soiApp.manifest(false).then(function (l) {
       var same = l.filter(function (x) { return (x.period || '').indexOf(year) >= 0; }).slice(-6), it = l.filter(function (x) { return x.slug === slug; })[0];
       var MS = { January: 'Jan', February: 'Feb', March: 'Mar', April: 'Apr', May: 'May', June: 'Jun', July: 'Jul', August: 'Aug', September: 'Sep', October: 'Oct', November: 'Nov', December: 'Dec' };
-      $('.soi-x-years', hero).innerHTML = same.slice().reverse().map(function (x) {
+      $('.soi-x-years', sheet).innerHTML = same.slice().reverse().map(function (x) {
         var m = x.period.replace(/\s*\d{4}$/, '').replace(/[A-Z][a-z]+/g, function (w) { return MS[w] || w; });
         return '<a href="/issues/' + x.slug + '/" class="soi-x-yc' + (x.slug === slug ? ' is-on' : '') + '" aria-label="' + esc(x.period) + '"><span style="background-image:url(/assets/covers/' + x.slug + '.webp)"></span><b>' + esc(m) + '</b><small>No. ' + (x.number || '') + '</small></a>';
       }).join('') + '<a href="/archive/#y' + year + '" class="soi-x-yc soi-x-yall"><span>' + svg('<path d="M4 4h3.2v16H4zM9.4 4h3.2v16H9.4zM14.6 5.1l3.1-.8 3.8 15-3.1.8z"/>') + '</span><b>All</b><small>issues</small></a>';
-      var on = $('.soi-x-yc.is-on', hero), yr = $('.soi-x-years', hero); if (on) yr.scrollLeft = on.offsetLeft - yr.clientWidth / 2 + on.offsetWidth / 2;
+      var on = $('.soi-x-yc.is-on', sheet), yr = $('.soi-x-years', sheet); if (on) yr.scrollLeft = on.offsetLeft - yr.clientWidth / 2 + on.offsetWidth / 2;
       if (it && it.pdf) { var a = $('.soi-x-tpdf', sheet); a.href = abs(it.pdf); a.hidden = false; }
     }).catch(function () {});
     function minsX(it) { var dd = $('[data-duration]', it); if (dd && +dd.getAttribute('data-duration')) return Math.max(1, Math.round(+dd.getAttribute('data-duration') / 60)); var m = (($('.ev-meta', it) || {}).textContent || '').match(/(\d+)\s*min/); return m ? +m[1] : 0; }
@@ -207,6 +208,10 @@
     });
     $('.soi-x-alist', sheet).addEventListener('click', function (e) { var r = e.target.closest('.soi-x-arow'); if (r) playItem(document.getElementById(r.getAttribute('data-id')), true); });
     player(items, withAudio, slug, title, num, label);
+    if (/[?&]resume=1/.test(location.search) || /[?&]play=1/.test(location.search)) {     /* "Continue" plays straight away */
+      var tgt = location.hash && document.getElementById(location.hash.slice(1));
+      if (tgt && $('audio', tgt)) setTimeout(function () { playItem(tgt, false); }, 700);
+    }
     if (/[#&?]soi-quiz|quiz=1/.test(location.hash + location.search)) setTimeout(function () { quiz(slug, num, title); }, 300);
   }
 
@@ -216,7 +221,8 @@
   function player(items, withAudio, slug, issueTitle, num, label) {
     var cover = remote() + '/assets/covers/' + slug + '.webp';
     var mini = document.createElement('div'); mini.id = 'soi-x-mini'; mini.className = 'soi-x-live'; mini.hidden = true;
-    mini.innerHTML = '<div class="soi-x-lv1"><span class="soi-x-ldot"></span><b class="soi-x-lst">Listening now</b><span class="soi-x-left"></span><button type="button" class="soi-x-mx" aria-label="Stop and close">' + I.close + '</button></div>' +
+    mini.innerHTML = '<div class="soi-x-lv1"><span class="soi-x-ldot"></span><b class="soi-x-lst">Listening now</b><span class="soi-x-left"></span><button type="button" class="soi-x-auto" aria-pressed="' + (LSget('soiAutoplay', 1) ? 'true' : 'false') + '"><i></i>Autoplay</button><button type="button" class="soi-x-mx" aria-label="Stop and close">' + I.close + '</button></div>' +
+      '<div class="soi-x-cd" hidden><span>Next in <b>3</b> s · <em></em></span><button type="button" class="soi-x-nnow">Play now</button><button type="button" class="soi-x-nno">Cancel</button></div>' +
       '<div class="soi-x-lv2"><span class="soi-x-mcv" style="background-image:url(/assets/covers/' + slug + '.webp)"></span><span class="soi-x-mt"><b></b><small></small></span>' +
       '<button type="button" class="soi-x-mpp" aria-label="Play or pause"><svg class="soi-x-mring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="p" cx="24" cy="24" r="21"/></svg><span>' + I.pause + '</span></button></div>' +
       '<div class="soi-x-steps">' + withAudio.map(function () { return '<i><b></b></i>'; }).join('') + '</div>';
@@ -294,7 +300,10 @@
       cur = a; if (curItem !== it) { curItem = it; info(); }
       mini.hidden = false; mini.style.display = ''; document.body.classList.add('soi-x-has-mini');
       var rt = LSget('soiRate', 1); if (rt !== 1 && a.playbackRate !== rt) a.playbackRate = rt;
-      if (bound.indexOf(a) < 0) { bound.push(a); ['play', 'pause', 'ended', 'playing', 'waiting'].forEach(function (n) { a.addEventListener(n, function () { if (a === cur) state(); }); }); a.addEventListener('timeupdate', function () { if (a === cur) tick(); }); a.addEventListener('ended', function () { if (a === cur && !full.hidden && LSget('soiAutoNext', 1)) jump(1); }); }
+      var nowSave = function () { if (a !== cur || !curItem) return; saveNow({ slug: slug, id: curItem.id.replace(/^soi-/, ''), title: ($('.ev-tab-title', curItem) || {}).textContent || '', label: (num ? 'Issue ' + num + ' · ' : '') + label, src: a.currentSrc || a.src, t: a.currentTime, dur: isFinite(a.duration) ? a.duration : 0, playing: !a.paused && !a.ended }); };
+      if (!a.soiNowBound) { a.soiNowBound = 1; ['play', 'pause', 'ended'].forEach(function (ev) { a.addEventListener(ev, nowSave); }); a.addEventListener('timeupdate', function () { if (Math.floor(a.currentTime) % 3 === 0) nowSave(); }); window.addEventListener('pagehide', nowSave); }
+      sessionStorage.removeItem('soiNowX'); var rb = $('#soi-x-resume'); if (rb) rb.remove();
+      if (bound.indexOf(a) < 0) { bound.push(a); ['play', 'pause', 'ended', 'playing', 'waiting'].forEach(function (n) { a.addEventListener(n, function () { if (a === cur) state(); }); }); a.addEventListener('timeupdate', function () { if (a === cur) tick(); }); a.addEventListener('ended', function () { if (a === cur && LSget('soiAutoplay', 1) && LSget('soiAutoNext', 1)) countdown(); }); }
       state(); tick();
     }
     document.addEventListener('play', function (e) { adopt(e.target); }, true);
@@ -321,7 +330,7 @@
     btn('.soi-x-prev', function () { jump(-1); }); btn('.soi-x-next', function () { jump(1); });
     btn('.soi-x-readbtn', function () { var on = full.classList.toggle('is-read'); this.setAttribute('aria-pressed', on); LSset('soiReadAlong', on ? 1 : 0); lastS = -1; lyrics(true); });
     if (LSget('soiReadAlong', 0)) { full.classList.add('is-read'); $('.soi-x-readbtn', full).setAttribute('aria-pressed', 'true'); }
-    btn('.soi-x-goto', function () { close(); if (curItem) setTimeout(function () { var tab = $('.ev-tab', curItem); if (tab && tab.getAttribute('aria-expanded') !== 'true') tab.click(); curItem.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 360); });
+    btn('.soi-x-goto', function () { close(); var rt = $('.soi-x-tabs [data-tab="read"]'); if (rt && rt.getAttribute('aria-selected') !== 'true') rt.click(); if (curItem) setTimeout(function () { var tab = $('.ev-tab', curItem); if (tab && tab.getAttribute('aria-expanded') !== 'true') tab.click(); curItem.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 360); });
     btn('.soi-x-fshare', function () { if (window.soi && curItem) window.soi.share(($('.ev-tab-title', curItem) || {}).textContent || issueTitle, '/issues/' + slug + '/#' + curItem.id); });
     /* a small sheet for Speed and Sleep, with words, so nobody has to guess what "1×" means */
     var sleepT = null;
@@ -353,18 +362,36 @@
       c.innerHTML = '<div class="soi-x-b2w">' + Array.apply(null, Array(32)).map(function (_, k) { return '<i style="height:' + (7 + Math.round(24 * Math.abs(Math.sin(k * 1.3 + it.id.length) * Math.cos(k * .5)))) + 'px"></i>'; }).join('') + '</div>' +
         '<div class="soi-x-b2c"><button type="button" class="soi-x-b2b" aria-label="Back 15 seconds">' + svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>') + '<i>15</i></button><button type="button" class="soi-x-b2p" aria-label="Play or pause">' + I.play + '</button>' +
         '<button type="button" class="soi-x-b2f" aria-label="Forward 15 seconds">' + svg('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>') + '<i>15</i></button></div><span class="soi-x-b2t">' + (mins(it) ? mins(it) + ' min to listen' : '') + '</span>' +
-        '<div class="soi-x-b2ch"><button type="button" class="soi-x-b2r">' + svg('<path d="M4 6h16M4 10h16M4 14h10M4 18h7"/>') + 'Read along</button><button type="button" class="soi-x-b2s"><b>' + LSget('soiRate', 1) + '×</b> Speed</button><button type="button" class="soi-x-b2z">' + svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>') + 'Sleep</button></div>';
+        '<div class="soi-x-b2ch"><button type="button" class="soi-x-b2r" aria-pressed="' + (localStorage.getItem('soiAudioFollow') !== '0') + '">' + svg('<path d="M4 6h16M4 10h16M4 14h10M4 18h7"/>') + 'Read along</button><button type="button" class="soi-x-b2s"><b>' + LSget('soiRate', 1) + '×</b> Speed</button><button type="button" class="soi-x-b2z">' + svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>') + 'Sleep</button></div>';
       spot.insertBefore(c, spot.firstChild);
       c.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return; var mine = curItem === it && cur;
         if (b.classList.contains('soi-x-b2p')) { if (mine) toggle(); else playItem(it, false); }
         else if (b.classList.contains('soi-x-b2b')) { if (mine) cur.currentTime = Math.max(0, cur.currentTime - 15); }
         else if (b.classList.contains('soi-x-b2f')) { if (mine) cur.currentTime = Math.min(cur.duration || 0, cur.currentTime + 15); }
-        else if (b.classList.contains('soi-x-b2r')) { if (!mine) playItem(it, false); full.classList.add('is-read'); $('.soi-x-readbtn', full).setAttribute('aria-pressed', 'true'); LSset('soiReadAlong', 1); openFull(); }
+        else if (b.classList.contains('soi-x-b2r')) {               /* follow the words here, on this page */
+          var on = !(localStorage.getItem('soiAudioFollow') !== '0'), o = $('.ev-pl-o-follow', it);
+          if (o) o.click(); else try { localStorage.setItem('soiAudioFollow', on ? '1' : '0'); } catch (x) {}
+          $$('.soi-x-b2r').forEach(function (r) { r.setAttribute('aria-pressed', on); });
+          toast(on ? 'Read along on: the page follows the voice' : 'Read along off');
+          if (on && !mine) playItem(it, false);
+        }
         else if (b.classList.contains('soi-x-b2s')) speed();
         else if (b.classList.contains('soi-x-b2z')) sleep();
       });
     });
+    var cdT = null;
+    function countdown() {                                   /* autoplay: the next article starts after 3 seconds, or now */
+      var k = withAudio.indexOf(curItem) + 1, nx = withAudio[k], box = $('.soi-x-cd', mini); if (!nx) return;
+      var n = 3; $('em', box).textContent = ($('.ev-tab-title', nx) || {}).textContent || ''; $('b', box).textContent = n; box.hidden = false;
+      clearInterval(cdT); cdT = setInterval(function () { n--; $('b', box).textContent = n; if (n <= 0) { clearInterval(cdT); box.hidden = true; playItem(nx, false); } }, 1000);
+    }
+    mini.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('soi-x-auto')) { e.stopPropagation(); var on = !LSget('soiAutoplay', 1); LSset('soiAutoplay', on ? 1 : 0); b.setAttribute('aria-pressed', on); toast(on ? 'Autoplay on: the next article plays after 3 seconds' : 'Autoplay off'); }
+      else if (b.classList.contains('soi-x-nnow')) { e.stopPropagation(); clearInterval(cdT); $('.soi-x-cd', mini).hidden = true; jump(1); }
+      else if (b.classList.contains('soi-x-nno')) { e.stopPropagation(); clearInterval(cdT); $('.soi-x-cd', mini).hidden = true; }
+    }, true);
     function jump(dir) { var k = withAudio.indexOf(curItem) + dir; if (withAudio[k]) playItem(withAudio[k], false); }
     $('.soi-x-car-in', full).addEventListener('click', function (e) { var c = e.target.closest('.soi-x-card'); if (!c) return; var k = +c.getAttribute('data-k'); if (withAudio[k] !== curItem) playItem(withAudio[k], false); });
     var seek = $('.soi-x-seek', full);
@@ -474,7 +501,10 @@
       '<div class="soi-q3-h"><h1>Quotes</h1><p>Read · Listen · Reflect · Share</p></div><button type="button" class="soi-x-wbtn soi-q3-rand" aria-label="A random quote">' + I.shuffle + '</button></div>' +
       '<label class="soi-q3-search">' + svg('<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/>') + '<input type="search" placeholder="Search 1,700+ quotes" aria-label="Search quotes"><button type="button" class="soi-q3-clr" hidden aria-label="Clear">' + I.close + '</button></label>' +
       '<div class="soi-q3-cats" role="tablist"></div>' +
-      '<div class="soi-q3-stage"><div class="soi-q3-stack"></div><p class="soi-q3-hint">Swipe the card · ' + '<span class="soi-q3-pos"></span></p></div>' +
+      '<div class="soi-q3-stage"><div class="soi-q3-stack"></div>' +
+      '<div class="soi-q3-nav"><button type="button" class="soi-q3-prev" aria-label="Previous quote">' + I.prev + '</button><span class="soi-q3-pos"></span><button type="button" class="soi-q3-next" aria-label="Next quote">' + I.next + '</button></div>' +
+      '<p class="soi-q3-hint"' + (LSget('soiQ3Swiped', 0) ? ' hidden' : '') + '><span class="soi-q3-hand">' + svg('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.9-2.5L4 15.4a1.5 1.5 0 0 1 2.3-1.9L9 16"/>') + '</span>Swipe the card for the next quote</p></div>' +
+      '<div class="soi-q3-results" hidden></div>' +
       '<div class="soi-q3-acts"><button type="button" data-a="listen">' + I.head + '<span>Listen</span></button><button type="button" data-a="share">' + I.share + '<span>Share</span></button>' +
       '<button type="button" data-a="save">' + I.save + '<span>Save</span></button><button type="button" data-a="read">' + I.book + '<span>Article</span></button></div>' +
       '<div class="soi-q3-lh"><h2>All quotes</h2><span class="soi-q3-n"></span></div><div class="soi-q3-list"></div><button type="button" class="soi-q3-more" hidden>Show more</button>';
@@ -486,8 +516,9 @@
     function clean(t) { return t.replace(/^\s*["“”']+|["“”']+\s*$/g, ''); }
     function card(q, k, depth) {
       var t = clean(q.t), sz = t.length > 220 ? ' is-xl' : t.length > 130 ? ' is-l' : '';
-      return '<article class="soi-q3-card' + sz + '" data-d="' + depth + '" style="--d:' + depth + '"><span class="soi-q3-img" style="background-image:url(' + ph(all.indexOf(q)) + '-s.webp)"></span>' +
-        '<div class="soi-q3-body"><span class="soi-q3-mark">❝</span><p>' + esc(t) + '</p>' +
+      var veil = Math.min(.72, .3 + t.length / 700);
+      return '<article class="soi-q3-card' + sz + '" data-d="' + depth + '" style="--d:' + depth + ';--veil:' + veil.toFixed(2) + '"><span class="soi-q3-img" style="background-image:url(' + ph(all.indexOf(q)) + '.webp)"></span>' +
+        '<div class="soi-q3-body">' + '<svg class="soi-q3-qm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5A1.5 1.5 0 0 1 6.5 5h2A1.5 1.5 0 0 1 10 6.5V11c0 3.4-1.5 5.8-4.6 7.2M14 6.5A1.5 1.5 0 0 1 15.5 5h2A1.5 1.5 0 0 1 19 6.5V11c0 3.4-1.5 5.8-4.6 7.2M5 11h5M14 11h5"/></svg>' + '<p>' + esc(t) + '</p>' +
         (q.hd === 'saying' ? '<b class="soi-q3-hd">— Prophet Muhammad ﷺ' + (q.ref ? ' (' + esc(q.ref) + ')' : '') + '</b>' : '') +
         '<small>' + esc(q.at) + ' · ' + esc(q.p) + '</small>' + ((q.tp || [])[0] ? '<i>#' + esc(q.tp[0].toLowerCase().replace(/[^a-z]+/g, '')) + '</i>' : '') + '</div></article>';
     }
@@ -495,19 +526,20 @@
       var s = $('.soi-q3-stack', box);
       if (!list.length) { s.innerHTML = '<p class="soi-q3-none">No quotes match. Try another word.</p>'; $('.soi-q3-pos', box).textContent = ''; return; }
       s.innerHTML = [2, 1, 0].map(function (d) { var q = list[(at + d) % list.length]; return d < list.length ? card(q, at + d, d) : ''; }).join('');
-      $('.soi-q3-pos', box).textContent = (at + 1) + ' of ' + list.length;
+      $('.soi-q3-pos', box).textContent = (at + 1).toLocaleString() + ' of ' + list.length.toLocaleString();
+      if (!LSget('soiQ3Swiped', 0)) { var tp = $('.soi-q3-card[data-d="0"]', box); if (tp) tp.classList.add('is-peek'); }
       var q = list[at], saved = window.soi && window.soi.store.hasQuote(q);
       var sv = $('[data-a="save"]', box); sv.classList.toggle('is-on', !!saved); $('span', sv).textContent = saved ? 'Saved' : 'Save';
       $('[data-a="listen"]', box).hidden = !q.au; stopA(); drag();
     }
-    function go(dir) { if (!list.length) return; var top = $('.soi-q3-card[data-d="0"]', box); if (top) { top.classList.add(dir > 0 ? 'out-l' : 'out-r'); } setTimeout(function () { at = (at + dir + list.length) % list.length; stack(); }, 260); }
+    function go(dir) { if (!list.length) return; if (!LSget('soiQ3Swiped', 0)) { LSset('soiQ3Swiped', 1); var h = $('.soi-q3-hint', box); if (h) h.hidden = true; } var top = $('.soi-q3-card[data-d="0"]', box); if (top) { top.classList.add(dir > 0 ? 'out-l' : 'out-r'); } setTimeout(function () { at = (at + dir + list.length) % list.length; stack(); }, 260); }
     function drag() {
       var top = $('.soi-q3-card[data-d="0"]', box); if (!top) return; var x0 = null, dx = 0;
       top.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; top.style.transition = 'none'; }, { passive: true });
       top.addEventListener('touchmove', function (e) { if (x0 == null) return; dx = e.touches[0].clientX - x0; top.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 20 + 'deg)'; }, { passive: true });
       top.addEventListener('touchend', function () { top.style.transition = ''; if (Math.abs(dx) > 70) go(dx < 0 ? 1 : -1); else top.style.transform = ''; x0 = null; dx = 0; });
     }
-    function row(q) { return '<button type="button" class="soi-q3-row" data-i="' + all.indexOf(q) + '"><span style="background-image:url(' + ph(all.indexOf(q)) + '-s.webp)"></span><p>' + esc(clean(q.t)) + '<small>' + esc(q.at) + ' · ' + esc(q.p) + '</small></p></button>'; }
+    function row(q) { var t = clean(q.t); return '<button type="button" class="soi-q3-row" data-i="' + all.indexOf(q) + '" style="--veil:' + Math.min(.75, .35 + t.length / 600).toFixed(2) + '"><span style="background-image:url(' + ph(all.indexOf(q)) + '-s.webp)"></span>' + '<svg class="soi-q3-qm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5A1.5 1.5 0 0 1 6.5 5h2A1.5 1.5 0 0 1 10 6.5V11c0 3.4-1.5 5.8-4.6 7.2M14 6.5A1.5 1.5 0 0 1 15.5 5h2A1.5 1.5 0 0 1 19 6.5V11c0 3.4-1.5 5.8-4.6 7.2M5 11h5M14 11h5"/></svg>' + '<p>' + esc(t.length > 170 ? t.slice(0, 165).replace(/\s\S*$/, '') + '…' : t) + '</p><small>' + esc(q.at) + '</small></button>'; }
     function more() { var L = $('.soi-q3-list', box); L.insertAdjacentHTML('beforeend', list.slice(shown, shown + 20).map(row).join('')); shown += 20; $('.soi-q3-more', box).hidden = shown >= list.length; }
     function apply(keepAt) {
       var w = qtext.toLowerCase().split(/\s+/).filter(Boolean);
@@ -515,6 +547,9 @@
       if (!keepAt) at = 0; at = Math.min(at, Math.max(0, list.length - 1));
       $('.soi-q3-lh h2', box).textContent = qtext ? 'Results' : cat || 'All quotes'; $('.soi-q3-n', box).textContent = list.length + ' quote' + (list.length === 1 ? '' : 's');
       $('.soi-q3-list', box).innerHTML = ''; shown = 0; more(); stack();
+      var searching = !!qtext; box.classList.toggle('is-searching', searching);
+      $('.soi-q3-results', box).hidden = !searching; $('.soi-q3-stage', box).hidden = searching; $('.soi-q3-acts', box).hidden = searching;
+      if (searching) $('.soi-q3-results', box).innerHTML = '<p class="soi-q3-rh">' + (list.length ? list.length + ' quote' + (list.length === 1 ? '' : 's') + ' with “' + esc(qtext) + '” · tap one to open it' : 'No quotes with “' + esc(qtext) + '”. Try one word, e.g. patience.') + '</p>';
     }
     function stopA() { if (audio) { audio.pause(); audio = null; } var b = $('[data-a="listen"]', box); b.classList.remove('is-on'); $('span', b).textContent = 'Listen'; }
     qdata().then(function (d) {
@@ -532,10 +567,11 @@
       else if (b.classList.contains('soi-q3-clr')) { inp.value = ''; b.hidden = true; qtext = ''; apply(); }
       else if (b.getAttribute('role') === 'tab') { cat = b.getAttribute('data-c'); $$('.soi-q3-cats button', box).forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); }); apply(); }
       else if (b.classList.contains('soi-q3-more')) more();
-      else if (b.classList.contains('soi-q3-row')) { var q = all[+b.getAttribute('data-i')]; at = Math.max(0, list.indexOf(q)); stack(); box.scrollTo({ top: 0, behavior: 'smooth' }); }
+      else if (b.classList.contains('soi-q3-row')) { var q = all[+b.getAttribute('data-i')]; at = Math.max(0, list.indexOf(q)); box.classList.remove('is-searching'); $('.soi-q3-stage', box).hidden = false; $('.soi-q3-acts', box).hidden = false; $('.soi-q3-results', box).hidden = true; stack(); (asOverlay ? box : window).scrollTo({ top: 0, behavior: 'smooth' }); }
+      else if (b.classList.contains('soi-q3-prev')) go(-1); else if (b.classList.contains('soi-q3-next')) go(1);
       else if (b.dataset.a) {
         var q2 = list[at]; if (!q2) return;
-        if (b.dataset.a === 'share' && window.soi) window.soi.quoteImage(q2, ph(all.indexOf(q2)) + '.webp');
+        if (b.dataset.a === 'share' && window.soi) window.soi.quoteImage(q2, ph(all.indexOf(q2)) + '.webp', 'share', '“' + clean(q2.t) + '”\n— Spirit of Islam · https://spiritofislam.co.in/quotes/');
         else if (b.dataset.a === 'read') location.href = '/issues/' + q2.s + '/#soi-' + q2.a;
         else if (b.dataset.a === 'save' && window.soi) { var on = window.soi.store.toggleQuote(q2); b.classList.toggle('is-on', !!on); $('span', b).textContent = on ? 'Saved' : 'Save'; toast(on ? 'Quote saved' : 'Removed from saved'); }
         else if (b.dataset.a === 'listen') {
@@ -583,7 +619,10 @@
     function find(kind, w) {
       var ref = q.match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})?$/);
       if (kind === 'articles') return D.a.a.filter(function (a) { return has(a[2] + ' ' + a[4].join(' '), w); }).reverse();
-      if (kind === 'issues') return D.i.filter(function (x) { return has(x.period + ' issue ' + (x.number || '') + ' ' + x.year, w); }).reverse();
+      if (kind === 'issues') {                                  /* "nov-dec 2015", "sept 2019", "issue 120": word starts are enough */
+        var qw = q.toLowerCase().replace(/[-–—,./]/g, ' ').split(/\s+/).filter(Boolean).map(function (x) { return x === 'sept' ? 'sep' : x; });
+        return D.i.filter(function (x) { var hw = (x.period + ' issue no ' + (x.number || '') + ' ' + x.year).toLowerCase().replace(/[-–—,]/g, ' ').split(/\s+/); return qw.every(function (y) { return hw.some(function (h) { return h.indexOf(y) === 0; }); }); }).reverse();
+      }
       if (kind === 'quran') return D.r.filter(function (v) { if (ref) return ref[2] ? v[2] === ref[1] + ':' + ref[2] || v[2].indexOf(ref[1] + ':' + ref[2] + '-') === 0 : v[2].split(':')[0] === ref[1]; return has(v[3] + ' quran ' + v[2], w); });
       return D.q.filter(function (x) { return has(x.t + ' ' + x.at, w); });
     }
@@ -642,7 +681,7 @@
       list.forEach(function (x) { var y = x.year || +(x.period.match(/\d{4}/) || [0])[0]; if (!years[y]) { years[y] = []; order.push(y); } years[y].push(x); });
       order.sort(function (a, b) { return b - a; });
       var last = list[list.length - 1], read = LSget('soiRead', {});
-      function card(x) { var n = Object.keys(read[x.slug] || {}).length; return '<a class="soi-x-ac" href="/issues/' + x.slug + '/" style="background-image:url(/assets/covers/' + x.slug + '.webp)"><span class="soi-x-acn">' + (x.number || '') + '</span><b>' + esc(x.period.replace(/\s*\d{4}$/, '')) + '</b>' + (n ? '<i style="width:' + Math.round(n / Math.max(1, x.articles) * 100) + '%"></i>' : '') + '</a>'; }
+      function card(x) { var n = Object.keys(read[x.slug] || {}).length; return '<a class="soi-x-ac is-full" href="/issues/' + x.slug + '/"><span class="soi-x-acv"><img src="/assets/covers/' + x.slug + '.webp" alt="" loading="lazy" width="600" height="850"><span class="soi-x-acn">' + (x.number || '') + '</span>' + (n ? '<i style="width:' + Math.round(n / Math.max(1, x.articles) * 100) + '%"></i>' : '') + '</span><b>' + esc(x.period.replace(/\s*\d{4}$/, '')) + '</b></a>'; }
       box.innerHTML = '<div class="soi-x-ah"><small>Archive</small><h1>Every issue since ' + order[order.length - 1] + '</h1></div>' +
         '<a class="soi-x-asrch" href="/search.html?focus=1">' + svg('<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/>') + '<span>Search an issue or article…</span></a>' +
         '<div class="soi-x-ych" role="tablist">' + order.map(function (y, k) { return '<button type="button" data-y="' + y + '" aria-selected="' + (k === 0) + '">' + y + '</button>'; }).join('') + '</div>' +
@@ -656,8 +695,15 @@
       $$('.soi-x-ych button', box).forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
       var el = document.getElementById('y' + b.getAttribute('data-y')); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' });
     });
-    window.soiApp.manifest(false).then(function (l) { draw(l); return window.soiApp.manifest(true); }).then(draw).catch(function () {});
+    function spy() {                                          /* the year chip follows the year on screen */
+      var ys = $$('.soi-x-ay', box), cur = null; ys.forEach(function (y) { if (y.getBoundingClientRect().top < 180) cur = y; });
+      if (!cur) return; var y = cur.id.slice(1);
+      $$('.soi-x-ych button', box).forEach(function (x) { var on = x.getAttribute('data-y') === y; if ((x.getAttribute('aria-selected') === 'true') !== on) { x.setAttribute('aria-selected', on); if (on) x.parentNode.scrollTo({ left: x.offsetLeft - 60, behavior: 'smooth' }); } });
+    }
+    window.addEventListener('scroll', function () { requestAnimationFrame(spy); }, { passive: true });
+    window.soiApp.manifest(false).then(function (l) { draw(l); soiReady(); return window.soiApp.manifest(true); }).then(draw).catch(function () { soiReady(); });
   }
+  function soiReady() { document.documentElement.classList.add('soi-ready'); }
 
   /* ================= Topics: a photo card per topic; a topic opens its articles, newest first ================= */
   var ART = null;
@@ -706,20 +752,98 @@
     q.parentNode.insertBefore(s, q.nextSibling);
   }
 
-  /* ================= 5. "Continue listening" live card above the tabs (F1) on every main screen ================= */
-  function liveResume() {
-    var tabs = $('#soi-app-tabs'), p = LSget('soiProgress', null);
-    if (!tabs || !p || !p.slug || (p.frac || 0) >= .97 || $('#soi-x-resume')) return;
-    if (sessionStorage.getItem('soiResumeX') === p.slug + p.id) return;
-    var left = p.min ? Math.max(1, Math.round(p.min * (1 - (p.frac || 0)))) : 0, C = 2 * Math.PI * 21;
-    var c = document.createElement('div'); c.id = 'soi-x-resume'; c.className = 'soi-x-live';
-    c.innerHTML = '<div class="soi-x-lv1"><span class="soi-x-ldot is-paused"></span><b>Continue listening</b><span class="soi-x-left">' + (left ? left + ' min left' : '') + '</span><button type="button" class="soi-x-mx" aria-label="Hide">' + I.close + '</button></div>' +
-      '<a class="soi-x-lv2" href="/issues/' + p.slug + '/?resume=1#soi-' + p.id + '"><span class="soi-x-mcv" style="background-image:url(/assets/covers/' + p.slug + '.webp)"></span><span class="soi-x-mt"><b>' + esc(p.title || '') + '</b><small>' + esc(p.label || '') + (p.t ? ' · paused at ' + mmss(p.t) : '') + '</small></span>' +
-      '<span class="soi-x-mpp"><svg class="soi-x-mring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="p" cx="24" cy="24" r="21" style="stroke-dasharray:' + C + ';stroke-dashoffset:' + C * (1 - (p.frac || 0)) + '"/></svg><span>' + I.play + '</span></span></a>';
-    document.body.appendChild(c); document.body.classList.add('soi-x-has-resume');
-    var cont = $('#soi-app-cont'); if (cont) cont.hidden = true;
-    $('.soi-x-mx', c).addEventListener('click', function () { sessionStorage.setItem('soiResumeX', p.slug + p.id); c.remove(); document.body.classList.remove('soi-x-has-resume'); if (cont) cont.hidden = false; });
+  /* ================= About (app) and the designer's page ================= */
+  function sheetPage(id, html) {
+    if ($('#' + id)) return null;
+    var box = document.createElement('section'); box.id = id; box.className = 'soi-x-page'; box.setAttribute('role', 'dialog');
+    box.innerHTML = html; document.body.appendChild(box); document.documentElement.classList.add('soi-x-lock');
+    box.addEventListener('click', function (e) { if (e.target.closest('.soi-pg-x')) { box.classList.add('is-out'); document.documentElement.classList.remove('soi-x-lock'); setTimeout(function () { box.remove(); }, 250); } });
+    return box;
   }
+  function about() {
+    var COVER = [['Islamic Teachings', 'Understanding the Quran, Sunnah and the fundamental principles of Islam.', 'n06'], ['God-Realization', 'Reflecting on the Creator, the purpose of life and the signs of God in the universe.', 'n46'],
+      ['Spiritual Development', 'Purification of the heart, sincerity, humility and strengthening one’s relationship with God.', 'n47'], ['Global Peace', 'Promoting tolerance, forgiveness, peaceful coexistence and harmony among communities.', 'n04'],
+      ['Personality Development', 'Cultivating positive thinking, patience, wisdom and intellectual maturity.', 'n49'], ['Contemporary Issues', 'Exploring modern challenges, science, society and human relationships in the light of Islamic teachings.', 'n14'],
+      ['Life and the Hereafter', 'Reflecting on life’s purpose, accountability, death and the eternal life to come.', 'n41']];
+    var TEAM = [['Editor-in-Chief', 'Prof. Farida Khanam'], ['Publisher', 'Fathima Sarah'], ['Editorial Director', 'Dr. Naghma Siddiqi'], ['Senior Editor', 'Mohammad Usman'], ['Deputy Editor', 'Subia Kauser'], ['Advisor', 'Inayathullah Umri'], ['Advisor', 'Prof. Zaheeruddin']];
+    sheetPage('soi-x-about', '<div class="soi-pg-hero" style="background-image:url(/assets/photos/n/n36.webp)"><div class="soi-pg-top"><button type="button" class="soi-x-wbtn soi-pg-x" aria-label="Back">' + I.back + '</button></div>' +
+      '<div class="soi-pg-ht"><span class="soi-x-logo">' + LOGO + '</span></div></div>' +
+      '<div class="soi-pg-sheet"><small class="soi-pg-k">About us</small><h1>Spirit of Islam Magazine</h1>' +
+      '<p>Spirit of Islam (SOI) is an English-language magazine based on the teachings, writings and intellectual approach of the late Maulana Wahiduddin Khan (1925–2021), a renowned Islamic scholar and founder of the Centre for Peace and Spirituality (CPS International).</p>' +
+      '<p>The magazine aims to present the true spirit of Islam in a contemporary, thoughtful and accessible manner, drawing inspiration from the Quran and the Sunnah. It seeks to develop a deeper understanding of religion by encouraging reflection, reason, spirituality and positive thinking.</p>' +
+      '<h2>What does it cover?</h2><div class="soi-pg-rail">' + COVER.map(function (c) { return '<div class="soi-pg-cc" style="background-image:url(/assets/photos/n/' + c[2] + '-s.webp)"><b>' + c[0] + '</b><small>' + c[1] + '</small></div>'; }).join('') + '</div>' +
+      '<div class="soi-pg-vision"><small class="soi-pg-k">Our vision</small><p>Through its articles and thought-provoking insights, Spirit of Islam seeks to inspire readers to become spiritually awakened, intellectually developed and positive-minded individuals who contribute towards a peaceful and better society.</p><p>The magazine is intended not only for Muslims but also for anyone interested in understanding Islam, spirituality, peace and the purpose of human existence.</p></div>' +
+      '<h2>Our founder</h2><div class="soi-pg-founder"><b>Maulana Wahiduddin Khan</b><small>1925–2021</small><p>Born in Azamgarh, Uttar Pradesh. Trained in classical Islamic learning, he went on to study modern science and thought on his own, and spent his life showing that faith and reason do not conflict. In 1976 he started Al-Risala, an Urdu monthly, and in 2001 he founded the Centre for Peace and Spirituality (CPS International). He wrote more than two hundred books, among them a translation of and commentary on the Quran.</p>' +
+      '<p>He received the Padma Bhushan in 2000 and the Padma Vibhushan in 2021. His central message, that peace is the heart of Islam and that patience and positive thinking can turn every problem into an opportunity, is the message this magazine carries on.</p><a href="/about/our-founder/">Read more about him</a></div>' +
+      '<h2>The SOI team</h2><p class="soi-pg-lead">Spirit of Islam is prepared by a team trained and guided by Maulana Wahiduddin Khan.</p><div class="soi-pg-team">' + TEAM.map(function (t) { return '<div><small>' + t[0] + '</small><b>' + t[1] + '</b></div>'; }).join('') + '</div>' +
+      '<p class="soi-pg-office">Spirit of Islam, Bengaluru, Karnataka, India</p>' +
+      '<div class="soi-pg-btns"><a class="soi-app-btn" href="/archive/">Browse the archive</a><a class="soi-app-btn is-line" href="/contact/">Contact us</a></div></div>');
+  }
+  function designer() {
+    sheetPage('soi-x-dev', '<div class="soi-pg-hero is-short" style="background-image:url(/assets/photos/n/n44.webp)"><div class="soi-pg-top"><button type="button" class="soi-x-wbtn soi-pg-x" aria-label="Back">' + I.back + '</button></div></div>' +
+      '<div class="soi-pg-sheet"><small class="soi-pg-k">Design &amp; development</small><h1>Md Abullais</h1>' +
+      '<p>This website and app were designed and developed by Md Abullais. We are putting our efforts into presenting the beautiful message of Islam to people everywhere.</p>' +
+      '<p>If you have a suggestion or a comment that would make Spirit of Islam better, or if there is a feature you would like us to add, please write to me.</p>' +
+      '<div class="soi-pg-btns"><a class="soi-app-btn" href="mailto:mdabullais2012@gmail.com?subject=Spirit%20of%20Islam%20app">' + I.mail + 'mdabullais2012@gmail.com</a></div></div>');
+  }
+  window.soiAbout = about; window.soiDesigner = designer;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || !document.documentElement.classList.contains('soi-app')) return;
+    var h = a.getAttribute('href') || '';
+    if (/^\/about\/?(index\.html)?$|^\/about\/our-mission\/?$/.test(h)) { e.preventDefault(); e.stopPropagation(); about(); }
+    else if (h === '#designer') { e.preventDefault(); e.stopPropagation(); designer(); }
+  }, true);
+
+  /* ================= 5. The listening bar on every screen =================
+     The issue page saves what is playing (soiNow). Every other screen shows the same bar: play/pause keeps the
+     article going right here; tapping the bar opens the issue at that article and carries on from the same second. */
+  function saveNow(o) { var n = LSget('soiNow', {}) || {}; for (var k in o) n[k] = o[k]; LSset('soiNow', n); return n; }
+  function nowBar() {
+    var n = LSget('soiNow', null), p = LSget('soiProgress', null);
+    if (!n && p && p.slug && (p.frac || 0) < .97) n = { slug: p.slug, id: p.id, title: p.title, label: p.label, t: p.t || 0, dur: p.dur || 0, playing: false };
+    if (!n || !n.slug || !n.src && !n.id || sessionStorage.getItem('soiNowX') === n.slug + n.id || $('#soi-x-resume')) return;
+    if ($('meta[name="soi-issue"]') && $('meta[name="soi-issue"]').content === n.slug) return;     /* the issue page has its own bar */
+    if (!n.playing && document.body && document.body.getAttribute('data-screen') === 'home') return;   /* home has its Continue card; the bar is for audio that is playing */
+    var C = 2 * Math.PI * 21, au = null;
+    var c = document.createElement('div'); c.id = 'soi-x-resume'; c.className = 'soi-x-live';
+    c.innerHTML = '<div class="soi-x-lv1"><span class="soi-x-ldot is-paused"></span><b class="soi-x-lst">' + (n.playing ? 'Listening now' : 'Continue listening') + '</b><span class="soi-x-left"></span><button type="button" class="soi-x-mx" aria-label="Stop and close">' + I.close + '</button></div>' +
+      '<div class="soi-x-lv2"><span class="soi-x-mcv" style="background-image:url(/assets/covers/' + n.slug + '.webp)"></span><span class="soi-x-mt"><b>' + esc(n.title || '') + '</b><small>' + esc(n.label || '') + '</small></span>' +
+      '<button type="button" class="soi-x-mpp" aria-label="Play or pause"><svg class="soi-x-mring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="p" cx="24" cy="24" r="21"/></svg><span>' + I.play + '</span></button></div>';
+    document.body.appendChild(c); document.body.classList.add('soi-x-has-resume');
+    function draw() {
+      var t = au ? au.currentTime : n.t || 0, d = (au && isFinite(au.duration) ? au.duration : n.dur) || 0, on = !!(au && !au.paused);
+      $('.soi-x-mring .p', c).style.strokeDasharray = C; $('.soi-x-mring .p', c).style.strokeDashoffset = C * (1 - (d ? t / d : 0));
+      $('.soi-x-left', c).textContent = d ? Math.max(1, Math.ceil((d - t) / 60)) + ' min left' : '';
+      $('.soi-x-mpp span', c).innerHTML = on ? I.pause : I.play; $('.soi-x-lst', c).textContent = on ? 'Listening now' : 'Paused'; $('.soi-x-ldot', c).classList.toggle('is-paused', !on);
+    }
+    function play() {
+      if (!n.src) { go(); return; }
+      if (!au) { au = new Audio(abs(n.src)); au.preload = 'auto'; au.playbackRate = LSget('soiRate', 1);
+        au.addEventListener('loadedmetadata', function () { if (n.t) try { au.currentTime = n.t; } catch (e) {} });
+        au.addEventListener('timeupdate', function () { draw(); if (Math.floor(au.currentTime) % 3 === 0) saveNow({ t: au.currentTime, dur: au.duration, playing: !au.paused }); });
+        ['play', 'pause', 'ended'].forEach(function (ev) { au.addEventListener(ev, function () { saveNow({ playing: !au.paused && !au.ended, t: au.currentTime }); draw(); }); });
+        try { if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: n.title || '', artist: 'Spirit of Islam', album: n.label || '', artwork: [{ src: remote() + '/assets/covers/' + n.slug + '.webp', sizes: '600x850', type: 'image/webp' }] }); } catch (e) {}
+      }
+      au.play().catch(function () { draw(); });
+    }
+    function go() {                                           /* open the issue at this article, same second, playing */
+      var t = au ? au.currentTime : n.t || 0; if (au) au.pause();
+      var pr = LSget('soiProgress', {}) || {}; if (pr.slug === n.slug && pr.id === n.id) { pr.t = t; LSset('soiProgress', pr); }
+      else LSset('soiProgress', { slug: n.slug, id: n.id, title: n.title, label: n.label, t: t, dur: n.dur, frac: n.dur ? t / n.dur : 0 });
+      saveNow({ t: t });
+      location.href = '/issues/' + n.slug + '/?resume=1#soi-' + n.id;
+    }
+    c.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (b && b.classList.contains('soi-x-mx')) { if (au) au.pause(); saveNow({ playing: false }); sessionStorage.setItem('soiNowX', n.slug + n.id); c.remove(); document.body.classList.remove('soi-x-has-resume'); return; }
+      if (b && b.classList.contains('soi-x-mpp')) { if (au && !au.paused) au.pause(); else play(); return; }
+      go();
+    });
+    draw();
+    if (n.playing && n.src) play();                           /* it was playing on the last screen: carry on */
+    window.addEventListener('pagehide', function () { if (au) saveNow({ t: au.currentTime, playing: !au.paused }); });
+  }
+  function liveResume() { nowBar(); }
 
   /* home: the top bar floats over the sky and takes its colour, so the two read as one */
   function homeTop() {
@@ -736,9 +860,11 @@
   /* ================= start ================= */
   window.soiExp = function () {
     var meta = $('meta[name="soi-issue"]'), screen = document.body && document.body.getAttribute('data-screen');
+    var waitArch = false;
     if (meta) issuePage(meta);
     else if (/^\/quotes\/(index\.html)?$/.test(location.pathname)) quotesPage();
-    else if (/^\/archive\/(index\.html)?$/.test(location.pathname)) archivePage();
+    else if (/^\/archive\/(index\.html)?$/.test(location.pathname)) { archivePage(); waitArch = true; }
+    if (!waitArch) requestAnimationFrame(soiReady);
     setTimeout(liveResume, 400);
     if (screen === 'home') { homeTop(); setTimeout(homeTopics, 60); }
     if (location.hash === '#topics') setTimeout(function () { topics(null); }, 100);
