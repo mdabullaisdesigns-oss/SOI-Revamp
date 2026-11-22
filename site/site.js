@@ -336,9 +336,13 @@
       c.innerHTML = '<button type="button" class="soi-invite-x" aria-label="Close">×</button><div class="soi-invite-ph" style="background-image:url(' + (QPH[3] || '/assets/photos/hero.webp') + ')"></div>' +
         '<div class="soi-invite-in"><b>Keep your place, earn gems</b><ul><li>Continue reading on any device</li><li>Save articles and quotes</li><li>Earn gems and join the leaderboard</li><li>Free app: read offline, listen with the screen off</li></ul>' +
         '<p><a class="soi-invite-go" href="/signin/">Sign up free</a><button type="button" class="soi-invite-no">Not now</button></p></div>';
-      function close() { try { localStorage.setItem(K, Date.now()); } catch (e) {} c.classList.remove('is-on'); setTimeout(function () { c.remove(); }, 400); }
+      var bg = document.createElement('div'); bg.className = 'soi-invite-bg';                /* centred card over a soft backdrop */
+      function close() { try { localStorage.setItem(K, Date.now()); } catch (e) {} c.classList.remove('is-on'); bg.classList.remove('is-on'); document.removeEventListener('keydown', esc); setTimeout(function () { c.remove(); bg.remove(); }, 400); }
+      function esc(e) { if (e.key === 'Escape') close(); }
       c.addEventListener('click', function (e) { if (e.target.closest('.soi-invite-x, .soi-invite-no, .soi-invite-go')) close(); });
-      document.body.appendChild(c); requestAnimationFrame(function () { c.classList.add('is-on'); });
+      bg.addEventListener('click', close); document.addEventListener('keydown', esc);
+      c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true');
+      document.body.appendChild(bg); document.body.appendChild(c); requestAnimationFrame(function () { bg.classList.add('is-on'); c.classList.add('is-on'); });
     }, 120000);
   }
   function book() { var b = $('.soi-book-scene'); if (b && !b.dataset.on) { b.dataset.on = 1; b.addEventListener('click', function () { b.classList.toggle('is-back'); b.setAttribute('aria-label', b.classList.contains('is-back') ? 'Turn the magazine back to the front cover' : 'Turn the magazine over to see the back cover'); }); } }
@@ -541,4 +545,15 @@ document.addEventListener('click', function (e) {
     if (document.body.classList.contains('soi-home') && (want || (!done && !navigator.webdriver))) setTimeout(start, 700);
   });
   window.soiTour = start;
+
+  /* pages open faster: start fetching a page as soon as a finger or pointer touches its link */
+  (function () {
+    var done = {};
+    function pre(e) {
+      var a = e.target.closest && e.target.closest('a[href^="/"]'); if (!a) return;
+      var u = a.getAttribute('href').split('#')[0]; if (!u || done[u] || /\.(pdf|mp3)$/i.test(u)) return; done[u] = 1;
+      var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.appendChild(l);
+    }
+    document.addEventListener('pointerenter', pre, true); document.addEventListener('touchstart', pre, { passive: true, capture: true });
+  })();
 })();

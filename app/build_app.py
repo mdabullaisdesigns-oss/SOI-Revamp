@@ -70,9 +70,9 @@ def main():
         if d == os.path.join(DIST, "issues"):
             return [n for n in names if n not in keep]
         if d == os.path.join(DIST, "assets", "covers"):       # large covers only for the issues packed in the app
-            return [n for n in names if "@2x" in n and n.split("@")[0] not in keep]
+            return [n for n in names if "@2x" in n or n == "back"]      # small covers only; the app shows nature photos large
         if d == DIST:                                          # the app has its own Home, Search, Saved and Profile
-            return [n for n in names if n in ("_headers", "robots.txt", "index.html", "search", "saved", "signin", "404.html")]
+            return [n for n in names if n in ("_headers", "robots.txt", "index.html", "search", "saved", "signin", "404.html", "pagefind")]   # the app searches its own index
         return []
     shutil.copytree(DIST, WWW, ignore=skip)
 

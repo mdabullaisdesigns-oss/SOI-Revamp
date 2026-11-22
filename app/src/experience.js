@@ -30,8 +30,19 @@
   /* the owner's nature photos (site/photos/n, checked: no people). Portraits for tall places, wide ones for banners. */
   var NP = { por: ['n04', 'n05', 'n06', 'n08', 'n10', 'n11', 'n17', 'n18', 'n20', 'n21', 'n22', 'n23', 'n24', 'n25', 'n26', 'n28', 'n29', 'n33', 'n34', 'n35', 'n36', 'n38', 'n40', 'n41', 'n42', 'n43', 'n44', 'n46'],
              land: ['n01', 'n02', 'n03', 'n07', 'n09', 'n12', 'n14', 'n15', 'n16', 'n27', 'n30', 'n37', 'n45', 'n47', 'n48', 'n49'] };
+  var PH49 = []; for (var _i = 1; _i <= 49; _i++) PH49.push('n' + (_i < 10 ? '0' : '') + _i);
+  NP.por = NP.por.concat(['n19', 'n31', 'n32', 'n39']); NP.land.push('n13');     /* the five held back are approved too */
+  var USED = {};
+  function take(key) { /* a photo nobody else on this screen is using; the same key always gets the same one */
+    if (USED[key]) return USED[key];
+    var taken = {}; Object.keys(USED).forEach(function (k) { taken[USED[k]] = 1; });
+    TOPICS.forEach(function (t) { taken[t[1]] = 1; });
+    var start = hsh(key) % PH49.length;
+    for (var i = 0; i < PH49.length; i++) { var n = PH49[(start + i) % PH49.length]; if (!taken[n]) return (USED[key] = n); }
+    return (USED[key] = PH49[start]);
+  }
   function hsh(s) { var h = 7; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
-  function nph(key, shape, small) { var l = NP[shape || 'por']; return '/assets/photos/n/' + l[hsh(key) % l.length] + (small ? '-s' : '') + '.webp'; }
+  function nph(key, shape, small) { return '/assets/photos/n/' + take(key) + (small ? '-s' : '') + '.webp'; }
   window.soiNP = nph;
   var TOPICS = [['God', 'n46'], ['Knowledge & Wisdom', 'n15'], ['Peace', 'n04'], ['Prayer & Worship', 'n47'], ['Hereafter', 'n41'], ['Patience', 'n05'], ['Gratitude', 'n01'], ['Character', 'n37'], ['Positive Thinking', 'n49'], ['Quran & the Prophet', 'n06'], ['Society & Family', 'n14'], ["Life's Purpose", 'n43']];
   var LOGO = '<img src="/assets/brand/Peogen-logo.png" alt="" width="470" height="453"><span class="soi-x-rule"></span><img src="/assets/brand/soi-mark-white.svg" alt="Spirit of Islam" width="790" height="511">';
@@ -160,8 +171,12 @@
     });
     if (window.soiApp) window.soiApp.manifest(false).then(function (l) {
       var same = l.filter(function (x) { return (x.period || '').indexOf(year) >= 0; }).slice(-6), it = l.filter(function (x) { return x.slug === slug; })[0];
-      $('.soi-x-years', hero).innerHTML = same.map(function (x) { return '<a href="/issues/' + x.slug + '/" class="' + (x.slug === slug ? 'is-on' : '') + '" aria-label="' + esc(x.period) + '" style="background-image:url(/assets/covers/' + x.slug + '.webp)"></a>'; }).join('') +
-        '<a href="/archive/" class="soi-x-yall" aria-label="All issues">All</a>';
+      var MS = { January: 'Jan', February: 'Feb', March: 'Mar', April: 'Apr', May: 'May', June: 'Jun', July: 'Jul', August: 'Aug', September: 'Sep', October: 'Oct', November: 'Nov', December: 'Dec' };
+      $('.soi-x-years', hero).innerHTML = same.slice().reverse().map(function (x) {
+        var m = x.period.replace(/\s*\d{4}$/, '').replace(/[A-Z][a-z]+/g, function (w) { return MS[w] || w; });
+        return '<a href="/issues/' + x.slug + '/" class="soi-x-yc' + (x.slug === slug ? ' is-on' : '') + '" aria-label="' + esc(x.period) + '"><span style="background-image:url(/assets/covers/' + x.slug + '.webp)"></span><b>' + esc(m) + '</b><small>No. ' + (x.number || '') + '</small></a>';
+      }).join('') + '<a href="/archive/#y' + year + '" class="soi-x-yc soi-x-yall"><span>' + svg('<path d="M4 4h3.2v16H4zM9.4 4h3.2v16H9.4zM14.6 5.1l3.1-.8 3.8 15-3.1.8z"/>') + '</span><b>All</b><small>issues</small></a>';
+      var on = $('.soi-x-yc.is-on', hero), yr = $('.soi-x-years', hero); if (on) yr.scrollLeft = on.offsetLeft - yr.clientWidth / 2 + on.offsetWidth / 2;
       if (it && it.pdf) { var a = $('.soi-x-tpdf', sheet); a.href = abs(it.pdf); a.hidden = false; }
     }).catch(function () {});
     function minsX(it) { var dd = $('[data-duration]', it); if (dd && +dd.getAttribute('data-duration')) return Math.max(1, Math.round(+dd.getAttribute('data-duration') / 60)); var m = (($('.ev-meta', it) || {}).textContent || '').match(/(\d+)\s*min/); return m ? +m[1] : 0; }
@@ -197,7 +212,7 @@
 
   /* ----- the player. The page's own player makes the sound (one Audio element); this follows it and drives it ----- */
   var cur = null, openFull = function () {}, playItem = function () {};
-  function plph(slug, k, small) { var l = NP.por; return '/assets/photos/n/' + l[(hsh(slug) + k * 5) % l.length] + (small ? '-s' : '') + '.webp'; }
+  function plph(slug, k, small) { return '/assets/photos/n/' + take('card' + slug + k) + (small ? '-s' : '') + '.webp'; }
   function player(items, withAudio, slug, issueTitle, num, label) {
     var cover = remote() + '/assets/covers/' + slug + '.webp';
     var mini = document.createElement('div'); mini.id = 'soi-x-mini'; mini.className = 'soi-x-live'; mini.hidden = true;
@@ -449,86 +464,172 @@
     intro();
   }
 
-  /* ================= 3. Quotes, one at a time ================= */
-  function quotesPage() {
-    if ($('#soi-x-quote')) return;
-    var box = document.createElement('section'); box.id = 'soi-x-quote';
-    box.innerHTML = '<div class="soi-x-qbg"></div><div class="soi-x-qbg soi-x-qbg2"></div><div class="soi-x-qshade"></div>' +
-      '<div class="soi-x-qtop"><button type="button" class="soi-x-glass soi-x-qback" aria-label="Back">' + I.back + '</button><div class="soi-x-qtopics" role="tablist"></div><button type="button" class="soi-x-glass soi-x-qlist" aria-label="All quotes as a list">' + I.list + '</button></div>' +
-      '<div class="soi-x-qmid"><span class="soi-x-qmark">' + svg('<path d="M5 6.5A1.5 1.5 0 0 1 6.5 5h2A1.5 1.5 0 0 1 10 6.5V11c0 3.4-1.5 5.8-4.6 7.2M14 6.5A1.5 1.5 0 0 1 15.5 5h2A1.5 1.5 0 0 1 19 6.5V11c0 3.4-1.5 5.8-4.6 7.2M5 11h5M14 11h5"/>') + '</span>' +
-      '<blockquote class="soi-x-qt"></blockquote><p class="soi-x-qhd"></p><a class="soi-x-qsrc" href="#"></a></div>' +
-      '<div class="soi-x-qctl"><button type="button" class="soi-x-glass soi-x-qprev" aria-label="Previous quote">' + I.prev + '</button>' +
-      '<button type="button" class="soi-x-qrand" aria-label="A random quote">' + I.shuffle + '<span>Random</span></button>' +
-      '<button type="button" class="soi-x-glass soi-x-qnext" aria-label="Next quote">' + I.next + '</button></div>' +
-      '<div class="soi-x-qacts"><button type="button" class="soi-x-qlisten">' + I.head + '<span>Listen</span></button><button type="button" class="soi-x-qshare">' + I.share + '<span>Share</span></button>' +
-      '<button type="button" class="soi-x-qsave">' + I.save + '<span>Save</span></button><a class="soi-x-qread" href="#">' + I.book + '<span>Article</span></a></div>';
-    document.body.appendChild(box); document.documentElement.classList.add('soi-x-qmode', 'soi-x-lock'); LSset('soiQuoteDay', new Date().toISOString().slice(0, 10));
-    var all = [], list = [], photos = [], at = 0, topic = '', hist = [], audio = null, flip = false;
-    function hash(q) { var h = 0, s = q.s + q.a + q.t; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
-    function photo(q) { return photos.length ? photos[hash(q) % photos.length] : ''; }
-    function draw(q, dir) {
-      if (!q) return;
-      var bgs = $$('.soi-x-qbg', box); flip = !flip; var on = bgs[flip ? 1 : 0], off = bgs[flip ? 0 : 1];
-      on.style.backgroundImage = 'url(' + photo(q) + ')'; on.classList.add('is-on'); off.classList.remove('is-on');
-      var mid = $('.soi-x-qmid', box); mid.classList.remove('is-in', 'from-l', 'from-r'); void mid.offsetWidth; mid.classList.add('is-in', dir < 0 ? 'from-l' : 'from-r');
-      var t = q.t.replace(/^\s*["“”']+|["“”']+\s*$/g, '');
-      var qt = $('.soi-x-qt', box); qt.textContent = t; qt.className = 'soi-x-qt' + (t.length > 260 ? ' is-xl' : t.length > 150 ? ' is-l' : '');
-      $('.soi-x-qhd', box).textContent = q.hd === 'saying' ? '— Prophet Muhammad ﷺ' + (q.ref ? ' (' + q.ref + ')' : '') : '';
-      var src = $('.soi-x-qsrc', box); src.innerHTML = I.book + '<span>' + esc((q.hd === 'saying' ? 'Quoted in “' : '“') + q.at + '” · ' + q.p) + '</span>';
-      src.href = '/issues/' + q.s + '/#soi-' + q.a; $('.soi-x-qread', box).href = src.href;
-      var saved = window.soi && window.soi.store.hasQuote(q); $('.soi-x-qsave', box).classList.toggle('is-on', !!saved); $('.soi-x-qsave span', box).textContent = saved ? 'Saved' : 'Save';
-      $('.soi-x-qlisten', box).hidden = !q.au; stopAudio();
+  /* ================= 3. Quotes (app): stacked cards to swipe, Random, search, categories ================= */
+  var QD = null;
+  function qdata() { return QD || (QD = fetch('/assets/quotes.json').then(function (r) { return r.json(); })); }
+  function quotesPage(asOverlay) {
+    if ($('#soi-x-q3')) return;
+    var box = document.createElement('section'); box.id = 'soi-x-q3'; if (asOverlay) box.className = 'is-overlay';
+    box.innerHTML = '<div class="soi-q3-top"><button type="button" class="soi-x-wbtn soi-q3-back" aria-label="Back">' + I.back + '</button>' +
+      '<div class="soi-q3-h"><h1>Quotes</h1><p>Read · Listen · Reflect · Share</p></div><button type="button" class="soi-x-wbtn soi-q3-rand" aria-label="A random quote">' + I.shuffle + '</button></div>' +
+      '<label class="soi-q3-search">' + svg('<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/>') + '<input type="search" placeholder="Search 1,700+ quotes" aria-label="Search quotes"><button type="button" class="soi-q3-clr" hidden aria-label="Clear">' + I.close + '</button></label>' +
+      '<div class="soi-q3-cats" role="tablist"></div>' +
+      '<div class="soi-q3-stage"><div class="soi-q3-stack"></div><p class="soi-q3-hint">Swipe the card · ' + '<span class="soi-q3-pos"></span></p></div>' +
+      '<div class="soi-q3-acts"><button type="button" data-a="listen">' + I.head + '<span>Listen</span></button><button type="button" data-a="share">' + I.share + '<span>Share</span></button>' +
+      '<button type="button" data-a="save">' + I.save + '<span>Save</span></button><button type="button" data-a="read">' + I.book + '<span>Article</span></button></div>' +
+      '<div class="soi-q3-lh"><h2>All quotes</h2><span class="soi-q3-n"></span></div><div class="soi-q3-list"></div><button type="button" class="soi-q3-more" hidden>Show more</button>';
+    var host = asOverlay ? document.body : (($('main') || document.body));
+    if (asOverlay) document.body.appendChild(box); else host.insertBefore(box, host.firstChild);
+    document.documentElement.classList.add(asOverlay ? 'soi-x-lock' : 'soi-x-q3mode');
+    var all = [], list = [], at = 0, cat = '', qtext = '', shown = 0, audio = null;
+    function ph(k) { return '/assets/photos/n/' + PH49[(k + 7) % PH49.length]; }
+    function clean(t) { return t.replace(/^\s*["“”']+|["“”']+\s*$/g, ''); }
+    function card(q, k, depth) {
+      var t = clean(q.t), sz = t.length > 220 ? ' is-xl' : t.length > 130 ? ' is-l' : '';
+      return '<article class="soi-q3-card' + sz + '" data-d="' + depth + '" style="--d:' + depth + '"><span class="soi-q3-img" style="background-image:url(' + ph(all.indexOf(q)) + '-s.webp)"></span>' +
+        '<div class="soi-q3-body"><span class="soi-q3-mark">❝</span><p>' + esc(t) + '</p>' +
+        (q.hd === 'saying' ? '<b class="soi-q3-hd">— Prophet Muhammad ﷺ' + (q.ref ? ' (' + esc(q.ref) + ')' : '') + '</b>' : '') +
+        '<small>' + esc(q.at) + ' · ' + esc(q.p) + '</small>' + ((q.tp || [])[0] ? '<i>#' + esc(q.tp[0].toLowerCase().replace(/[^a-z]+/g, '')) + '</i>' : '') + '</div></article>';
     }
-    function curQ() { return list[at]; }
-    function go(k, dir) { if (!list.length) return; at = (k + list.length) % list.length; draw(curQ(), dir); }
-    function random() { if (!list.length) return; var k; do { k = Math.floor(Math.random() * list.length); } while (list.length > 1 && k === at); hist.push(at); go(k, 1); }
-    function filter(tp) {
-      topic = tp; list = tp ? all.filter(function (q) { return (q.tp || []).indexOf(tp) >= 0; }) : all.slice();
-      $$('.soi-x-qtopics button', box).forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-t') === tp ? 'true' : 'false'); });
-      random();
+    function stack() {
+      var s = $('.soi-q3-stack', box);
+      if (!list.length) { s.innerHTML = '<p class="soi-q3-none">No quotes match. Try another word.</p>'; $('.soi-q3-pos', box).textContent = ''; return; }
+      s.innerHTML = [2, 1, 0].map(function (d) { var q = list[(at + d) % list.length]; return d < list.length ? card(q, at + d, d) : ''; }).join('');
+      $('.soi-q3-pos', box).textContent = (at + 1) + ' of ' + list.length;
+      var q = list[at], saved = window.soi && window.soi.store.hasQuote(q);
+      var sv = $('[data-a="save"]', box); sv.classList.toggle('is-on', !!saved); $('span', sv).textContent = saved ? 'Saved' : 'Save';
+      $('[data-a="listen"]', box).hidden = !q.au; stopA(); drag();
     }
-    function stopAudio() { if (audio) { audio.pause(); audio = null; } $('.soi-x-qlisten', box).classList.remove('is-on'); $('.soi-x-qlisten span', box).textContent = 'Listen'; }
-    fetch('/assets/quotes.json').then(function (r) { return r.json(); }).then(function (d) {
-      all = d.quotes.filter(function (q) { return q.t && q.t.length < 420; }); photos = NP.por.map(function (n) { return '/assets/photos/n/' + n + '.webp'; }).concat(d.photos || []);
-      $('.soi-x-qtopics', box).innerHTML = '<button type="button" role="tab" data-t="" aria-selected="true">All</button>' + (d.topics || []).map(function (t) { return '<button type="button" role="tab" data-t="' + esc(t) + '" aria-selected="false">' + esc(t) + '</button>'; }).join('');
-      list = all.slice();
-      var day = Math.floor(Date.now() / 864e5); at = day % list.length; draw(curQ(), 1);
-    }).catch(function () { $('.soi-x-qt', box).textContent = 'Quotes could not load. Please check your internet.'; });
+    function go(dir) { if (!list.length) return; var top = $('.soi-q3-card[data-d="0"]', box); if (top) { top.classList.add(dir > 0 ? 'out-l' : 'out-r'); } setTimeout(function () { at = (at + dir + list.length) % list.length; stack(); }, 260); }
+    function drag() {
+      var top = $('.soi-q3-card[data-d="0"]', box); if (!top) return; var x0 = null, dx = 0;
+      top.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; top.style.transition = 'none'; }, { passive: true });
+      top.addEventListener('touchmove', function (e) { if (x0 == null) return; dx = e.touches[0].clientX - x0; top.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 20 + 'deg)'; }, { passive: true });
+      top.addEventListener('touchend', function () { top.style.transition = ''; if (Math.abs(dx) > 70) go(dx < 0 ? 1 : -1); else top.style.transform = ''; x0 = null; dx = 0; });
+    }
+    function row(q) { return '<button type="button" class="soi-q3-row" data-i="' + all.indexOf(q) + '"><span style="background-image:url(' + ph(all.indexOf(q)) + '-s.webp)"></span><p>' + esc(clean(q.t)) + '<small>' + esc(q.at) + ' · ' + esc(q.p) + '</small></p></button>'; }
+    function more() { var L = $('.soi-q3-list', box); L.insertAdjacentHTML('beforeend', list.slice(shown, shown + 20).map(row).join('')); shown += 20; $('.soi-q3-more', box).hidden = shown >= list.length; }
+    function apply(keepAt) {
+      var w = qtext.toLowerCase().split(/\s+/).filter(Boolean);
+      list = all.filter(function (q) { if (cat && (q.tp || []).indexOf(cat) < 0) return false; if (!w.length) return true; var h = (q.t + ' ' + q.at).toLowerCase(); return w.every(function (x) { return h.indexOf(x) >= 0; }); });
+      if (!keepAt) at = 0; at = Math.min(at, Math.max(0, list.length - 1));
+      $('.soi-q3-lh h2', box).textContent = qtext ? 'Results' : cat || 'All quotes'; $('.soi-q3-n', box).textContent = list.length + ' quote' + (list.length === 1 ? '' : 's');
+      $('.soi-q3-list', box).innerHTML = ''; shown = 0; more(); stack();
+    }
+    function stopA() { if (audio) { audio.pause(); audio = null; } var b = $('[data-a="listen"]', box); b.classList.remove('is-on'); $('span', b).textContent = 'Listen'; }
+    qdata().then(function (d) {
+      all = d.quotes.filter(function (q) { return q.t && q.t.length < 420; });
+      $('.soi-q3-cats', box).innerHTML = '<button type="button" role="tab" data-c="" aria-selected="true">All</button>' + (d.topics || []).map(function (t) { return '<button type="button" role="tab" data-c="' + esc(t) + '" aria-selected="false">' + esc(t) + '</button>'; }).join('');
+      apply(); at = Math.floor(Date.now() / 864e5) % list.length; stack();
+      LSset('soiQuoteDay', new Date().toISOString().slice(0, 10));
+    }).catch(function () { $('.soi-q3-stack', box).innerHTML = '<p class="soi-q3-none">Quotes could not load.</p>'; });
+    var inp = $('input', box), tmr;
+    inp.addEventListener('input', function () { clearTimeout(tmr); $('.soi-q3-clr', box).hidden = !inp.value; tmr = setTimeout(function () { qtext = inp.value.trim(); apply(); }, 180); });
     box.addEventListener('click', function (e) {
-      var t = e.target.closest('button,a'); if (!t) return;
-      if (t.classList.contains('soi-x-qprev')) go(at - 1, -1);
-      else if (t.classList.contains('soi-x-qnext')) go(at + 1, 1);
-      else if (t.classList.contains('soi-x-qrand')) { t.classList.remove('spin'); void t.offsetWidth; t.classList.add('spin'); random(); }
-      else if (t.getAttribute('role') === 'tab') filter(t.getAttribute('data-t'));
-      else if (t.classList.contains('soi-x-qback')) { if (history.length > 1) history.back(); else location.href = '/index.html'; }
-      else if (t.classList.contains('soi-x-qlist')) { stopAudio(); document.documentElement.classList.remove('soi-x-qmode', 'soi-x-lock'); box.hidden = true; showOpen(); }
-      else if (t.classList.contains('soi-x-qshare')) { var q = curQ(); if (q && window.soi) window.soi.quoteImage(q, photo(q)); }
-      else if (t.classList.contains('soi-x-qsave')) { var q2 = curQ(); if (q2 && window.soi) { var on = window.soi.store.toggleQuote(q2); t.classList.toggle('is-on', !!on); $('span', t).textContent = on ? 'Saved' : 'Save'; toast(on ? 'Quote saved' : 'Removed from saved'); } }
-      else if (t.classList.contains('soi-x-qlisten')) {
-        if (audio) { stopAudio(); return; }
-        var q3 = curQ(); if (!q3 || !q3.au) return;
-        audio = new Audio(abs(q3.au)); var a0 = q3.a0 || 0, a1 = q3.a1 || 0;
-        audio.addEventListener('loadedmetadata', function () { if (a0) audio.currentTime = a0; });
-        audio.addEventListener('timeupdate', function () { if (a1 && audio && audio.currentTime >= a1) stopAudio(); });
-        audio.addEventListener('ended', stopAudio);
-        audio.play().catch(function () { stopAudio(); toast('Audio needs internet'); });
-        t.classList.add('is-on'); $('span', t).textContent = 'Stop';
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('soi-q3-back')) { if (asOverlay) { stopA(); box.remove(); document.documentElement.classList.remove('soi-x-lock'); } else if (history.length > 1) history.back(); else location.href = '/index.html'; }
+      else if (b.classList.contains('soi-q3-rand')) { b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); if (list.length > 1) { var k; do { k = Math.floor(Math.random() * list.length); } while (k === at); at = k; stack(); } }
+      else if (b.classList.contains('soi-q3-clr')) { inp.value = ''; b.hidden = true; qtext = ''; apply(); }
+      else if (b.getAttribute('role') === 'tab') { cat = b.getAttribute('data-c'); $$('.soi-q3-cats button', box).forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); }); apply(); }
+      else if (b.classList.contains('soi-q3-more')) more();
+      else if (b.classList.contains('soi-q3-row')) { var q = all[+b.getAttribute('data-i')]; at = Math.max(0, list.indexOf(q)); stack(); box.scrollTo({ top: 0, behavior: 'smooth' }); }
+      else if (b.dataset.a) {
+        var q2 = list[at]; if (!q2) return;
+        if (b.dataset.a === 'share' && window.soi) window.soi.quoteImage(q2, ph(all.indexOf(q2)) + '.webp');
+        else if (b.dataset.a === 'read') location.href = '/issues/' + q2.s + '/#soi-' + q2.a;
+        else if (b.dataset.a === 'save' && window.soi) { var on = window.soi.store.toggleQuote(q2); b.classList.toggle('is-on', !!on); $('span', b).textContent = on ? 'Saved' : 'Save'; toast(on ? 'Quote saved' : 'Removed from saved'); }
+        else if (b.dataset.a === 'listen') {
+          if (audio) { stopA(); return; }
+          audio = new Audio(abs(q2.au)); var a0 = q2.a0 || 0, a1 = q2.a1 || 0;
+          audio.addEventListener('loadedmetadata', function () { if (a0) audio.currentTime = a0; });
+          audio.addEventListener('timeupdate', function () { if (a1 && audio && audio.currentTime >= a1) stopA(); });
+          audio.addEventListener('ended', stopA); audio.play().catch(function () { stopA(); toast('Audio needs internet'); });
+          b.classList.add('is-on'); $('span', b).textContent = 'Stop';
+        }
       }
     });
-    var x0 = null, y0 = null;
-    box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-    box.addEventListener('touchend', function (e) {
-      if (x0 == null || e.target.closest('.soi-x-qtopics')) { x0 = null; return; }
-      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) go(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-    });
-    function showOpen() {                                  /* list mode: a floating button returns to one-at-a-time */
-      if ($('#soi-x-qopen')) { $('#soi-x-qopen').hidden = false; return; }
-      var b = document.createElement('button'); b.type = 'button'; b.id = 'soi-x-qopen'; b.innerHTML = I.shuffle + '<span>One at a time</span>';
-      b.addEventListener('click', function () { b.hidden = true; box.hidden = false; document.documentElement.classList.add('soi-x-qmode', 'soi-x-lock'); });
-      document.body.appendChild(b);
-    }
+    $('.soi-q3-stack', box).addEventListener('click', function (e) { if (e.target.closest('.soi-q3-card[data-d="0"]')) go(1); });
   }
+
+  /* ================= Search (app): one search for articles, issues, Quran verses and quotes ================= */
+  var QR = null;
+  function qrdata() { return QR || (QR = fetch('/assets/quran.json').then(function (r) { return r.json(); })); }
+  function search(start) {
+    if ($('#soi-x-s')) return;
+    var box = document.createElement('section'); box.id = 'soi-x-s'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Search');
+    document.body.appendChild(box); document.documentElement.classList.add('soi-x-lock');
+    var D = {}, scope = '', q = '';
+    var COL = [['articles', 'Articles', 'Every article since 2013'], ['issues', 'Issues', 'All magazine issues'], ['quran', 'Quran verses', 'Verses quoted in the magazine'], ['quotes', 'Quotes', 'Wisdom to keep and share']];
+    box.innerHTML = '<div class="soi-s-top"><button type="button" class="soi-x-wbtn soi-s-x" aria-label="Close">' + I.back + '</button><b class="soi-s-t">Search</b><span></span></div>' +
+      '<label class="soi-q3-search soi-s-field">' + svg('<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/>') + '<input type="search" placeholder="Search articles, issues, Quran 2:255, quotes" aria-label="Search" enterkeyhint="search"><button type="button" class="soi-q3-clr" hidden aria-label="Clear">' + I.close + '</button></label>' +
+      '<div class="soi-s-body"></div>';
+    var body = $('.soi-s-body', box), inp = $('input', box);
+    function close() { box.classList.add('is-out'); document.documentElement.classList.remove('soi-x-lock'); setTimeout(function () { box.remove(); }, 250); }
+    function load() {
+      return Promise.all([arts(), window.soiApp.manifest(false), qrdata(), qdata()]).then(function (r) { D.a = r[0]; D.i = r[1]; D.r = r[2].v; D.q = r[3].quotes; return D; });
+    }
+    function fan(imgs) { return '<span class="soi-s-fan">' + imgs.slice(0, 3).map(function (u, k) { return '<i style="background-image:url(' + u + ')" class="f' + k + '"></i>'; }).join('') + '</span>'; }
+    function counts() { return { articles: D.a.a.length, issues: D.i.length, quran: D.r.length, quotes: D.q.length }; }
+    function home() {
+      var c = counts(), last = D.i[D.i.length - 1];
+      var imgs = { articles: [PH49[3], PH49[8], PH49[14]].map(function (n) { return '/assets/photos/n/' + n + '-s.webp'; }), issues: D.i.slice(-3).map(function (x) { return '/assets/covers/' + x.slug + '.webp'; }),
+        quran: [PH49[20], PH49[26], PH49[31]].map(function (n) { return '/assets/photos/n/' + n + '-s.webp'; }), quotes: [PH49[40], PH49[44], PH49[47]].map(function (n) { return '/assets/photos/n/' + n + '-s.webp'; }) };
+      body.innerHTML = '<p class="soi-s-lbl">Showing all</p>' + COL.map(function (k) {
+        return '<button type="button" class="soi-s-col" data-s="' + k[0] + '"><span class="soi-s-ch"><b>' + k[1] + '</b><small>' + k[2] + '</small></span><span class="soi-s-cn">' + c[k[0]].toLocaleString() + '</span>' + fan(imgs[k[0]]) + '</button>';
+      }).join('') + '<p class="soi-s-lbl">Try</p><div class="soi-s-try">' + ['patience', 'gratitude', '41:34', 'peace of mind', last.period, 'hereafter'].map(function (t) { return '<button type="button" data-try="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
+    }
+    function words(s) { return s.toLowerCase().split(/\s+/).filter(Boolean); }
+    function has(h, w) { h = h.toLowerCase(); return w.every(function (x) { return h.indexOf(x) >= 0; }); }
+    function find(kind, w) {
+      var ref = q.match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})?$/);
+      if (kind === 'articles') return D.a.a.filter(function (a) { return has(a[2] + ' ' + a[4].join(' '), w); }).reverse();
+      if (kind === 'issues') return D.i.filter(function (x) { return has(x.period + ' issue ' + (x.number || '') + ' ' + x.year, w); }).reverse();
+      if (kind === 'quran') return D.r.filter(function (v) { if (ref) return ref[2] ? v[2] === ref[1] + ':' + ref[2] || v[2].indexOf(ref[1] + ':' + ref[2] + '-') === 0 : v[2].split(':')[0] === ref[1]; return has(v[3] + ' quran ' + v[2], w); });
+      return D.q.filter(function (x) { return has(x.t + ' ' + x.at, w); });
+    }
+    function item(kind, x) {
+      if (kind === 'articles') { var is = D.a.issues[x[0]] || ['']; return '<a class="soi-s-r" href="/issues/' + x[0] + '/#soi-' + x[1] + '"><img src="/assets/covers/' + x[0] + '.webp" alt="" loading="lazy"><span><b>' + esc(x[2]) + '</b><small>' + esc(is[0]) + ' · ' + x[3] + ' min</small></span></a>'; }
+      if (kind === 'issues') return '<a class="soi-s-r" href="/issues/' + x.slug + '/"><img src="/assets/covers/' + x.slug + '.webp" alt="" loading="lazy"><span><b>' + esc(x.period) + '</b><small>Issue ' + (x.number || '') + ' · ' + x.articles + ' articles</small></span></a>';
+      if (kind === 'quran') return '<a class="soi-s-r is-q" href="/issues/' + x[0] + '/#soi-' + x[1] + '"><em>' + esc(x[2]) + '</em><span><b>' + esc(x[3]) + '</b><small>Quran ' + esc(x[2]) + ' · ' + esc((D.a.issues[x[0]] || [''])[0]) + '</small></span></a>';
+      return '<button type="button" class="soi-s-r is-q" data-quote="' + D.q.indexOf(x) + '"><em>❝</em><span><b>' + esc(x.t.replace(/^["“]|["”]$/g, '')) + '</b><small>' + esc(x.at) + ' · ' + esc(x.p) + '</small></span></button>';
+    }
+    function results() {
+      var w = words(q);
+      if (!w.length && !scope) { home(); return; }
+      var kinds = scope ? [scope] : COL.map(function (k) { return k[0]; }), html = '';
+      kinds.forEach(function (k) {
+        var r = w.length ? find(k, w) : (k === 'articles' ? D.a.a.slice().reverse() : k === 'issues' ? D.i.slice().reverse() : k === 'quran' ? D.r : D.q);
+        var name = COL.filter(function (c) { return c[0] === k; })[0][1], lim = scope ? 60 : 4;
+        if (!r.length && !scope) return;
+        html += '<div class="soi-s-g"><div class="soi-s-gh"><h3>' + name + '</h3><span>' + r.length.toLocaleString() + '</span>' + (!scope && r.length > lim ? '<button type="button" data-s="' + k + '">See all</button>' : '') + '</div>' +
+          (r.length ? r.slice(0, lim).map(function (x) { return item(k, x); }).join('') : '<p class="soi-s-none">Nothing found.</p>') + '</div>';
+      });
+      body.innerHTML = html || '<p class="soi-s-none">Nothing found for “' + esc(q) + '”. Try fewer words.</p>';
+    }
+    function setScope(s) {
+      scope = s; var c = COL.filter(function (k) { return k[0] === s; })[0];
+      $('.soi-s-t', box).textContent = c ? c[1] : 'Search'; inp.placeholder = c ? 'Search ' + c[1].toLowerCase() : 'Search articles, issues, Quran 2:255, quotes';
+      results(); body.scrollTop = 0;
+    }
+    load().then(function () { if (start) setScope(start); else home(); setTimeout(function () { if (!start) inp.focus(); }, 300); }).catch(function () { body.innerHTML = '<p class="soi-s-none">Search could not load.</p>'; });
+    var tmr; inp.addEventListener('input', function () { clearTimeout(tmr); $('.soi-q3-clr', box).hidden = !inp.value; tmr = setTimeout(function () { q = inp.value.trim(); if (D.a) results(); }, 160); });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('soi-s-x')) { if (scope) { setScope(''); } else close(); }
+      else if (b.classList.contains('soi-q3-clr')) { inp.value = ''; b.hidden = true; q = ''; results(); }
+      else if (b.dataset.s) setScope(b.dataset.s);
+      else if (b.dataset.try) { inp.value = b.dataset.try; q = b.dataset.try; $('.soi-q3-clr', box).hidden = false; results(); }
+      else if (b.dataset.quote) { close(); setTimeout(function () { quotesPage(true); }, 50); }
+    });
+  }
+  window.soiSearch = search;
+  /* search, quotes and topics open over the current screen instead of loading a page */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || !document.documentElement.classList.contains('soi-app')) return;
+    var h = a.getAttribute('href') || '';
+    if (/^\/search(\.html|\/)?(\?|$)/.test(h)) { e.preventDefault(); e.stopPropagation(); search(); }
+    else if (/^\/quotes\/?(index\.html)?$/.test(h)) { e.preventDefault(); e.stopPropagation(); quotesPage(true); }
+  }, true);
 
   /* ================= 4. Archive in the app (E1): search, year chips, the newest issue, a swipeable row per year ================= */
   function archivePage() {

@@ -1217,3 +1217,12 @@ svg.soi-fi.soi-fi-st, .soi-menu-list svg.soi-fi-st, .soi-menu-ico svg.soi-fi-st,
 .soi-qotd-spot .soi-q2-act button[data-act="rand"] svg { width: 22px; height: 22px; fill: currentColor; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
 .soi-qotd-spot.is-swap .soi-q2-act button[data-act="rand"] svg { transform: rotate(360deg); }
 .soi-qotd-spot .soi-q2-act { margin-top: 18px; }
+/* guest invitation: centred, above everything, closes with ×, "Not now", a tap outside or Esc */
+.soi-invite-bg { position: fixed; inset: 0; z-index: 9998; background: rgba(10, 28, 37, .45); opacity: 0; transition: opacity .3s; }
+.soi-invite-bg.is-on { opacity: 1; }
+.soi-invite { left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; z-index: 9999 !important; width: min(360px, calc(100vw - 32px)) !important; transform: translate(-50%, calc(-50% + 20px)) !important; }
+.soi-invite.is-on { transform: translate(-50%, -50%) !important; }
+.soi-invite-x { width: 38px !important; height: 38px !important; font-size: 24px !important; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); }
+.soi-invite-ph { height: 110px; }
+/* covers appear at once: no slow fade */
+.soi-cover > img { transition: opacity .15s ease; }

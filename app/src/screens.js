@@ -23,7 +23,7 @@ window.soiScreens = function () {
   function lab(i) { return (i.number ? 'Issue ' + i.number + ' · ' : '') + short(i.period); }
   function cover(i, big) {
     return '<span class="soi-cover"><span class="soi-cover-fb" aria-hidden="true"><b>Spirit of Islam</b><i>' + esc(i.period) + '</i></span>' +
-      '<img class="is-in" alt="" loading="lazy" src="/assets/covers/' + i.slug + (big ? '@2x' : '') + '.webp" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src=\'/assets/covers/' + i.slug + '.webp\'}"></span>';
+      '<img class="is-in" alt="" loading="lazy" src="/assets/covers/' + i.slug + '.webp" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src=\'/assets/covers/' + i.slug + '.webp\'}"></span>';
   }
   function sample(t) { return '<span class="soi-app-sample">' + (t || 'Sample') + '</span>'; }
   function soon(e) { if (e) e.preventDefault(); S.toast('Coming with sign-in'); }
@@ -139,6 +139,7 @@ window.soiScreens = function () {
 
   /* ================= Search ================= */
   function search() {
+    if (window.soiSearch) { window.soiSearch(); root.innerHTML = ''; return; }
     var POP = ['The purpose of life', 'Patience', 'Peace and reconciliation', 'Your Questions Answered', 'The Word of God'];
     root.innerHTML =
       '<label class="soi-app-searchbox"><a href="/index.html" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></a>' +

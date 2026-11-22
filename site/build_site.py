@@ -16,6 +16,46 @@ Needs: pip install "pagefind[bin]"
 """
 import asyncio, csv, html, json, os, re, shutil, sys
 
+def quran_index(issues):
+    """Every Quran verse quoted in the magazine, with its reference: [slug, article id, "41:34", text].
+    Two forms in the pages: a blockquote.ev-ayah followed by <p class="ev-fn">THE QURAN, 41: 34</p>,
+    and an inline quotation followed by <span class="ev-ref">(The Quran, 5: 32)</span>."""
+    import html as H
+    REF = re.compile(r"Qur[’']?an[,\s]*(\d{1,3})\s*:\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)", re.I)
+    def txt(x): return re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", "", x))).strip()
+    out, seen = [], set()
+    for i in issues:
+        f = os.path.join(OUT, "issues", i["slug"], "index.html")
+        if not os.path.exists(f): continue
+        h = open(f, encoding="utf-8").read()
+        parts = re.split(r'(?=<[a-z]+[^>]*class="ev-item[^"]*"[^>]*>)', h)
+        for body in parts:
+            m0 = re.match(r'<[a-z]+[^>]*id="soi-([\w-]+)"', body)
+            if not m0: continue
+            aid = m0.group(1)
+            segs = [(m.group(1), m.group(2)) for m in re.finditer(r'<blockquote class="ev-ayah">(.*?)</blockquote>\s*<p class="ev-fn">(.*?)</p>', body, re.S)]
+            segs += [(m.group(1), m.group(1)) for m in re.finditer(r'<blockquote class="ev-quote">(.*?)</blockquote>', body, re.S)]
+            segs += [(m.group(1), m.group(1)) for m in re.finditer(r'<span class="ev-s"[^>]*>((?:(?!</span>\s*<span class="ev-s").)*?ev-ref.*?)</span>(?=\s*(?:<span class="ev-s"|</p>))', body, re.S)]
+            for text, refpart in segs:
+                rp = txt(refpart)
+                ref = REF.search(rp)
+                if not ref:
+                    m2 = re.search(r"\(\s*(\d{1,3})\s*:\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)\s*\)", rp)
+                    ref = m2 if (m2 and ("ev-ref" in refpart or re.search(r"Qur", rp, re.I))) else None
+                if not ref or not 1 <= int(ref.group(1)) <= 114: continue
+                t = re.sub(r"\(?\s*(?:The\s+)?(?:Qur[’']?an)?[ ,]*\d{1,3}\s*:\s*\d{1,3}(?:\s*[-–,]\s*\d{1,3})*\s*\)?", "", txt(text)).strip(" ,.;")
+                t = re.sub(r"\s*\(\s*(?:THE\s+)?QUR[’']?AN\b[^)]*?(?=\s[A-Z]|$)", "", t, flags=re.I).strip(" ,.;")
+                qm = re.search(r"[“\"‘]([^”\"’]{15,})[”\"’]", t)
+                if qm: t = qm.group(1)
+                if len(t) < 15: continue
+                out.append([i["slug"], aid, ref.group(1) + ":" + re.sub(r"\s", "", ref.group(2)), t[:400]])
+    res = []
+    for v in out:
+        k = (v[2], v[3][:40])
+        if k not in seen: seen.add(k); res.append(v)
+    return res
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 arg = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
@@ -153,7 +193,10 @@ def photo(key, cls=""):
 
 def cover(i, big=False):
     f = f'{i["slug"]}{"@2x" if big else ""}.webp'
-    img = (f'<img src="/assets/covers/{f}" alt="" loading="lazy" decoding="async" width="600" height="850" onload="this.classList.add(\'is-in\')" onerror="this.remove()">'
+    if not big and os.path.exists(os.path.join(HERE, "covers", "t", f)):
+        f = "t/" + f                                   # small 300 px cover for grids: about a third of the bytes
+    eager = ' loading="lazy"'
+    img = (f'<img src="/assets/covers/{f}" alt=""{eager} decoding="async" width="600" height="850" onload="this.classList.add(\'is-in\')" onerror="this.remove()">'
            if os.path.exists(os.path.join(HERE, "covers", f)) else "")
     return (f'<span class="soi-cover"><span class="soi-cover-fb" aria-hidden="true"><img class="soi-cover-dove" src="/assets/brand/Peogen-logo.png" alt="" width="470" height="453"><b>Spirit of Islam</b><i>{esc(i["period"])}</i></span>{img}</span>')
 
@@ -489,6 +532,8 @@ def build():
     def write(path, text):
         p = os.path.join(OUT, path)
         os.makedirs(os.path.dirname(p), exist_ok=True)
+        if path.endswith(".html"):                           # the first covers on a page load straight away (no wait, no fade)
+            text = re.sub(r'(<img src="/assets/covers/[^"]+" alt="") loading="lazy"', r'\1 loading="eager" fetchpriority="high"', text, count=12)
         open(p, "w", encoding="utf-8").write(text)
 
     # ---- quotes library
@@ -846,6 +891,7 @@ def build():
     write("issues.json", json.dumps({"issues": manifest}, ensure_ascii=False, separators=(",", ":")))
     write("_headers", "/issues/*\n  Access-Control-Allow-Origin: *\n/issues.json\n  Access-Control-Allow-Origin: *\n"
                       "/assets/*\n  Access-Control-Allow-Origin: *\n")
+    write("assets/quran.json", json.dumps({"v": quran_index(issues)}, ensure_ascii=False, separators=(",", ":")))
     asyncio.run(index(issues))
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(OUT) for f in fs)
     print(f"site: {len(issues)} issues, {total_articles} articles, {size / 1e6:.1f} MB in {os.path.relpath(OUT, ROOT)}/")

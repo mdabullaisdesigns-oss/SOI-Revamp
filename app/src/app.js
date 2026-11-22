@@ -113,7 +113,7 @@
     var slug = new URLSearchParams(location.search).get('issue') || '';
     if (!/^[\w-]+$/.test(slug)) { location.replace('/index.html'); return; }
     if (CFG.bundled.indexOf(slug) >= 0) { location.replace('/issues/' + slug + '/index.html' + location.search + location.hash); return; }
-    store.get(slug).catch(function () { return null; }).then(function (rec) {
+    Promise.race([store.get(slug), new Promise(function (r) { setTimeout(function () { r(null); }, 1500); })]).catch(function () { return null; }).then(function (rec) {   /* never wait on a stuck phone database */
       if (rec) {
         show(rec.html);
         manifest(true).then(function (list) {            /* quietly pick up a corrected version for next time */
