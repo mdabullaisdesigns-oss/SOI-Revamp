@@ -1,0 +1,77 @@
+name: Video voice-over (Gemini, voice Charon)
+
+# Records the voice-over lines of an SOI video with exactly the magazine narration settings
+# (pipeline/narrate_gcp.py: Gemini 3.8 Flash-Lite TTS, voice Charon, temperature 0.5, original style prompt),
+# signing in to Google Cloud without a key (Workload Identity Federation, the same as soi-narrate.yml).
+# Each line is recorded TWICE (take A and take B) so the best one can be chosen; silence is trimmed and
+# loudness matched. Result: Actions run page -> Artifacts -> "video-vo" (WAV files + lines.txt). Nothing is committed.
+# Change the lines in the "Lines" step for the next video.
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "Name for the files (e.g. video1)"
+        default: "video1"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  vo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        id: gauth
+        with:
+          workload_identity_provider: projects/986354430610/locations/global/workloadIdentityPools/github/providers/soi-repo
+          service_account: soi-tts@project-2c2c83fa-e3a5-4e94-895.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1800s
+      - name: ffmpeg
+        run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Lines
+        run: |
+          mkdir -p out
+          cat > out/lines.txt <<'EOF'
+          Spirit of Islam now has a new app and website.
+          Every issue since 2013, over 133 and growing, right in your pocket, even offline.
+          Press play and listen. The words light up as they are read.
+          Find any article, topic, or Quran verse in seconds.
+          Reflect on a quote each day, and share it with those you love.
+          Test what you have learned, and earn gems along the way.
+          Download the Spirit of Islam app on Google Play and the App Store, or visit spirit of islam dot co dot in.
+          EOF
+          sed -i 's/^ *//' out/lines.txt
+      - name: Record (voice Charon)
+        env:
+          GCP_ACCESS_TOKEN: ${{ steps.gauth.outputs.access_token }}
+        run: |
+          python3 - <<'PY'
+          import os, sys, subprocess
+          sys.path.insert(0, "pipeline")
+          import narrate_gcp as g
+          name = "${{ inputs.video }}"
+          lines = [l.strip() for l in open("out/lines.txt") if l.strip()]
+          for i, text in enumerate(lines, 1):
+              for take in "AB":
+                  raw = f"out/raw-{i:02d}{take}.wav"
+                  for m in g.MODELS[:2]:                    # 3.8 Flash-Lite, then 3.8 Flash (same voice)
+                      try:
+                          g.synth_wav(text, m, raw); break
+                      except Exception as e:
+                          print("  ", m, "failed:", str(e)[:200])
+                  dst = f"out/{name}-line{i:02d}-{take}.wav"
+                  subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af",
+                      "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse,"
+                      "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse,"
+                      "loudnorm=I=-16:TP=-1.5:LRA=7", "-ar", "48000", "-ac", "1", dst], check=True)
+                  os.remove(raw)
+                  print(f"line {i} take {take}: {g.duration(dst):.2f} s  {text}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-vo
+          path: out/
