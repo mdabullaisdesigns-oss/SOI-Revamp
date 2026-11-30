@@ -564,4 +564,71 @@ document.addEventListener('click', function (e) {
     }
     document.addEventListener('pointerenter', pre, true); document.addEventListener('touchstart', pre, { passive: true, capture: true });
   })();
+
+  /* ---- videos: the intro and the four "How to use SOI" guides, streamed from R2 (/media/video/…) ---- */
+  (function () {
+    var V = [
+      { n: 'soi-intro', t: 'Spirit of Islam, now as an app and website', s: 41.5 },
+      { n: 'guide-1-read-along', t: 'Listen with read-along', s: 39.9 },
+      { n: 'guide-2-offline', t: 'Save issues for offline', s: 35.5 },
+      { n: 'guide-3-quizzes', t: 'Earn gems with quizzes', s: 29.8 },
+      { n: 'guide-4-share', t: 'Share an article', s: 26.6 }];
+    var GUIDES = V.slice(1), KEY = 'soiVidSeen';
+    function seen() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+    function mark(n) { var o = seen(); o[n] = 1; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} paint(); }
+    function len(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+    var X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    function play(list, k) {
+      if (navigator.onLine === false) { toast('Videos need an internet connection'); return; }
+      document.querySelectorAll('audio').forEach(function (a) { try { a.pause(); } catch (e) {} });   /* the magazine audio waits */
+      var ov = document.createElement('div'), timer = 0;
+      ov.className = 'soi-vid'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+      ov.innerHTML = '<div class="soi-vid-top"><span class="soi-vid-k"></span><button type="button" class="soi-vid-x" aria-label="Close video">' + X + '</button></div>' +
+        '<div class="soi-vid-stage"><video playsinline controls preload="auto"></video></div>' +
+        '<div class="soi-vid-next" hidden></div>';
+      document.body.appendChild(ov); document.documentElement.classList.add('soi-vid-open');
+      var v = ov.querySelector('video'), nx = ov.querySelector('.soi-vid-next'), kk = ov.querySelector('.soi-vid-k');
+      function close() { clearInterval(timer); try { v.pause(); } catch (e) {} ov.classList.add('is-out'); document.documentElement.classList.remove('soi-vid-open'); setTimeout(function () { ov.remove(); }, 220); document.removeEventListener('keydown', esc1); }
+      function esc1(e) { if (e.key === 'Escape') close(); }
+      function load(i) {
+        clearInterval(timer); nx.hidden = true; k = i; var it = list[i];
+        kk.textContent = list.length > 1 ? (i + 1) + ' of ' + list.length + ' · ' + it.t : it.t;
+        v.poster = '/assets/photos/video/' + it.n + '.webp'; v.src = '/media/video/' + it.n + '.mp4';
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+      }
+      v.addEventListener('ended', function () {
+        mark(list[k].n);
+        if (k + 1 < list.length) {
+          var left = 3, nt = list[k + 1];
+          nx.innerHTML = '<p>Up next in <b>3</b> s</p><strong>' + nt.t + '</strong><div><button type="button" data-v="now">Play now</button><button type="button" data-v="stop">Cancel</button></div>';
+          nx.hidden = false;
+          timer = setInterval(function () { left--; var b = nx.querySelector('b'); if (b) b.textContent = left; if (left <= 0) load(k + 1); }, 1000);
+        } else if (list.length > 1) {
+          nx.innerHTML = '<p>That was the last guide</p><strong>You’re all set</strong><div><button type="button" data-v="stop">Close</button><button type="button" data-v="again">Watch again</button></div>';
+          nx.hidden = false;
+        }
+      });
+      v.addEventListener('error', function () { if (v.src) toast('This video could not load. Please try again later.'); });
+      ov.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.classList.contains('soi-vid-x')) return close();
+        var a = b.getAttribute('data-v');
+        if (a === 'now') load(k + 1); else if (a === 'again') load(0); else if (a === 'stop') { if (nx.textContent.indexOf('all set') > -1) close(); else { clearInterval(timer); nx.hidden = true; } }
+      });
+      document.addEventListener('keydown', esc1);
+      load(k || 0);
+    }
+    function paint() {
+      var o = seen();
+      document.querySelectorAll('[data-soi-video]').forEach(function (c) { c.classList.toggle('is-seen', !!o[c.getAttribute('data-soi-video')]); });
+    }
+    document.addEventListener('click', function (e) {
+      var c = e.target.closest && e.target.closest('[data-soi-video]'); if (!c) return;
+      e.preventDefault(); var n = c.getAttribute('data-soi-video');
+      if (n === 'soi-intro') play([V[0]], 0);
+      else play(GUIDES, Math.max(0, GUIDES.map(function (g) { return g.n; }).indexOf(n)));
+    });
+    window.soi.videos = { list: V, guides: GUIDES, play: play, len: len, seen: seen, paint: paint };
+    if (document.readyState !== 'loading') paint(); else document.addEventListener('DOMContentLoaded', paint);
+  })();
 })();

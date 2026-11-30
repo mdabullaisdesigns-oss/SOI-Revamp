@@ -18,7 +18,7 @@ window.soiScreens = function () {
   var GEM = '<svg viewBox="0 0 24 24" aria-hidden="true" class="soi-gem"><path d="M12 2l4 6-4 14-4-14z"/><path d="M4 8h16l-8 14z" opacity=".6"/></svg>';
   var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
   var SAVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
-  var GUIDES = ['Listen with read-along', 'Save issues for offline', 'Earn gems with quizzes'];
+  var GUIDES = [['guide-1-read-along', 'Listen with read-along', '0:40'], ['guide-2-offline', 'Save issues for offline', '0:36'], ['guide-3-quizzes', 'Earn gems with quizzes', '0:30'], ['guide-4-share', 'Share an article', '0:27']];
   function short(p) { return p.replace(/January|February|March|April|June|July|August|September|October|November|December/g, function (m) { return m === 'June' || m === 'July' ? m.slice(0, 3) : m.slice(0, 3); }); }
   function lab(i) { return (i.number ? 'Issue ' + i.number + ' · ' : '') + short(i.period); }
   function cover(i, big) {
@@ -75,7 +75,8 @@ window.soiScreens = function () {
       '<div class="soi-app-hrow"><h2>Quote of the day</h2><a href="/quotes/">All quotes →</a></div>' +
       '<div class="soi-q2-spot soi-qotd-spot" id="soi-qotd-home"><div class="soi-q2-spot-in"><blockquote><p>&nbsp;</p></blockquote></div></div>' +
       '<div class="soi-app-hrow"><h2>How to use SOI</h2><a href="/index.html?welcome=1">Welcome tour</a></div>' +
-      '<div class="soi-app-guides">' + GUIDES.map(function (g, k) { return '<div class="soi-app-guide"><span class="soi-ph soi-ph-wait soi-ph-' + k + '"></span><span class="soi-app-guide-play" aria-hidden="true">' + PLAY + '</span><b>' + esc(g) + '</b><small>Video coming soon</small></div>'; }).join('') + '</div>';
+      '<div class="soi-app-guides">' + GUIDES.map(function (g, k) { return '<button type="button" class="soi-app-guide is-video" data-soi-video="' + g[0] + '"><span class="soi-app-gph"><img src="/assets/photos/video/' + g[0] + '.webp" alt="" loading="lazy"><em>' + (k + 1) + ' of 4 · ' + g[2] + '</em></span><span class="soi-app-guide-play" aria-hidden="true">' + PLAY + '</span><b>' + esc(g[1]) + '</b><small><span class="soi-app-gw">Watched ✓</span><span class="soi-app-gn">Tap to watch</span></small></button>'; }).join('') + '</div>';
+    if (window.soi && window.soi.videos) window.soi.videos.paint();
     var p = S.store.progress();
     A.manifest(false).then(function (list) { draw(list); return A.manifest(true); }).then(draw).catch(function () {});
     function draw(list) {

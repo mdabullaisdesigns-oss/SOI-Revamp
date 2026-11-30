@@ -178,7 +178,7 @@
         return '<a href="/issues/' + x.slug + '/" class="soi-x-yc' + (x.slug === slug ? ' is-on' : '') + '" aria-label="' + esc(x.period) + '"><span style="background-image:url(/assets/covers/' + x.slug + '.webp)"></span><b>' + esc(m) + '</b><small>No. ' + (x.number || '') + '</small></a>';
       }).join('') + '<a href="/archive/#y' + year + '" class="soi-x-yc soi-x-yall"><span>' + svg('<path d="M4 4h3.2v16H4zM9.4 4h3.2v16H9.4zM14.6 5.1l3.1-.8 3.8 15-3.1.8z"/>') + '</span><b>All</b><small>issues</small></a>';
       var on = $('.soi-x-yc.is-on', sheet), yr = $('.soi-x-years', sheet); if (on) yr.scrollLeft = on.offsetLeft - yr.clientWidth / 2 + on.offsetWidth / 2;
-      if (it && it.pdf) { var a = $('.soi-x-tpdf', sheet); a.href = abs(it.pdf); a.hidden = false; }
+      if (it && it.pdf) { var a = $('.soi-x-tpdf', sheet); a.href = abs(it.pdf); a.hidden = false; pdfHref = abs(it.pdf); }
     }).catch(function () {});
     function minsX(it) { var dd = $('[data-duration]', it); if (dd && +dd.getAttribute('data-duration')) return Math.max(1, Math.round(+dd.getAttribute('data-duration') / 60)); var m = (($('.ev-meta', it) || {}).textContent || '').match(/(\d+)\s*min/); return m ? +m[1] : 0; }
     function stat(it) { var read = (LSget('soiRead', {})[slug]) || {}, fr = artFrac(slug), p = LSget('soiProgress', null), id = it.id.replace(/^soi-/, ''), f = fr[id] || (p && p.slug === slug && p.id === id ? p.frac || 0 : 0); return { done: !!read[id] || f >= .97, f: f }; }
@@ -200,6 +200,25 @@
     }).join('');
     paint(); setInterval(paint, 3000);
     ev.classList.add('soi-x-cards');
+    /* the end of every article: where to go next (next article, the quiz, the printed magazine, all articles) */
+    var pdfHref = '';
+    items.forEach(function (it, k) {
+      var box = $('.ev-panel-inner', it); if (!box || $('.soi-x-end', box)) return;
+      var nx = items[k + 1], e = document.createElement('div'); e.className = 'soi-x-end';
+      e.innerHTML = '<p class="soi-x-end-k">' + svg('<path d="M5 12l5 5 9-10"/>') + 'You reached the end of this article</p>' +
+        (nx ? '<button type="button" class="soi-x-end-next" data-end="next"><small>Next article · ' + ('0' + (k + 2)).slice(-2) + '</small><b>' + esc(($('.ev-tab-title', nx) || {}).textContent || '') + '</b><span aria-hidden="true">' + I.next + '</span></button>' : '<p class="soi-x-end-last">That was the last article of this issue.</p>') +
+        '<div class="soi-x-end-row"><button type="button" data-end="quiz"><span>' + svg('<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/>') + '</span>Take the quiz</button>' +
+        '<button type="button" data-end="pdf"><span>' + svg('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>') + '</span>Read the PDF</button>' +
+        '<button type="button" data-end="all"><span>' + svg('<path d="M4 6h16M4 12h16M4 18h10"/>') + '</span>All articles</button></div>';
+      box.appendChild(e);
+      e.addEventListener('click', function (ev2) {
+        var b = ev2.target.closest('[data-end]'); if (!b) return; var a = b.getAttribute('data-end');
+        if (a === 'next' && nx) { var tb = $('.ev-tab', nx); if (tb) tb.click(); if (cur && !cur.paused && $('audio', nx)) playItem(nx, false); }
+        else if (a === 'quiz') quiz(slug, num, title);
+        else if (a === 'pdf') { if (pdfHref) location.href = pdfHref; else toast('The PDF is not available for this issue'); }
+        else if (a === 'all') { var t2 = $('.ev-tab', it); if (t2 && it.classList.contains('is-open')) t2.click(); window.scrollTo({ top: sheet.offsetTop - 70, behavior: 'smooth' }); }
+      });
+    });
     $('.soi-x-tabs', sheet).addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return; var t = b.getAttribute('data-tab');
       if (t === 'quiz') { quiz(slug, num, title); return; }
@@ -212,6 +231,19 @@
       var tgt = location.hash && document.getElementById(location.hash.slice(1));
       if (tgt && $('audio', tgt)) setTimeout(function () { playItem(tgt, false); }, 700);
     }
+    else resumeHere(slug, 600);                                  /* came back to this issue while its voice was playing elsewhere */
+    (function settle() {                                       /* an article opened by its link: make sure it is open and on screen,
+                                                                  even when photos or fonts arrive late and push it down */
+      var id = location.hash.slice(1), touched = false; if (!/^soi-/.test(id)) return;
+      ['touchstart', 'wheel'].forEach(function (ev2) { window.addEventListener(ev2, function () { touched = true; }, { passive: true, once: true }); });
+      [350, 900, 1700].forEach(function (ms) {
+        setTimeout(function () {
+          var it = document.getElementById(id); if (!it || touched) return;
+          if (!it.classList.contains('is-open')) { var tb = $('.ev-tab', it); if (tb) tb.click(); }
+          var r = it.getBoundingClientRect(); if (r.top > innerHeight - 80 || r.bottom < 80) window.scrollTo(0, window.scrollY + r.top - 72);   /* only when it is off screen */
+        }, ms);
+      });
+    })();
     if (/[#&?]soi-quiz|quiz=1/.test(location.hash + location.search)) setTimeout(function () { quiz(slug, num, title); }, 300);
   }
 
@@ -330,7 +362,7 @@
     btn('.soi-x-prev', function () { jump(-1); }); btn('.soi-x-next', function () { jump(1); });
     btn('.soi-x-readbtn', function () { var on = full.classList.toggle('is-read'); this.setAttribute('aria-pressed', on); LSset('soiReadAlong', on ? 1 : 0); lastS = -1; lyrics(true); });
     if (LSget('soiReadAlong', 0)) { full.classList.add('is-read'); $('.soi-x-readbtn', full).setAttribute('aria-pressed', 'true'); }
-    btn('.soi-x-goto', function () { close(); var rt = $('.soi-x-tabs [data-tab="read"]'); if (rt && rt.getAttribute('aria-selected') !== 'true') rt.click(); if (curItem) setTimeout(function () { var tab = $('.ev-tab', curItem); if (tab && tab.getAttribute('aria-expanded') !== 'true') tab.click(); curItem.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 360); });
+    btn('.soi-x-goto', function () { close(); var rt = $('.soi-x-tabs [data-tab="read"]'); if (rt && rt.getAttribute('aria-selected') !== 'true') rt.click(); if (curItem) setTimeout(function () { var tab = $('.ev-tab', curItem); if (tab && tab.getAttribute('aria-expanded') !== 'true') tab.click(); var to = function () { if (curItem) window.scrollTo({ top: window.scrollY + curItem.getBoundingClientRect().top - 72, behavior: 'smooth' }); }; to(); setTimeout(to, 650); }, 360); });
     btn('.soi-x-fshare', function () { if (window.soi && curItem) window.soi.share(($('.ev-tab-title', curItem) || {}).textContent || issueTitle, '/issues/' + slug + '/#' + curItem.id); });
     /* a small sheet for Speed and Sleep, with words, so nobody has to guess what "1×" means */
     var sleepT = null;
@@ -760,7 +792,7 @@
     box.addEventListener('click', function (e) { if (e.target.closest('.soi-pg-x')) { box.classList.add('is-out'); document.documentElement.classList.remove('soi-x-lock'); setTimeout(function () { box.remove(); }, 250); } });
     return box;
   }
-  function about() {
+  function about(part) {
     var COVER = [['Islamic Teachings', 'Understanding the Quran, Sunnah and the fundamental principles of Islam.', 'n06'], ['God-Realization', 'Reflecting on the Creator, the purpose of life and the signs of God in the universe.', 'n46'],
       ['Spiritual Development', 'Purification of the heart, sincerity, humility and strengthening one’s relationship with God.', 'n47'], ['Global Peace', 'Promoting tolerance, forgiveness, peaceful coexistence and harmony among communities.', 'n04'],
       ['Personality Development', 'Cultivating positive thinking, patience, wisdom and intellectual maturity.', 'n49'], ['Contemporary Issues', 'Exploring modern challenges, science, society and human relationships in the light of Islamic teachings.', 'n14'],
@@ -773,31 +805,86 @@
       '<p>The magazine aims to present the true spirit of Islam in a contemporary, thoughtful and accessible manner, drawing inspiration from the Quran and the Sunnah. It seeks to develop a deeper understanding of religion by encouraging reflection, reason, spirituality and positive thinking.</p>' +
       '<h2>What does it cover?</h2><div class="soi-pg-rail">' + COVER.map(function (c) { return '<div class="soi-pg-cc" style="background-image:url(/assets/photos/n/' + c[2] + '-s.webp)"><b>' + c[0] + '</b><small>' + c[1] + '</small></div>'; }).join('') + '</div>' +
       '<div class="soi-pg-vision"><small class="soi-pg-k">Our vision</small><p>Through its articles and thought-provoking insights, Spirit of Islam seeks to inspire readers to become spiritually awakened, intellectually developed and positive-minded individuals who contribute towards a peaceful and better society.</p><p>The magazine is intended not only for Muslims but also for anyone interested in understanding Islam, spirituality, peace and the purpose of human existence.</p></div>' +
-      '<h2>Our founder</h2><div class="soi-pg-founder"><b>Maulana Wahiduddin Khan</b><small>1925–2021</small><p>Born in Azamgarh, Uttar Pradesh. Trained in classical Islamic learning, he went on to study modern science and thought on his own, and spent his life showing that faith and reason do not conflict. In 1976 he started Al-Risala, an Urdu monthly, and in 2001 he founded the Centre for Peace and Spirituality (CPS International). He wrote more than two hundred books, among them a translation of and commentary on the Quran.</p>' +
-      '<p>He received the Padma Bhushan in 2000 and the Padma Vibhushan in 2021. His central message, that peace is the heart of Islam and that patience and positive thinking can turn every problem into an opportunity, is the message this magazine carries on.</p><a href="/about/our-founder/">Read more about him</a></div>' +
-      '<h2>The SOI team</h2><p class="soi-pg-lead">Spirit of Islam is prepared by a team trained and guided by Maulana Wahiduddin Khan.</p><div class="soi-pg-team">' + TEAM.map(function (t) { return '<div><small>' + t[0] + '</small><b>' + t[1] + '</b></div>'; }).join('') + '</div>' +
+      '<h2 id="soi-pg-founder">Our founder</h2><div class="soi-pg-founder"><b>Maulana Wahiduddin Khan</b><small>1925–2021</small><p>Born in Azamgarh, Uttar Pradesh. Trained in classical Islamic learning, he went on to study modern science and thought on his own, and spent his life showing that faith and reason do not conflict. In 1976 he started Al-Risala, an Urdu monthly, and in 2001 he founded the Centre for Peace and Spirituality (CPS International). He wrote more than two hundred books, among them a translation of and commentary on the Quran.</p>' +
+      '<p>He received the Padma Bhushan in 2000 and the Padma Vibhushan in 2021. His central message, that peace is the heart of Islam and that patience and positive thinking can turn every problem into an opportunity, is the message this magazine carries on.</p></div>' +
+      '<h2 id="soi-pg-team">The SOI team</h2><p class="soi-pg-lead">Spirit of Islam is prepared by a team trained and guided by Maulana Wahiduddin Khan.</p><div class="soi-pg-team">' + TEAM.map(function (t) { return '<div><small>' + t[0] + '</small><b>' + t[1] + '</b></div>'; }).join('') + '</div>' +
       '<p class="soi-pg-office">Spirit of Islam, Bengaluru, Karnataka, India</p>' +
-      '<div class="soi-pg-btns"><a class="soi-app-btn" href="/archive/">Browse the archive</a><a class="soi-app-btn is-line" href="/contact/">Contact us</a></div></div>');
+      '<div class="soi-pg-btns"><a class="soi-app-btn" href="/archive/">Browse the archive</a><a class="soi-app-btn is-line" href="#contact">Contact us</a></div></div>');
+    if (part) setTimeout(function () { var pg = $('#soi-x-about'), h = $('#soi-pg-' + part); if (pg && h) pg.scrollTo({ top: h.offsetTop + $('.soi-pg-sheet', pg).offsetTop - 70, behavior: 'smooth' }); }, 380);
+  }
+  /* Contact: the same two-step form as the website (code by email, spam checks), drawn inside the app */
+  function contact(topic) {
+    var box = sheetPage('soi-x-contact', '<div class="soi-pg-hero is-short" style="background-image:url(/assets/photos/n/n20.webp)"><div class="soi-pg-top"><button type="button" class="soi-x-wbtn soi-pg-x" aria-label="Back">' + I.back + '</button></div></div>' +
+      '<div class="soi-pg-sheet soi-pg-contact"><small class="soi-pg-k">Contact us</small><h1>How may we help you?</h1><p class="soi-pg-lead">A question about an article, feedback or a suggestion: we read every message and reply by email.</p><div class="soi-pg-form"><p class="soi-pg-wait">Loading the form…</p></div></div>');
+    if (!box) return;
+    fetch('/contact/index.html').then(function (r) { return r.text(); }).then(function (h) {
+      var t = document.createElement('div'); t.innerHTML = h;
+      var f = $('#soi-contact', t), js = [].filter.call(t.querySelectorAll('script'), function (x) { return x.textContent.indexOf("getElementById('soi-contact')") > -1; })[0];
+      if (!f || !js) throw 0;
+      f.setAttribute('action', remote() + '/api/contact');
+      var slot = $('.soi-pg-form', box); slot.innerHTML = ''; slot.appendChild(f);
+      var run = document.createElement('script'); run.textContent = js.textContent; slot.appendChild(run);
+      if (topic) { var li = [].filter.call(f.querySelectorAll('.soi-dd-list li'), function (x) { return x.getAttribute('data-v') === topic; })[0]; if (li) li.click(); }
+      if ($('.cf-turnstile', f)) {
+        if (window.turnstile) try { turnstile.render($('.cf-turnstile', f)); } catch (e) {}
+        else { var ts = document.createElement('script'); ts.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'; ts.async = true; document.head.appendChild(ts); }
+      }
+    }).catch(function () { $('.soi-pg-form', box).innerHTML = '<p>The form needs an internet connection. You can also write to <a href="mailto:developer@spiritofislam.co.in">developer@spiritofislam.co.in</a>.</p>'; });
   }
   function designer() {
     sheetPage('soi-x-dev', '<div class="soi-pg-hero is-short" style="background-image:url(/assets/photos/n/n44.webp)"><div class="soi-pg-top"><button type="button" class="soi-x-wbtn soi-pg-x" aria-label="Back">' + I.back + '</button></div></div>' +
-      '<div class="soi-pg-sheet"><small class="soi-pg-k">Design &amp; development</small><h1>Md Abullais</h1>' +
-      '<p>This website and app were designed and developed by Md Abullais. We are putting our efforts into presenting the beautiful message of Islam to people everywhere.</p>' +
-      '<p>If you have a suggestion or a comment that would make Spirit of Islam better, or if there is a feature you would like us to add, please write to me.</p>' +
-      '<div class="soi-pg-btns"><a class="soi-app-btn" href="mailto:mdabullais2012@gmail.com?subject=Spirit%20of%20Islam%20app">' + I.mail + 'mdabullais2012@gmail.com</a></div></div>');
+      '<div class="soi-pg-sheet soi-pg-dev"><small class="soi-pg-k">About this app</small><h1>Made with care</h1>' +
+      '<p>The Spirit of Islam website and app were designed and developed by Md Abullais, with the aim of presenting the beautiful message of Islam to people everywhere, in a way that is easy to read, listen to and share.</p>' +
+      '<p>Have a suggestion, a comment, or a feature you would like to see? Your message helps make Spirit of Islam better.</p>' +
+      '<div class="soi-pg-btns"><a class="soi-app-btn" href="#contact-feedback">Send a suggestion</a></div></div>');
   }
   window.soiAbout = about; window.soiDesigner = designer;
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]'); if (!a || !document.documentElement.classList.contains('soi-app')) return;
     var h = a.getAttribute('href') || '';
+    if (/^\/about\/|^\/contact\/|^#contact|^#designer/.test(h) && a.closest('#soi-app-drawer')) { var cb = $('#soi-app-drawer .soi-app-drawer-top button'); if (cb) cb.click(); }
     if (/^\/about\/?(index\.html)?$|^\/about\/our-mission\/?$/.test(h)) { e.preventDefault(); e.stopPropagation(); about(); }
     else if (h === '#designer') { e.preventDefault(); e.stopPropagation(); designer(); }
+    else if (/^\/about\/our-founder\/?$|^\/about\/#founder$/.test(h)) { e.preventDefault(); e.stopPropagation(); about('founder'); }
+    else if (/^\/about\/team\/?$|^\/about\/#team$/.test(h)) { e.preventDefault(); e.stopPropagation(); about('team'); }
+    else if (/^\/contact\/?(index\.html)?$|^#contact$/.test(h)) { e.preventDefault(); e.stopPropagation(); contact(); }
+    else if (h === '#contact-feedback') { e.preventDefault(); e.stopPropagation(); var d = $('#soi-x-dev'); if (d) d.remove(); contact('Feedback or a suggestion'); }
   }, true);
 
   /* ================= 5. The listening bar on every screen =================
      The issue page saves what is playing (soiNow). Every other screen shows the same bar: play/pause keeps the
      article going right here; tapping the bar opens the issue at that article and carries on from the same second. */
-  function saveNow(o) { var n = LSget('soiNow', {}) || {}; for (var k in o) n[k] = o[k]; LSset('soiNow', n); return n; }
+  function saveNow(o) { if (window.soiLeaving) return LSget('soiNow', {}); var n = LSget('soiNow', {}) || {}; for (var k in o) n[k] = o[k]; n.at = Date.now(); LSset('soiNow', n); return n; }
+  /* Leaving a page: note exactly where the voice was and whether it was playing, then stop every sound at once,
+     so two pages never talk over each other while the next one opens (the next page carries on from that second). */
+  function leaveHooks() {
+    window.addEventListener('pagehide', function () {
+      var live = null;
+      $$('audio').concat(window.soiNowAudio ? [window.soiNowAudio] : []).forEach(function (a) { if (!a.paused && !a.ended) live = a; });
+      var n = LSget('soiNow', null);
+      if (n) { n.playing = !!live; if (live && isFinite(live.currentTime)) n.t = live.currentTime; n.at = Date.now(); LSset('soiNow', n); }
+      window.soiLeaving = true;
+      $$('audio').forEach(function (a) { try { a.pause(); } catch (e) {} }); if (window.soiNowAudio) try { window.soiNowAudio.pause(); } catch (e) {}
+    });
+    window.addEventListener('pageshow', function (e) {
+      window.soiLeaving = false;
+      if (!e.persisted) return;                                 /* came back to a page kept in memory: pick up the same voice */
+      var meta = $('meta[name="soi-issue"]');
+      if (meta) resumeHere(meta.content, 150);
+      else { var r = $('#soi-x-resume'); if (r) { r.remove(); document.body.classList.remove('soi-x-has-resume'); } window.soiNowAudio = null; nowBar(); }
+    });
+  }
+  function resumeHere(slug, wait) {
+    var n = LSget('soiNow', null);
+    if (!n || !n.playing || n.slug !== slug || !n.id || Date.now() - (n.at || 0) > 30000) return false;
+    var tgt = document.getElementById('soi-' + n.id); if (!tgt || !$('audio', tgt)) return false;
+    setTimeout(function () {
+      playItem(tgt, false);
+      var a = $('audio', tgt), fix = function () { if (Math.abs(a.currentTime - n.t) > 1.5) try { a.currentTime = n.t; } catch (e) {} a.removeEventListener('playing', fix); };
+      a.addEventListener('playing', fix);
+    }, wait);
+    return true;
+  }
   function nowBar() {
     var n = LSget('soiNow', null), p = LSget('soiProgress', null);
     if (!n && p && p.slug && (p.frac || 0) < .97) n = { slug: p.slug, id: p.id, title: p.title, label: p.label, t: p.t || 0, dur: p.dur || 0, playing: false };
@@ -818,7 +905,7 @@
     }
     function play() {
       if (!n.src) { go(); return; }
-      if (!au) { au = new Audio(abs(n.src)); au.preload = 'auto'; au.playbackRate = LSget('soiRate', 1);
+      if (!au) { au = window.soiNowAudio = new Audio(abs(n.src)); au.preload = 'auto'; au.playbackRate = LSget('soiRate', 1);
         au.addEventListener('loadedmetadata', function () { if (n.t) try { au.currentTime = n.t; } catch (e) {} });
         au.addEventListener('timeupdate', function () { draw(); if (Math.floor(au.currentTime) % 3 === 0) saveNow({ t: au.currentTime, dur: au.duration, playing: !au.paused }); });
         ['play', 'pause', 'ended'].forEach(function (ev) { au.addEventListener(ev, function () { saveNow({ playing: !au.paused && !au.ended, t: au.currentTime }); draw(); }); });
@@ -861,6 +948,7 @@
   window.soiExp = function () {
     var meta = $('meta[name="soi-issue"]'), screen = document.body && document.body.getAttribute('data-screen');
     var waitArch = false;
+    leaveHooks();
     if (meta) issuePage(meta);
     else if (/^\/quotes\/(index\.html)?$/.test(location.pathname)) quotesPage();
     else if (/^\/archive\/(index\.html)?$/.test(location.pathname)) { archivePage(); waitArch = true; }

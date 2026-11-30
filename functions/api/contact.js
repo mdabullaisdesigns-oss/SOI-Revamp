@@ -7,7 +7,15 @@
 // Settings (Cloudflare Pages -> soi-preview -> Settings -> Variables and secrets):
 //   TURNSTILE_SECRET, RESEND_API_KEY, OTP_SECRET (any long random text)
 //   CONTACT_TO (default developer@spiritofislam.co.in), CONTACT_FROM (default website@spiritofislam.co.in)
-const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
+// The SOI app (Android/iOS, page origin https://localhost or capacitor://localhost) sends the same form from inside the app.
+const APP_ORIGINS = ['https://localhost', 'capacitor://localhost', 'http://localhost'];
+let ORIGIN = '';
+const cors = () => (APP_ORIGINS.includes(ORIGIN) ? { 'access-control-allow-origin': ORIGIN, vary: 'Origin' } : {});
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', ...cors() } });
+export async function onRequestOptions({ request }) {
+  ORIGIN = request.headers.get('origin') || '';
+  return new Response(null, { status: 204, headers: { ...cors(), 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
+}
 const enc = new TextEncoder();
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function hmac(key, text) { const k = await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return b64(await crypto.subtle.sign('HMAC', k, enc.encode(text))); }
@@ -23,6 +31,7 @@ async function mail(env, to, subject, html, replyTo) {
 }
 
 export async function onRequestPost({ request, env }) {
+  ORIGIN = request.headers.get('origin') || '';
   let f; try { f = await request.formData(); } catch { return json({ ok: false, error: 'Please try again.' }, 400); }
   const get = (k) => String(f.get(k) || '').trim();
   const step = get('step') || 'code', name = get('name').slice(0, 120), email = get('email').slice(0, 200).toLowerCase(), subject = get('subject'), msg = get('message');

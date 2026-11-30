@@ -545,8 +545,12 @@ def build():
     n_audio = sum(a["audio"] for a in latest["articles"])
     line = MENU.get("hero_line", {}).get(latest["slug"]) or next((a["title"] for a in latest["articles"] if a["type"] == "article"), latest["period"])
     first = next((a for a in latest["articles"] if a["type"] == "article"), latest["articles"][0])
-    guides = "".join(f'<div class="soi-guide"><div class="soi-guide-ph soi-guide-blank" aria-hidden="true"><img src="/assets/brand/Peogen-logo.png" alt="" width="470" height="453" loading="lazy"><span>Tutorial {k + 1}</span></div><span class="soi-guide-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span>'
-                     f'<div class="soi-guide-txt"><b>{esc(g)}</b><small>Video coming soon</small></div></div>' for k, g in enumerate(MENU["guides"]))
+    vids = json.load(open(os.path.join(HERE, "photos", "video", "videos.json"))) if os.path.exists(os.path.join(HERE, "photos", "video", "videos.json")) else {}
+    gnames = ["guide-1-read-along", "guide-2-offline", "guide-3-quizzes", "guide-4-share"]
+    vlen = lambda n: (lambda x: f"{x // 60}:{x % 60:02d}")(round(vids.get(n, {}).get("sec", 0)))
+    guides = "".join(f'<button type="button" class="soi-guide soi-guide-v" data-soi-video="{gnames[k]}"><span class="soi-guide-ph"><img src="/assets/photos/video/{gnames[k]}.webp" alt="" width="540" height="960" loading="lazy"><em>{k + 1} of 4 · {vlen(gnames[k])}</em></span>'
+                     f'<span class="soi-guide-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span>'
+                     f'<span class="soi-guide-txt"><b>{esc(g)}</b><small>Shown in the SOI app <i>· Watched</i></small></span></button>' for k, g in enumerate(MENU["guides"]))
     topics = "".join(f'<a class="soi-topic" href="/search/?q={esc(t.replace("&", "").replace("  ", " ").replace(" ", "+"))}">{photo("topic-" + re.sub("[^a-z]+", "-", t.lower()).strip("-"))}<b>{esc(t)}</b></a>'
                      for t in MENU["topics"])
     home = WELCOME + f"""
@@ -616,6 +620,7 @@ def build():
       <h2>Read offline, listen with the screen off, and earn gems as you go.</h2>
       <div class="soi-getapp-btns"><span class="soi-storebtn">App Store<small>Coming soon</small></span><span class="soi-storebtn">Google Play<small>Coming soon</small></span></div>
     </div>
+    <button type="button" class="soi-getapp-vid" data-soi-video="soi-intro" aria-label="Play the 40-second introduction to the new SOI app and website"><img src="/assets/photos/video/soi-intro.webp" alt="" width="540" height="960" loading="lazy"><span class="soi-guide-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span><small>Watch · {vlen("soi-intro")}</small></button>
     <div class="soi-getapp-nums">
       <div><b>{total_articles:,}</b><span>articles</span></div>
       <div><b>{len(issues)}</b><span>issues since 2013</span></div>

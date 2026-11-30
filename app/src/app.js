@@ -158,20 +158,15 @@
     var d = document.createElement('div'); d.id = 'soi-app-drawer'; d.hidden = true;
     var G = function (t, l) { return '<div class="soi-app-dg"><h2>' + t + '</h2>' + l.map(function (x) { return '<a href="' + x[1] + '"' + (x[2] ? ' id="' + x[2] + '"' : '') + '>' + x[0] + '</a>'; }).join('') + '</div>'; };
     d.innerHTML = '<div class="soi-app-drawer-in" role="dialog" aria-label="Menu"><div class="soi-app-drawer-top"><span class="soi-app-logo">' + LOGO + '</span><button type="button" aria-label="Close menu">' + IC.close + '</button></div>' +
-      '<a class="soi-app-dsign" href="/profile.html"><span>' + IC.profile + '</span><b>Sign in</b><small>Keep your progress on every device</small></a>' +
+      '<a class="soi-app-dsign" href="/profile.html?signin=1"><span class="soi-app-dsav">' + IC.profile + '</span><span class="soi-app-dstx"><b>Sign in to SOI</b><small>Your progress, saved articles and gems on every device</small></span><span class="soi-app-dsgo" aria-hidden="true">›</span></a>' +
       G('Read', [['Latest issue', '/archive/', 'soi-app-dl'], ['Archive · every issue', '/archive/'], ['Quotes', '/quotes/'], ['Search', '/search.html?focus=1']]) +
       G('You', [['Saved', '/saved.html'], ['Gems', '/gems.html'], ['Your profile &amp; progress', '/profile.html'], ['Welcome tour', '/index.html?welcome=1']]) +
-      '<div class="soi-app-drawer-more"></div></div>';
+      G('Spirit of Islam', [['About Spirit of Islam', '/about/'], ['Our founder', '/about/#founder'], ['The SOI team', '/about/#team'], ['Contact us', '#contact']]) +
+      '<a class="soi-app-dcredit" href="#designer">App designed &amp; developed by Md Abullais</a></div>';
     document.body.appendChild(d);
     fetch('/assets/app-menu.html').then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
       var t = document.createElement('div'), out = ''; t.innerHTML = h;
       var f = $('a[href^="/issues/"]', t); if (f) $('#soi-app-dl', d).setAttribute('href', f.getAttribute('href'));
-      Array.prototype.forEach.call(t.querySelectorAll('.soi-foot2-col'), function (c) {   /* every footer column except "Read" (already above) */
-        var hh = $('h2', c); if (hh && /^(read|more from cps|follow|follow us)$/i.test(hh.textContent.trim())) return;
-        if ($('.soi-soc', c)) return;
-        out += '<div class="soi-app-dg' + ($('.soi-soc', c) ? ' is-soc' : '') + '">' + c.innerHTML + '</div>';
-      });
-      $('.soi-app-drawer-more', d).innerHTML = out + '<a class="soi-app-dcredit" href="#designer"><small>Design &amp; development</small><b>Md Abullais</b><span aria-hidden="true">›</span></a>';
     }).catch(function () {});
     /* Popshot-style: the page slides right and shrinks into a card; the menu sits behind it */
     function shell() {

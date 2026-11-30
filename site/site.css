@@ -1241,3 +1241,37 @@ svg.soi-fi.soi-fi-st, .soi-menu-list svg.soi-fi-st, .soi-menu-ico svg.soi-fi-st,
 .soi-qotd-spot.is-swap .soi-q2-rand svg { transform: rotate(360deg); }
 .soi-qotd-spot .soi-q2-spot-in { padding-top: 66px; }
 .soi-qotd-spot .soi-q2-act.is-big { margin-top: 28px; gap: 10px; }
+
+/* ---- videos: guide cards, the intro in "Get the app", the full-screen player ---- */
+button.soi-guide-v { all: unset; box-sizing: border-box; cursor: pointer; display: block; position: relative; background: #fff; border: 1px solid #E6E4D8; border-radius: 18px; overflow: hidden; transition: transform .2s, box-shadow .2s; }
+button.soi-guide-v:hover, button.soi-guide-v:focus-visible { transform: translateY(-3px); box-shadow: 0 16px 30px -18px rgba(23, 58, 72, .5); }
+button.soi-guide-v:hover .soi-guide-play svg { background: var(--soi-crimson); fill: #fff; }
+.soi-guide-v .soi-guide-ph { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #204E60; }
+.soi-guide-v .soi-guide-ph img { width: 100%; height: 100%; object-fit: cover; object-position: center 44%; display: block; }
+.soi-guide-v .soi-guide-ph em { position: absolute; left: 10px; bottom: 10px; padding: 3px 9px; border-radius: 99px; background: rgba(23, 58, 72, .8); color: #EEEEE5; font: 600 11.5px var(--soi-body, "Plus Jakarta Sans"), sans-serif; font-style: normal; }
+.soi-guide-v .soi-guide-txt { display: block; } .soi-guide-v .soi-guide-txt small i { display: none; font-style: normal; color: #6E7A2E; font-weight: 700; }
+.soi-guide-v.is-seen .soi-guide-txt small i { display: inline; }
+.soi-getapp-vid { all: unset; box-sizing: border-box; cursor: pointer; position: relative; flex: none; width: 150px; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #204E60; box-shadow: 0 0 0 1px rgba(255, 255, 255, .15), 0 20px 40px -20px rgba(0, 0, 0, .6); }
+.soi-getapp-vid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.soi-getapp-vid .soi-guide-play { aspect-ratio: auto; height: 100%; }
+.soi-getapp-vid small { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 700 12px var(--soi-body, "Plus Jakarta Sans"), sans-serif; color: #EEEEE5; }
+.soi-getapp-vid:hover .soi-guide-play svg, .soi-getapp-vid:focus-visible .soi-guide-play svg { background: var(--soi-crimson); fill: #fff; }
+@media (max-width: 600px) { .soi-getapp-vid { width: 120px; } }
+html.soi-vid-open { overflow: hidden; }
+.soi-vid { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; background: #0E2530; color: #EEEEE5; animation: soiVidIn .22s ease-out both; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.soi-vid.is-out { animation: soiVidOut .2s ease-in both; }
+@keyframes soiVidIn { from { opacity: 0; } } @keyframes soiVidOut { to { opacity: 0; } }
+.soi-vid-top { display: flex; align-items: center; gap: 12px; padding: 12px 14px 10px 20px; }
+.soi-vid-k { flex: 1; min-width: 0; font: 600 13.5px var(--soi-body, "Plus Jakarta Sans"), sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.soi-vid-x { all: unset; cursor: pointer; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .12); }
+.soi-vid-x svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.soi-vid-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px 12px; }
+.soi-vid-stage video { max-width: 100%; max-height: 100%; aspect-ratio: 9 / 16; border-radius: 16px; background: #000; }
+.soi-vid-next { position: absolute; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(92vw, 380px); box-sizing: border-box; padding: 16px 18px; border-radius: 20px; background: rgba(23, 58, 72, .96); box-shadow: 0 20px 40px -16px rgba(0, 0, 0, .7); text-align: center; }
+.soi-vid-next[hidden] { display: none; }
+.soi-vid-next p { margin: 0; font: 600 12.5px var(--soi-body, "Plus Jakarta Sans"), sans-serif; color: rgba(238, 238, 229, .75); }
+.soi-vid-next b { color: #D4CC73; }
+.soi-vid-next strong { display: block; margin: 4px 0 12px; font: 400 21px var(--soi-display, "Cita Pro"), Georgia, serif; color: #fff; }
+.soi-vid-next div { display: flex; gap: 8px; justify-content: center; }
+.soi-vid-next button { all: unset; cursor: pointer; height: 40px; padding: 0 18px; border-radius: 99px; font: 700 13.5px var(--soi-body, "Plus Jakarta Sans"), sans-serif; background: rgba(255, 255, 255, .12); color: #fff; }
+.soi-vid-next button:first-child { background: #D4CC73; color: #173A48; }
