@@ -1,0 +1,47 @@
+name: Video posters (from the MP4s in R2)
+
+# Finds every .mp4 in the R2 bucket, reads its length and takes a still frame as the poster.
+# Commits site/photos/video/<name>.webp and site/photos/video/videos.json ({name: {key, sec}}).
+on:
+  workflow_dispatch:
+    inputs:
+      at: { description: "second to take the poster frame from", required: true, default: "2.5" }
+
+permissions:
+  contents: write
+
+jobs:
+  posters:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg webp >/dev/null
+      - name: List the videos
+        run: |
+          aws s3 ls "s3://$R2_BUCKET/" --recursive --endpoint-url "$R2_ENDPOINT" | grep -i '\.mp4$' | tee mp4.txt
+          test -s mp4.txt || { echo "No .mp4 found in R2"; exit 1; }
+      - name: Posters and lengths
+        run: |
+          mkdir -p site/photos/video tmpv
+          echo '{' > site/photos/video/videos.json; first=1
+          while read -r d t size key; do
+            name=$(basename "$key" .mp4)
+            aws s3 cp "s3://$R2_BUCKET/$key" "tmpv/$name.mp4" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+            sec=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "tmpv/$name.mp4")
+            ffmpeg -v error -y -ss "${{ inputs.at }}" -i "tmpv/$name.mp4" -frames:v 1 -vf scale=540:-2 "tmpv/$name.png"
+            cwebp -quiet -q 80 "tmpv/$name.png" -o "site/photos/video/$name.webp"
+            [ $first = 1 ] || echo ',' >> site/photos/video/videos.json; first=0
+            printf '"%s": {"key": "%s", "sec": %.1f, "mb": %.1f}' "$name" "$key" "$sec" "$(echo "$size/1048576" | bc -l)" >> site/photos/video/videos.json
+            echo "$name  $key  ${sec}s  $size bytes"
+          done < mp4.txt
+          echo '}' >> site/photos/video/videos.json; cat site/photos/video/videos.json
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add site/photos/video && git commit -m "Video posters and lengths from R2" && git push || echo "nothing new"
