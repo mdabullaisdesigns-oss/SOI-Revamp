@@ -601,6 +601,7 @@ document.addEventListener('click', function (e) {
       function esc1(e) { if (e.key === 'Escape') close(); }
       function load(i) {
         clearInterval(timer); nx.hidden = true; k = i; var it = list[i];
+        ov.classList.toggle('is-wide', it.n.indexOf('web-') === 0);   /* the website guides are 16:9, the app guides 9:16 */
         kk.textContent = list.length > 1 ? (i + 1) + ' of ' + list.length + ' · ' + it.t : it.t;
         v.poster = '/assets/photos/video/' + it.n + '.webp'; v.src = '/media/video/' + it.n + '.mp4';
         var p = v.play(); if (p && p.catch) p.catch(function () {});
