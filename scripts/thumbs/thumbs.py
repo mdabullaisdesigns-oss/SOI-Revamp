@@ -28,17 +28,17 @@ SCENES = [
  dict(n=2, name="web-2-read-along", word="Read-along",
       steps=[("goto", "/issues/2026-11/", 1.5), ("click", ".ev-item button.ev-tab", 1.4), ("scroll", ART + " .ev-pl-play", 200),
              ("click", ART + " .ev-pl-play", 6.0), ("scroll", ART + " .ev-pl-play", 200)],
-      clip=[ART + " .ev-pl-play", (ART + " .ev-s", 1)], pad=28, mw=560, anchor="left", focus=ART + " .ev-s.is-reading"),
+      clip=[ART + " .ev-pl-play", ("line", ART + " .ev-s", 1)], pad=28, mw=560, anchor="left", focus=("line", ART + " .ev-s.is-reading", 0)),
  dict(n=3, name="web-3-archive", word="The Archive",
       steps=[("goto", "/archive/", 1.8), ("scroll", "#y2025", 150)],
       clip=["#y2025 .soi-h-row h2", ("#y2025 .soi-icard", 1)], pad=30, mw=560, anchor="left", focus="#y2025 .soi-h-row h2"),
  dict(n=4, name="web-4-search", word="Search",
       steps=[("goto", "/search/", 1.5), ("type", "input[type=search], main input[type=text]", "patience"), ("press", "Enter", 2.5),
              ("scroll", "input[type=search], main input[type=text]", 200)],
-      clip=["input[type=search], main input[type=text]", ("main mark", 1)], pad=28, mw=520, anchor="left", focus=("main mark", 0)),
+      clip=["input[type=search], main input[type=text]", ("main mark", 1)], pad=28, mw=540, anchor="left", focus="input[type=search], main input[type=text]", fw=210),
  dict(n=5, name="web-5-quotes", word="Quotes",
       steps=[("goto", "/quotes/", 2.0), ("scroll", "button[aria-label='Listen to this quote']", 420)],
-      clip=[("anc", "button[aria-label='Listen to this quote']", 260)], pad=20, mw=600, focus="button[aria-label='Listen to this quote']"),
+      clip=[("anc", "button[aria-label='Listen to this quote']", 260)], pad=20, mw=780, focus="button[aria-label='Listen to this quote']"),
  dict(n=6, name="web-6-quiz-gems", word="Quiz & gems",
       steps=[("goto", "/issues/2026-11/", 1.5), ("scroll", "text=Begin the quiz", 300), ("click", "text=Begin the quiz", 0.9),
              ("type", "#soi-quiz-name", "Amina"), ("click", ".z-start", 1.0), ("right",), ("scroll", ".z-question", 180)],
@@ -47,14 +47,14 @@ SCENES = [
       steps=[("goto", "/quotes/", 2.0), ("scroll", "button[aria-label='Listen to this quote']", 420), ("click", "button:has-text('Save')", 0.8),
              ("goto", "/issues/2026-11/", 1.5), ("js", "() => { const t = document.querySelectorAll('.ev-item button.ev-tab')[1]; if (t) t.click(); }"),
              ("wait", 1.0), ("scroll", ART + " .soi-act-save", 300), ("click", ART + " .soi-act-save", 0.8),
-             ("goto", "/saved/", 2.0), ("scroll", "main h1, main h2", 120)],
-      clip=["main h1, main h2", ("jsrect", "CONTINUE")], pad=26, mw=520, focus=("jsrect", "CONTINUE")),
+             ("goto", "/saved/", 2.0), ("scroll", "#soi-saved-web .soi-h2", 140)],
+      clip=[("#soi-saved-web .soi-h2", 0), (".soi-saved-row", 2)], pad=30, mw=560, anchor="left", focus=(".soi-saved-row", 0)),
  dict(n=8, name="web-8-contact", word="Contact us",
       steps=[("goto", "/", 1.5), ("click", "a:has-text('Contact Us')", 1.5), ("scroll", "#soi-contact", 120),
              ("type", "#soi-contact input[name=name]", "Amina"), ("type", "#soi-contact input[name=email]", "amina@example.com"),
              ("click", "#soi-contact .soi-dd-btn", 0.4), ("click", "#soi-contact li[data-v='A question about an article']", 0.4),
              ("type", "#soi-contact textarea", "I have a question about this issue.")],
-      clip=["#soi-contact .soi-cf-step1"], pad=24, mw=540, anchor="left", focus="#soi-contact button[type=submit]"),
+      clip=["#soi-contact .soi-cf-step1"], pad=24, mw=700, anchor="left", focus="#soi-contact button[type=submit]"),
 ]
 
 RECTS = {
@@ -73,7 +73,8 @@ HEADER_JS = r"""() => { let e = document.elementFromPoint(720, 6); for (; e && e
 HIDE_JS = r"""() => { const re = /whatsapp|chatgpt|claude|gemini|perplexity|grok|facebook|youtube|instagram|twitter|linkedin|telegram|google play|app store/i;
   document.querySelectorAll('a, button, .soi-store').forEach(e => {
     const lab = ((e.getAttribute('aria-label') || '') + ' ' + (e.title || '') + ' ' + (e.innerText || '')).trim();
-    if (lab && lab.length <= 60 && re.test(lab)) e.querySelectorAll('svg, img').forEach(i => i.style.visibility = 'hidden'); }); }"""
+    if (lab && lab.length <= 60 && re.test(lab)) e.querySelectorAll('svg, img').forEach(i => i.style.visibility = 'hidden'); });
+  document.querySelectorAll('.cf-turnstile, iframe').forEach(e => e.style.visibility = 'hidden'); }"""
 
 ANC_JS = r"""([sel, minh]) => { let e = document.querySelector(sel); if (!e) return null;
   for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) { const r = x.getBoundingClientRect();
@@ -92,6 +93,10 @@ def loc(page, s):
     return page.locator(s + " >> visible=true").first
 
 async def box(page, s, log):
+    if isinstance(s, tuple) and s[0] == "line":   # first line box of an inline element (a sentence can wrap)
+        r = await page.evaluate("([s, n]) => { const e = [...document.querySelectorAll(s)].filter(x => x.getClientRects().length)[n]; if (!e) return null; const q = e.getClientRects()[0]; return [q.x, q.y, q.width, q.height]; }", [s[1], s[2]])
+        if not r: log.append(f"!! no line box for {s[1]}")
+        return r
     if isinstance(s, tuple) and s[0] == "jsrect":
         r = await page.evaluate(RECTS[s[1]])
         if not r: log.append(f"!! no rect for {s[1]}")
@@ -151,7 +156,7 @@ def fit(r, pad, focus, mw=600, anchor="centre", top=0):
         if fy0 - 16 < y0: y0 = fy0 - 16
         if fx1 + 16 > x0 + w2: x0 = min(fx0 - 0.34 * w2, fx1 + 16 - w2)
         frac = ((fx0 + fx1) / 2 - x0) / w2
-        if frac < 0.36: x0 -= (0.36 - frac) * w2
+        if frac < 0.12: x0 -= (0.12 - frac) * w2
     x0 = min(max(x0, 0), VW - w2); y0 = min(max(y0, top), VH - h2)
     return [x0, y0, w2, h2]
 
@@ -175,6 +180,7 @@ async def capture(pw, sc, log):
     await page.evaluate(HIDE_JS); await page.wait_for_timeout(400)
     rs = [r for r in [await box(page, s, log) for s in sc["clip"]] if r]
     fr = await box(page, sc["focus"], log) if sc.get("focus") else None
+    if fr and sc.get("fw"): fr[2] = min(fr[2], sc["fw"])
     if rs:
         x0, y0 = min(r[0] for r in rs), min(r[1] for r in rs)
         x1, y1 = max(r[0] + r[2] for r in rs), max(r[1] + r[3] for r in rs)
