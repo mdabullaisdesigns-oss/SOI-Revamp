@@ -1318,3 +1318,15 @@ html.soi-vid-open { overflow: hidden; }
   .soi-phone { width: 190px; } .soi-chip-b { left: 0; }
 }
 @media (max-width: 420px) { .soi-phone { width: 165px; } .soi-store { height: 48px; padding: 0 14px 0 12px; } .soi-store > span { font-size: 15px; } }
+
+/* ---- latest issue, option B (12 Dec): a gentle tilt, a 3 px paper edge, light only along the staple fold ---- */
+.soi-book { transform: rotateY(-16deg) rotateX(4deg); }
+.soi-book-scene:hover .soi-book, .soi-book-scene:focus-visible .soi-book { transform: rotateY(-4deg) rotateX(1deg); }
+.soi-book-scene.is-back .soi-book { transform: rotateY(164deg) rotateX(3deg); }
+.soi-book-front, .soi-book-back { border-radius: 1px 4px 4px 1px; }
+.soi-book-front { box-shadow: -1px 0 0 rgba(0, 0, 0, .25), 18px 26px 40px -18px rgba(23, 40, 48, .55) !important; }
+.soi-book-front::before { display: none !important; }
+.soi-book-front::after { background: linear-gradient(90deg, rgba(0, 0, 0, .28) 0, rgba(0, 0, 0, .06) 1.6%, rgba(255, 255, 255, .22) 2.4%, rgba(255, 255, 255, 0) 5%, rgba(0, 0, 0, 0) 85%, rgba(0, 0, 0, .08) 100%) !important; }
+.soi-book-back { box-shadow: 1px 0 0 rgba(0, 0, 0, .25), -18px 26px 40px -18px rgba(23, 40, 48, .55) !important; }
+.soi-book-back::after { width: 100% !important; background: linear-gradient(270deg, rgba(0, 0, 0, .28) 0, rgba(0, 0, 0, .06) 1.6%, rgba(255, 255, 255, .22) 2.4%, rgba(255, 255, 255, 0) 5%) !important; }
+.soi-book-pages { display: block !important; top: 2px; bottom: 2px; left: 100%; right: auto; width: 3px; background: repeating-linear-gradient(180deg, #f7f5ec 0 1px, #dcd7c6 1px 2px); transform-origin: left center; transform: rotateY(90deg); }
