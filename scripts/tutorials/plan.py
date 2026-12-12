@@ -130,7 +130,7 @@ VIDEOS = [
   ("vo1/web6-line03-B", "[Ten questions], [thirty seconds] each.", [
      ("cam", 1.15, ".z-question", 0.6), ("cursor", False), ("live", 2.2, 6)]),
   ("vo1/web6-line04-B", "Choose an answer, and an [explanation] from the article follows.", [
-     ("cursor", True), ("click", ".z-opt >> nth=1", 0.6, 0), ("live", 1.2, 8), ("cam", None, ".z-feedback", 0.7, 1.3)]),
+     ("cursor", True), ("clickright", 0.6, 0), ("live", 1.2, 8), ("cam", None, ".z-feedback", 0.7, 1.3)]),
   ("vo1/web6-line05-C", "At the end, you get a [scoreboard] to share.", [
      ("cursor", False), ("quizdone",), ("wait", 1.2), ("shot", "cut"), ("cam", 1.0, None, 0), ("cam", 1.15, ".z-res-title", 1.2)]),
   ("vo1/web6-line06-B", "You also earn [gems] as you read.", [
@@ -192,6 +192,14 @@ JS = {
      await w(300); }
    if (done()) { document.querySelector('.z-res-title').scrollIntoView({block: 'center'}); return ''; }
    return 'quiz buttons: ' + zb().map(b => b.className + ' "' + b.innerText.trim().slice(0, 20) + '"' + (b.disabled ? ' off' : '')).join(' | '); }""",
+ # index of the right answer to the question on screen (read from the quiz data in the page)
+ "QUIZ_RIGHT": """() => { const s = [...document.scripts].map(x => x.textContent).find(x => x.includes('var QUESTIONS ='));
+   if (!s) return -1; const i = s.indexOf('[', s.indexOf('var QUESTIONS =')); let Q = null, e = i;
+   while (!Q && (e = s.indexOf('];', e + 1)) > 0) { try { Q = JSON.parse(s.slice(i, e + 1)); } catch (x) {} }
+   const qs = document.querySelector('.z-question'); if (!Q || !qs) return -1;
+   const q = Q.find(x => x.q.trim() === qs.textContent.trim()); if (!q) return -1;
+   const right = q.options[q.answer][0].trim();
+   return [...document.querySelectorAll('.z-opt')].findIndex(b => (b.querySelector('.z-opt-text') || b).firstChild.textContent.trim() === right); }""",
  # open the second article (so Save shows "Save", not the first article the voice line 1 of video 2 used)
  "OPEN_SECOND": """() => { const t = document.querySelectorAll('.ev-item button.ev-tab')[1]; if (t) t.click(); }""",
 }

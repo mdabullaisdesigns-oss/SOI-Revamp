@@ -211,6 +211,10 @@ class Film:
                 res = await p.evaluate(plan.JS.get(a[1], a[1]))
                 if res: self.note(f"js: {str(res)[:1500]}")
             except Exception as e: self.note(f"!! js {str(e)[:120]}")
+        elif k == "clickright":   # click the right answer on camera
+            i = await p.evaluate(plan.JS["QUIZ_RIGHT"])
+            if i < 0: self.note("!! right answer not found, using the first"); i = 0
+            await self.do(("click", f".z-opt >> nth={i}", a[1], a[2]))
         elif k == "quizdone":   # answer the rest off camera with real clicks, until the scoreboard shows
             log = []
             for _ in range(40):
@@ -220,7 +224,10 @@ class Film:
                     await nx.first.click(force=True); await p.wait_for_timeout(700)
                     log.append(await p.evaluate("(document.querySelector('.z-count')||{}).textContent||'?'")); continue
                 op = p.locator(".z-opt:not([disabled]) >> visible=true")
-                if await op.count(): await op.first.click(force=True); await p.wait_for_timeout(600); continue
+                if await op.count():
+                    i = await p.evaluate(plan.JS["QUIZ_RIGHT"])
+                    if i < 0 or len(log) in (3, 7): i = 1 if i == 0 else 0   # a realistic score: two wrong answers
+                    await p.locator(".z-opt").nth(i).click(force=True); await p.wait_for_timeout(600); continue
                 await p.wait_for_timeout(400)
             ok = await p.locator(".z-res-title >> visible=true").count()
             if ok: await p.locator(".z-res-title").first.scroll_into_view_if_needed(); await p.wait_for_timeout(600)
