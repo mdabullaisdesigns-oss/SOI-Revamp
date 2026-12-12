@@ -185,11 +185,12 @@ JS = {
  "QUIZ_FINISH": """async () => { const w = ms => new Promise(r => setTimeout(r, ms));
    const zb = () => [...document.querySelectorAll('button')].filter(b => b.offsetParent && [...b.classList].some(c => c.startsWith('z-')));
    const nextBtn = () => zb().find(b => !b.disabled && !b.classList.contains('z-opt') && (b.classList.contains('z-next') || /next|continue|result|finish|score/i.test(b.innerText)));
-   for (let k = 0; k < 80 && !document.querySelector('.z-res-title'); k++) {
+   const done = () => { const r = document.querySelector('.z-res-title'); return r && r.offsetParent && r.getBoundingClientRect().height > 0; };
+   for (let k = 0; k < 90 && !done(); k++) {
      const n = nextBtn(); if (n) { n.click(); await w(450); continue; }
      const o = zb().find(b => b.classList.contains('z-opt') && !b.disabled); if (o) { o.click(); await w(550); continue; }
      await w(300); }
-   const r = document.querySelector('.z-res-title'); if (r) { r.scrollIntoView({block: 'center'}); return ''; }
+   if (done()) { document.querySelector('.z-res-title').scrollIntoView({block: 'center'}); return ''; }
    return 'quiz buttons: ' + zb().map(b => b.className + ' "' + b.innerText.trim().slice(0, 20) + '"' + (b.disabled ? ' off' : '')).join(' | '); }""",
  # open the second article (so Save shows "Save", not the first article the voice line 1 of video 2 used)
  "OPEN_SECOND": """() => { const t = document.querySelectorAll('.ev-item button.ev-tab')[1]; if (t) t.click(); }""",
