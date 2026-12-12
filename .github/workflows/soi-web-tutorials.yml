@@ -1,0 +1,33 @@
+name: Website tutorial videos
+
+# Films the live website for the 8 "How to use the website" videos and renders them.
+# mode=probe: lists the buttons of each page and pushes small screenshots to the branch tutorial-previews.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe"
+        default: probe
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          python3 -m pip install -q playwright pillow numpy
+          python3 -m playwright install --with-deps chromium > /dev/null
+      - name: Probe
+        if: ${{ inputs.mode == 'probe' }}
+        run: python3 scripts/tutorials/probe.py
+      - name: Push previews
+        run: |
+          mkdir -p /tmp/prev && cp -r probe /tmp/prev/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan tutorial-previews && git rm -rqf . && rm -rf ./* && cp -r /tmp/prev/* . && git add -A && git commit -qm "Tutorial previews (scratch, delete later)" && git push -f origin tutorial-previews
