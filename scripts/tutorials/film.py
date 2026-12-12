@@ -219,7 +219,7 @@ class Film:
             log = []
             for _ in range(40):
                 if await p.locator(".z-res-title >> visible=true").count(): break
-                nx = p.locator(".z-next >> visible=true")
+                nx = p.locator(".z-next:not([hidden]) >> visible=true")
                 if await nx.count() and await nx.first.is_enabled():
                     await nx.first.click(force=True); await p.wait_for_timeout(700)
                     log.append(await p.evaluate("(document.querySelector('.z-count')||{}).textContent||'?'")); continue
