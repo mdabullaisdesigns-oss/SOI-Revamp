@@ -1,0 +1,30 @@
+name: Video thumbnails (website tutorials)
+
+# Makes the designed thumbnails of the 8 website tutorial videos (scripts/thumbs/thumbs.py) from the live
+# preview site and commits site/photos/video/web-*.webp. Runs by hand, or on a push to the branch
+# video-thumbnails that changes the script (a workflow that is not on main yet cannot be started by hand).
+on:
+  workflow_dispatch:
+    inputs:
+      videos: { description: "video numbers to remake (empty = all 8)", required: false, default: "" }
+  push:
+    branches: [video-thumbnails]
+    paths: ["scripts/thumbs/**", ".github/workflows/soi-video-thumbs.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  thumbs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip install -q playwright pillow
+          python3 -m playwright install --with-deps chromium > /dev/null
+      - run: python3 scripts/thumbs/thumbs.py ${{ inputs.videos }}
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add site/photos/video/web-*.webp
+          git commit -m "Video thumbnails for the website tutorials" && git push || echo "nothing new"
