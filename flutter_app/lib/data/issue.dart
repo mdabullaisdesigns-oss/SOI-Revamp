@@ -7,6 +7,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../app/config.dart';
+
 /// A piece of text with one look: [text], the sentence it belongs to ([s], -1 when it is not read aloud),
 /// bold/italic/reference/link and the link's address.
 class Run {
@@ -139,7 +141,7 @@ class Article {
       title: (j['title'] ?? '') as String,
       author: meta.isNotEmpty ? meta.first : '',
       readMin: meta.length > 1 ? meta[1] : '',
-      audio: j['audio'] as String?,
+      audio: _abs(j['audio'] as String?),
       dur: _toDouble(j['dur']),
       starts: ((j['s'] ?? const []) as List).map(_toDouble).toList(),
       blocks: ((j['b'] ?? const []) as List).map((b) => Block.fromJson(b as Map<String, dynamic>)).toList(),
@@ -192,7 +194,7 @@ class IssueData {
       number: (j['number'] as num?)?.toInt(),
       period: (j['period'] ?? '') as String,
       label: (j['label'] ?? '') as String,
-      pdf: (j['pdf'] ?? '') as String,
+      pdf: SoiConfig.abs((j['pdf'] ?? '') as String),
       articles: [for (var i = 0; i < arts.length; i++) Article.fromJson(arts[i], i)],
       quiz: [
         for (final q in ((qz?['questions'] ?? const []) as List).cast<Map<String, dynamic>>())
@@ -250,3 +252,6 @@ IssueData _parse(String s) => IssueData.fromJson(jsonDecode(s) as Map<String, dy
 
 /// a JSON number (int or double) as a double; outside the classes, where `num` is a field name
 double _toDouble(Object? x) => x is num ? x.toDouble() : 0;
+
+/// a recording's whole address (the data gives most as site paths); null when there is none
+String? _abs(String? u) => u == null || u.isEmpty ? null : SoiConfig.abs(u);

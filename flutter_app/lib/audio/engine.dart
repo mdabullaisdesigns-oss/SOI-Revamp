@@ -301,6 +301,27 @@ class AudioEngine extends ChangeNotifier {
 
   /// Plays (or, if it is the one playing, stops) a quote clip from [from] to [to] seconds of [url].
   /// Throws when the clip cannot be loaded (no internet).
+  // A quote's clip is a few seconds cut from a whole article recording, so starting it means fetching the
+  // file and jumping into it. The quotes page readies the clip of the quote on screen ahead of time
+  // (prepareClip), so pressing Listen only has to seek within a file that is already open.
+  String? _readyUrl;
+  Future<void>? _readying;
+
+  /// Opens [url] in the clip player at [from] without playing it. Does nothing while a clip plays.
+  Future<void> prepareClip(String url, {double from = 0}) async {
+    if (_player == null || clip.value != null || url.isEmpty) return;
+    final p = _clipPlayer ??= AudioPlayer();
+    final at = Duration(milliseconds: (from * 1000).round());
+    if (_readyUrl == url) return;
+    _readyUrl = url;
+    final f = _readying = p.setAudioSource(AudioSource.uri(audioUri(url)), initialPosition: at).then((_) {});
+    try {
+      await f;
+    } catch (_) {
+      if (_readyUrl == url) _readyUrl = null; // no internet or interrupted: playClip loads it again
+    }
+  }
+
   Future<void> playClip(String key, String url, {double from = 0, double to = 0}) async {
     if (clip.value == key) return stopClip();
     await stopClip();
@@ -308,8 +329,21 @@ class AudioEngine extends ChangeNotifier {
     clip.value = key;
     if (_player == null) return; // screenshots and tests: no real player
     final p = _clipPlayer ??= AudioPlayer();
+    final at = Duration(milliseconds: (from * 1000).round());
     try {
-      await p.setAudioSource(AudioSource.uri(audioUri(url)), initialPosition: Duration(milliseconds: (from * 1000).round()));
+      var ready = false;
+      if (_readyUrl == url && _readying != null) {
+        try {
+          await _readying;
+          ready = _readyUrl == url;
+        } catch (_) {}
+      }
+      if (ready) {
+        await p.seek(at);
+      } else {
+        _readyUrl = url;
+        await (_readying = p.setAudioSource(AudioSource.uri(audioUri(url)), initialPosition: at).then((_) {}));
+      }
       if (clip.value != key) return;
       _clipSubs.add(
         p.positionStream.listen((d) {
@@ -323,6 +357,7 @@ class AudioEngine extends ChangeNotifier {
       );
       unawaited(p.play());
     } catch (e) {
+      _readyUrl = null;
       await stopClip();
       rethrow;
     }
@@ -334,7 +369,7 @@ class AudioEngine extends ChangeNotifier {
     }
     _clipSubs.clear();
     clip.value = null;
-    await _clipPlayer?.stop();
+    await _clipPlayer?.pause(); // pause, not stop: the file stays open, so the same quote starts again at once
   }
 
   Future<void> seek(Duration d) async {

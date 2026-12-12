@@ -9,6 +9,7 @@ import '../../data/models.dart';
 import '../../data/store.dart';
 import '../../util/format.dart';
 import '../../util/photos.dart';
+import '../video/guide_thumb.dart';
 import '../widgets/common.dart';
 
 /// `.soi-app-quick`: the row of shortcut circles under the sky.
@@ -342,7 +343,14 @@ class LatestIssue extends StatelessWidget {
                         onTap: () => Nav.issue(context, i.slug, article: here ? p.id : null, at: here ? p.t : null),
                       ),
                     ),
-                    if (i.pdf.isNotEmpty) ...[const SizedBox(width: 12), _PillButton(label: 'PDF', outline: true, onTap: () => Nav.pdf(context, i.pdf))],
+                    if (i.pdf.isNotEmpty) ...[
+                      const SizedBox(width: 12),
+                      _PillButton(
+                        label: 'PDF',
+                        outline: true,
+                        onTap: () => Nav.pdf(context, i.pdf, title: shortPeriod(i.period)),
+                      ),
+                    ],
                   ],
                 ),
               ],
@@ -647,8 +655,8 @@ class GuideRow extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Photo('assets/photos/video/${g.$1}.webp', alignment: const Alignment(0, -.2), cacheWidth: 450),
-                      const Veil(from: .45, alpha: .95, color: Color(0xFF0E2530)),
+                      GuideThumb(name: g.$1),
+                      const Veil(from: .62, alpha: .55, color: Color(0xFF0E2530)),
                       Positioned(
                         left: 10,
                         top: 10,

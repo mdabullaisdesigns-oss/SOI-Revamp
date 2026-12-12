@@ -166,6 +166,9 @@ class PgButton extends StatelessWidget {
 // ------------------------------------------------------------------ About
 
 class AboutScreen extends StatefulWidget {
+  /// how "What does it cover?" is laid out: 0 a numbered list (the default), 1 a grid of tiles, 2 teal swipe cards
+  static int coverStyle = 0;
+
   const AboutScreen({super.key, this.part});
 
   /// 'founder' or 'team' scrolls there after the page opens
@@ -259,53 +262,7 @@ class _AboutScreenState extends State<AboutScreen> {
           'The magazine aims to present the true spirit of Islam in a contemporary, thoughtful and accessible manner, drawing inspiration from the Quran and the Sunnah. It seeks to develop a deeper understanding of religion by encouraging reflection, reason, spirituality and positive thinking.',
         ),
         pgH2('What does it cover?'),
-        SizedBox(
-          height: 170,
-          child: OverflowBox(
-            maxWidth: MediaQuery.of(context).size.width,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemCount: cover.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (_, k) {
-                final c = cover[k];
-                return ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: SizedBox(
-                    width: 220,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Photo(natureAsset(c.$3, small: true), cacheWidth: 660),
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x260A1C25), Color(0xD90A1C25)]),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(c.$1, style: cita(19, h: 1.15, c: Colors.white)),
-                              const SizedBox(height: 6),
-                              Text(
-                                c.$2,
-                                style: jakarta(12.5, w: FontWeight.w500, h: 1.45, c: Colors.white.withValues(alpha: .9)),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
+        CoverTopics(items: cover, style: AboutScreen.coverStyle),
         const SizedBox(height: 26),
         Container(
           width: double.infinity,
@@ -444,5 +401,156 @@ class ContactScreen extends StatelessWidget {
       const SizedBox(height: 8),
       ContactForm(topic: topic),
     ],
+  );
+}
+
+/// "What does it cover?": the seven subjects, without photos. Three layouts; the numbered list is the default.
+class CoverTopics extends StatelessWidget {
+  const CoverTopics({super.key, required this.items, this.style = 0});
+  final List<(String, String, String)> items;
+  final int style;
+
+  @override
+  Widget build(BuildContext context) => switch (style) {
+    1 => _grid(),
+    2 => _cards(context),
+    _ => _list(),
+  };
+
+  static String _n(int k) => (k + 1).toString().padLeft(2, '0');
+
+  /// A: a contents list, like the table of contents of a magazine
+  Widget _list() => Container(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: SoiColors.lineSoft),
+    ),
+    padding: const EdgeInsets.symmetric(horizontal: 18),
+    child: Column(
+      children: [
+        for (var k = 0; k < items.length; k++)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            decoration: BoxDecoration(
+              border: k == items.length - 1 ? null : const Border(bottom: BorderSide(color: SoiColors.lineSoft)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 40,
+                  child: Text(_n(k), style: cita(22, h: 1.05, c: SoiColors.gold)),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(items[k].$1, style: cita(18.5, h: 1.2, c: SoiColors.tealDark)),
+                      const SizedBox(height: 5),
+                      Text(
+                        items[k].$2,
+                        style: jakarta(13.5, w: FontWeight.w500, h: 1.5, c: _ink),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
+
+  /// B: two columns of tiles, the last one full width
+  Widget _grid() {
+    Widget tile(int k) => Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: SoiColors.lineSoft),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: SoiColors.teal, borderRadius: BorderRadius.circular(11)),
+            child: Text(
+              _n(k),
+              style: jakarta(12.5, w: FontWeight.w800, c: SoiColors.gold),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(items[k].$1, style: cita(17.5, h: 1.2, c: SoiColors.tealDark)),
+          const SizedBox(height: 6),
+          Text(
+            items[k].$2,
+            style: jakarta(12.5, w: FontWeight.w500, h: 1.5, c: _ink),
+          ),
+        ],
+      ),
+    );
+    final rows = <Widget>[];
+    for (var k = 0; k < items.length; k += 2) {
+      rows.add(
+        Padding(
+          padding: EdgeInsets.only(bottom: k + 2 < items.length ? 10 : 0),
+          child: k + 1 < items.length
+              ? IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: tile(k)),
+                      const SizedBox(width: 10),
+                      Expanded(child: tile(k + 1)),
+                    ],
+                  ),
+                )
+              : SizedBox(width: double.infinity, child: tile(k)),
+        ),
+      );
+    }
+    return Column(children: rows);
+  }
+
+  /// C: today's swipe cards, in the brand teal instead of photos
+  Widget _cards(BuildContext context) => SizedBox(
+    height: 186,
+    child: OverflowBox(
+      maxWidth: MediaQuery.of(context).size.width,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: items.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (_, k) => Container(
+          width: 228,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [SoiColors.teal, SoiColors.tealDark]),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(_n(k), style: cita(30, h: 1, c: SoiColors.gold)),
+              const Spacer(),
+              Text(items[k].$1, style: cita(19, h: 1.15, c: Colors.white)),
+              const SizedBox(height: 6),
+              Text(
+                items[k].$2,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: jakarta(12.5, w: FontWeight.w500, h: 1.45, c: SoiColors.cream.withValues(alpha: .88)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
   );
 }

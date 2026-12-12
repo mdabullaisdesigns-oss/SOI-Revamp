@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../ui/pdf/pdf_screen.dart';
 import '../ui/archive/archive_screen.dart';
 import '../ui/issue/issue_page.dart';
 import '../data/models.dart';
+import '../data/store.dart';
+import '../ui/profile/sign_in.dart';
 import '../ui/quotes/quotes_screen.dart';
 import '../ui/saved/downloads_screen.dart';
 import '../ui/saved/saved_screen.dart';
@@ -23,25 +27,32 @@ class NavWatch extends NavigatorObserver with ChangeNotifier {
   static final NavWatch instance = NavWatch();
 
   final List<Route<dynamic>> _stack = [];
+  final Set<Route<dynamic>> _popups = {};
   String get top => _stack.isEmpty ? '/' : (_stack.last.settings.name ?? '');
+
+  /// a sheet or dialog is open over the page
+  bool get popup => _popups.isNotEmpty;
 
   void _changed() => WidgetsBinding.instance.addPostFrameCallback((_) => notifyListeners());
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is PopupRoute) return; // sheets and dialogs do not move the bar
-    _stack.add(route);
+    if (route is PopupRoute) {
+      _popups.add(route); // sheets and dialogs do not move the bar
+    } else {
+      _stack.add(route);
+    }
     _changed();
   }
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (_stack.remove(route)) _changed();
+    if (_stack.remove(route) | _popups.remove(route)) _changed();
   }
 
   @override
   void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (_stack.remove(route)) _changed();
+    if (_stack.remove(route) | _popups.remove(route)) _changed();
   }
 
   @override
@@ -87,6 +98,12 @@ class Nav {
     nav.push(IssuePage.route(slug, article: id, follow: true));
   }
 
+  /// one of the four tabs (0 Home · 1 Archive · 2 Saved · 3 Profile), from anywhere: back to the tabs screen first
+  static void tab(int i) {
+    key.currentState?.popUntil((r) => r.isFirst);
+    AppShellState.current?.go(i);
+  }
+
   static Future<void> archive(BuildContext context, {int? year}) => push(context, ArchiveScreen(year: year), name: 'archive');
   static Future<void> quotes(BuildContext context, {Quote? start}) => push(context, QuotesScreen(start: start), name: 'quotes');
 
@@ -117,8 +134,8 @@ class Nav {
     shell.go(3);
   }
 
-  /// Sign-in itself comes with Firebase; until then the profile's sign-in sheet explains it.
-  static Future<void> signIn(BuildContext context) => profile(context);
+  /// the sign-in sheet, or the profile once signed in
+  static Future<void> signIn(BuildContext context) => context.read<Store>().signedIn ? profile(context) : showSignIn(context);
 
   static Future<void> welcome(BuildContext context) => Navigator.of(context).push(
     PageRouteBuilder(
@@ -153,12 +170,15 @@ class Nav {
     issue(context, slug, article: id);
   }
 
-  /// The magazine PDF opens in the phone's own PDF viewer or browser.
-  static Future<void> pdf(BuildContext context, String path) => link(path);
+  /// the issue's PDF inside the app ([title] such as "Nov–Dec 2026"); a path gets the site's address
+  static Future<void> pdf(BuildContext context, String path, {String title = ''}) => push(
+    context,
+    PdfScreen(url: SoiConfig.abs(path), title: title.isEmpty ? 'PDF' : '$title · PDF'),
+    name: 'pdf',
+  );
 
   static Future<void> link(String href) async {
     if (href.isEmpty) return;
-    final abs = href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:');
-    await launchUrl(Uri.parse(abs ? href : '${SoiConfig.site}$href'), mode: LaunchMode.externalApplication);
+    await launchUrl(Uri.parse(SoiConfig.abs(href)), mode: LaunchMode.externalApplication);
   }
 }

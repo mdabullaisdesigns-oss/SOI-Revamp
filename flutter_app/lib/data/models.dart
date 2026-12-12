@@ -1,6 +1,8 @@
 /// Plain data read from the website build (issues.json, assets/articles.json, assets/quotes.json).
 library;
 
+import '../app/config.dart';
+
 const _months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /// "November–December 2026" -> "Nov–Dec 2026", as the current app's short().
@@ -59,7 +61,7 @@ class IssueInfo {
     quiz: j['quiz'] == true,
     arts: ((j['arts'] ?? const []) as List).map((a) => ArticleRef.fromJson(a as List)).toList(),
     line: (j['line'] ?? '') as String,
-    pdf: (j['pdf'] ?? '') as String,
+    pdf: SoiConfig.abs((j['pdf'] ?? '') as String),
     bytes: (j['bytes'] as num?)?.toInt() ?? 0,
     version: (j['v'] ?? '') as String,
   );
@@ -117,7 +119,7 @@ class Quote {
     ref: (j['ref'] ?? '') as String,
     year: (j['y'] as num?)?.toInt() ?? 0,
     topics: ((j['tp'] ?? const []) as List).cast<String>(),
-    audio: (j['au'] ?? '') as String,
+    audio: SoiConfig.abs((j['au'] ?? '') as String),
     a0: (j['a0'] as num?)?.toDouble() ?? 0,
     a1: (j['a1'] as num?)?.toDouble() ?? 0,
   );

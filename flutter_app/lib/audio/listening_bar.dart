@@ -1,5 +1,7 @@
 /// The listening bar: one bar for the whole app, above every screen. It sits just above the tab bar on the
-/// tabs screen and at the very bottom elsewhere, and hides on the full player and the quiz.
+/// tabs screen and at the very bottom elsewhere. While a recording plays it is the full bar; once paused it
+/// folds into a slim one-line bar, and it goes away when closed. It hides on screens with their own player or
+/// a full-screen view (full player, quiz, welcome, PDF, video) and while the keyboard is open.
 /// Tapping it opens the article that is playing, at the sentence being read; the cover (or a swipe up)
 /// opens the full player.
 library;
@@ -20,10 +22,21 @@ import 'engine.dart';
 import 'full_player.dart';
 
 const _barH = 126.0; // padding 10 + row 30 + 10 + row 50 + 10 + steps 4 + padding 12
+const _miniH = 64.0; // padding 7 + row 50 + padding 7
 const _countdownH = 48.0;
 const _tabBarSpace = 66 + 12 + 8.0; // the tab bar, its gap to the edge, and a gap above it
 
-bool _hiddenOn(String route) => route == 'player' || route == 'quiz';
+const _hiddenOn = {'player', 'quiz', 'welcome', 'pdf', 'video'};
+
+/// paused (not loading, no error, no countdown to the next article): the slim bar
+bool _mini(AudioEngine e) => !e.playing && !e.loading && e.error == null && e.countdown == null;
+
+/// the bar's height as it stands
+double barHeight(AudioEngine e) => e.track == null ? 0 : (_mini(e) ? _miniH : _barH + (e.countdown != null ? _countdownH : 0));
+
+/// whether the bar is on screen now
+bool barShown(BuildContext context, AudioEngine e) =>
+    e.track != null && !_hiddenOn.contains(NavWatch.instance.top) && MediaQuery.viewInsetsOf(context).bottom == 0;
 
 /// Space to leave at the end of a scrolling page so its last lines are not under the bar.
 class BarSpace extends StatelessWidget {
@@ -40,7 +53,7 @@ class BarSpace extends StatelessWidget {
     final e = context.watch<AudioEngine>();
     final safe = MediaQuery.paddingOf(context).bottom;
     if (e.track == null) return SizedBox(height: extra + (tabs ? 0 : safe));
-    return SizedBox(height: (tabs ? 0 : safe + 14) + _barH + (e.countdown != null ? _countdownH : 0) + extra);
+    return AnimatedContainer(duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic, height: (tabs ? 0 : safe + 14) + barHeight(e) + extra);
   }
 }
 
@@ -54,10 +67,10 @@ class ListeningBar extends StatelessWidget {
       listenable: NavWatch.instance,
       builder: (context, _) {
         final route = NavWatch.instance.top;
-        final show = e.track != null && !_hiddenOn(route);
+        final show = barShown(context, e);
         final safe = MediaQuery.paddingOf(context).bottom;
         final bottom = route == '/' ? safe + _tabBarSpace : safe + 14;
-        toastBottom = show ? bottom + _barH + (e.countdown != null ? _countdownH : 0) + 10 : 104;
+        toastBottom = show ? bottom + barHeight(e) + 10 : 104;
         return AnimatedPositioned(
           duration: const Duration(milliseconds: 280),
           curve: Curves.easeOutCubic,
@@ -69,7 +82,18 @@ class ListeningBar extends StatelessWidget {
             duration: const Duration(milliseconds: 220),
             child: IgnorePointer(
               ignoring: !show,
-              child: e.track == null ? const SizedBox(height: _barH) : _Bar(e: e),
+              child: e.track == null
+                  ? const SizedBox(height: _barH)
+                  : AnimatedSize(
+                      duration: const Duration(milliseconds: 280),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.bottomCenter,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        layoutBuilder: (cur, prev) => Stack(alignment: Alignment.bottomCenter, children: [...prev, ?cur]),
+                        child: _mini(e) ? _MiniBar(key: const ValueKey('mini'), e: e) : _Bar(key: const ValueKey('full'), e: e),
+                      ),
+                    ),
             ),
           ),
         );
@@ -78,8 +102,112 @@ class ListeningBar extends StatelessWidget {
   }
 }
 
+/// the paused bar: one line with the cover, the title, play and close. Tapping it still opens the article.
+class _MiniBar extends StatelessWidget {
+  const _MiniBar({super.key, required this.e});
+  final AudioEngine e;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = e.track!;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.1,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Semantics(
+          container: true,
+          button: true,
+          label: 'Listening bar, paused. ${t.title}. Double tap to open the article.',
+          onTap: () => Nav.openPlaying(t.slug, t.id),
+          customSemanticsActions: {const CustomSemanticsAction(label: 'Open the full player'): openFullPlayer},
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: () => Nav.openPlaying(t.slug, t.id),
+            onVerticalDragEnd: (d) {
+              if ((d.primaryVelocity ?? 0) < -250) openFullPlayer();
+            },
+            child: Container(
+              height: _miniH,
+              padding: const EdgeInsets.fromLTRB(7, 7, 8, 7),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: SoiColors.track),
+                boxShadow: const [BoxShadow(color: Color(0x8C10262F), blurRadius: 30, offset: Offset(0, 14), spreadRadius: -16)],
+              ),
+              child: Row(
+                children: [
+                  Pressable(
+                    label: 'Open the player',
+                    onTap: openFullPlayer,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: Image.asset(
+                        t.cover,
+                        width: 36,
+                        height: 50,
+                        fit: BoxFit.cover,
+                        cacheWidth: 108,
+                        errorBuilder: (_, _, _) => Container(width: 36, height: 50, color: SoiColors.teal),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          t.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: jakarta(14, w: FontWeight.w700, c: SoiColors.tealDark),
+                        ),
+                        const SizedBox(height: 2),
+                        ValueListenableBuilder<Duration>(
+                          valueListenable: e.position,
+                          builder: (context, _, _) => Text(
+                            e.minutesLeft > 0 ? 'Paused · ${e.minutesLeft} min left' : 'Paused',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: jakarta(11.5, w: FontWeight.w600, c: SoiColors.muted),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  _Ring(e: e),
+                  Pressable(
+                    label: 'Stop and close',
+                    onTap: e.close,
+                    child: Container(
+                      width: 40,
+                      height: 48,
+                      alignment: Alignment.center,
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(color: SoiColors.sheet, shape: BoxShape.circle),
+                        child: const SoiIcon(SoiIcons.close, size: 15, color: SoiColors.tealDark, stroke: 2.2),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Bar extends StatelessWidget {
-  const _Bar({required this.e});
+  const _Bar({super.key, required this.e});
   final AudioEngine e;
 
   @override

@@ -2,6 +2,7 @@
 /// topic chips, Listen / Share / Save / Article, and the whole list underneath.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -48,6 +49,8 @@ class _QuotesScreenState extends State<QuotesScreen> with SingleTickerProviderSt
   String _cat = '';
   String _q = '';
   int _at = 0;
+  Quote? _readyFor;
+  Timer? _readyTimer;
   int _shown = 20;
   double _dx = 0;
   int _dir = 0;
@@ -69,6 +72,7 @@ class _QuotesScreenState extends State<QuotesScreen> with SingleTickerProviderSt
 
   @override
   void dispose() {
+    _readyTimer?.cancel();
     _out.dispose();
     _scroll.dispose();
     _search.dispose();
@@ -139,7 +143,7 @@ class _QuotesScreenState extends State<QuotesScreen> with SingleTickerProviderSt
 
   Future<void> _listen(Quote q) async {
     final e = context.read<AudioEngine>();
-    final url = q.audio.startsWith('http') ? q.audio : '${SoiConfig.site}${q.audio}';
+    final url = SoiConfig.abs(q.audio);
     try {
       await e.playClip('quote:${q.text.hashCode}', url, from: q.a0, to: q.a1);
     } catch (_) {
@@ -154,6 +158,14 @@ class _QuotesScreenState extends State<QuotesScreen> with SingleTickerProviderSt
     final mq = MediaQuery.of(context);
     final searching = _q.isNotEmpty;
     final cur = _list.isEmpty ? null : _list[_at];
+    // get the recording of the quote on screen ready, once the reader stops on it, so Listen starts at once
+    if (cur != null && cur.audio.isNotEmpty && !identical(cur, _readyFor)) {
+      _readyFor = cur;
+      _readyTimer?.cancel();
+      _readyTimer = Timer(const Duration(milliseconds: 500), () {
+        if (mounted) context.read<AudioEngine>().prepareClip(SoiConfig.abs(cur.audio), from: cur.a0);
+      });
+    }
     final cardW = math.min(mq.size.width * .82, 330.0);
     final cardH = math.min(mq.size.width * 1.12, 440.0);
 

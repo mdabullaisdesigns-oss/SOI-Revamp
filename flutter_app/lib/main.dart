@@ -6,6 +6,7 @@ import 'app/nav.dart';
 import 'app/theme.dart';
 import 'audio/engine.dart';
 import 'audio/listening_bar.dart';
+import 'data/auth.dart';
 import 'data/content.dart';
 import 'data/downloads.dart';
 import 'data/issue.dart';
@@ -31,6 +32,7 @@ Future<void> main() async {
   final issues = IssueStore();
   final engine = AudioEngine(store, issues);
   runApp(SoiApp(store: store, content: content, issues: issues, engine: engine));
+  await Auth.instance.init(store); // Firebase sign-in, when this build has its settings
   await Downloads.instance.init(); // recordings saved for offline, before the player looks for them
   await engine.init(); // the player, lock-screen controls, and what was playing last time
 }
@@ -63,8 +65,10 @@ class SoiApp extends StatelessWidget {
         // the listening bar lives above every screen, so it never disappears or restarts between screens
         // the phone's text size: up to 200 % for article text, up to 130 % for everything else
         builder: (context, child) => ReaderScale(
-          scaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2),
-          child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: Stack(children: [?child, const ListeningBar()])),
+          scaler: TextScaler.linear(
+            MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2).scale(100) / 100 * context.select<Store, double>((s) => s.readerSize),
+          ),
+          child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: Stack(children: [?child, const ListeningBar(), const HomeDock()])),
         ),
         home: home ?? const _Start(),
       ),

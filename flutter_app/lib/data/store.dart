@@ -130,6 +130,10 @@ class Store extends ChangeNotifier {
   set autoNext(bool v) => _set('soiAutoNext', v ? 1 : 0, notify: false);
 
   /// read along: the page follows the voice and the sentence being read is marked
+  /// article text size on top of the phone's own: 0.9, 1, 1.15 or 1.3
+  double get readerSize => (_get('soiReaderSize', 1) as num).toDouble();
+  Future<void> setReaderSize(double v) => _set('soiReaderSize', v);
+
   bool get readAlong => _p.getString('soiAudioFollow') != '0';
   set readAlong(bool v) {
     _p.setString('soiAudioFollow', v ? '1' : '0');
@@ -177,7 +181,24 @@ class Store extends ChangeNotifier {
     return k;
   }
 
-  bool get signedIn => _p.getBool('soi-signed-in') ?? false;
+  /// the signed-in reader (null when signed out); the old flag still turns on the sample profile in screenshots
+  Account? get account {
+    final j = _get('soiAccount', null);
+    return j is Map<String, dynamic> ? Account.fromJson(j) : null;
+  }
+
+  bool get signedIn => account != null || (_p.getBool('soi-signed-in') ?? false);
+
+  Future<void> setAccount(Account? a) async {
+    if (a == null) {
+      if (_p.getString('soiAccount') == null) return;
+      await _p.remove('soiAccount');
+      notifyListeners();
+      return;
+    }
+    await _set('soiAccount', a.toJson());
+  }
+
   bool get welcomed => _p.getBool('soiWelcomed') ?? false;
   Future<void> setWelcomed() async {
     await _p.setBool('soiWelcomed', true);
@@ -194,4 +215,24 @@ class Store extends ChangeNotifier {
     on ? s.add(slug) : s.remove(slug);
     await _set('soiOffline', s.toList());
   }
+}
+
+class Account {
+  const Account({required this.name, required this.email, this.photo, this.since});
+  final String name, email;
+  final String? photo;
+  final DateTime? since;
+
+  Map<String, dynamic> toJson() => {'name': name, 'email': email, 'photo': photo, 'since': since?.toIso8601String()};
+
+  @override
+  bool operator ==(Object other) => other is Account && other.name == name && other.email == email && other.photo == photo && other.since == since;
+  @override
+  int get hashCode => Object.hash(name, email, photo, since);
+  factory Account.fromJson(Map<String, dynamic> j) => Account(
+    name: j['name'] as String? ?? '',
+    email: j['email'] as String? ?? '',
+    photo: j['photo'] as String?,
+    since: DateTime.tryParse(j['since'] as String? ?? ''),
+  );
 }

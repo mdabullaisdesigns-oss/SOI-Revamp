@@ -85,7 +85,7 @@ class _QuoteSpotState extends State<QuoteSpot> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        HRow('Quote of the day', link: 'All quotes →', onLink: () => Nav.quotes(context)),
+        HRow('Quote of the day', link: 'All quotes', onLink: () => Nav.quotes(context)),
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
           child: ClipRRect(

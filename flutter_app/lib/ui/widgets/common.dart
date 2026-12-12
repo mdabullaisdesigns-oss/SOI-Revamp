@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../../app/icons.dart';
 
 /// A tap target that dips slightly when pressed, as the current app's buttons do (`:active { transform: scale(.97) }`).
 class Pressable extends StatefulWidget {
@@ -54,7 +55,7 @@ class HRow extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(side + 2, top, side + 2, 0),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Semantics(
@@ -70,10 +71,26 @@ class HRow extends StatelessWidget {
               onTap: onLink,
               label: link,
               child: Padding(
-                padding: const EdgeInsets.only(left: 12, bottom: 3),
-                child: Text(
-                  link!,
-                  style: jakarta(13, w: FontWeight.w700, c: SoiColors.teal),
+                padding: const EdgeInsets.only(left: 12),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 36),
+                  padding: const EdgeInsets.fromLTRB(14, 7, 9, 7),
+                  decoration: BoxDecoration(
+                    color: SoiColors.teal.withValues(alpha: .09),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: SoiColors.teal.withValues(alpha: .22)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        link!,
+                        style: jakarta(13, w: FontWeight.w700, c: SoiColors.tealDark),
+                      ),
+                      const SizedBox(width: 3),
+                      const SoiIcon(SoiIcons.chevRight, size: 16, color: SoiColors.tealDark, stroke: 2.2),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -103,9 +120,15 @@ class Photo extends StatelessWidget {
       gaplessPlayback: true,
       errorBuilder: (_, _, _) => const ColoredBox(color: SoiColors.teal),
     );
-    if (scale == 1) return img;
-    return ClipRect(
-      child: Transform.scale(scale: scale, alignment: alignment, child: img),
+    final shown = scale == 1
+        ? img
+        : ClipRect(
+            child: Transform.scale(scale: scale, alignment: alignment, child: img),
+          );
+    // A photo fills the space it is given. Inside a Stack or a box with only a height, the picture would
+    // otherwise keep its own shape and leave a gap at the side (the issue page showed one on the right).
+    return LayoutBuilder(
+      builder: (context, box) => box.hasBoundedWidth && box.hasBoundedHeight ? SizedBox(width: box.maxWidth, height: box.maxHeight, child: shown) : shown,
     );
   }
 }

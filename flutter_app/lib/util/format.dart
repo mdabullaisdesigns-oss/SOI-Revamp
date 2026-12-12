@@ -30,3 +30,6 @@ Tod todFor(DateTime d) {
       ? Tod.eve
       : Tod.night;
 }
+
+/// "November 2026"
+String monthYear(DateTime d) => '${_months[d.month - 1]} ${d.year}';

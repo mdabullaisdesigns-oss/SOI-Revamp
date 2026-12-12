@@ -14,6 +14,7 @@ import '../../data/content.dart';
 import '../../data/store.dart';
 import '../../util/format.dart';
 import '../../util/photos.dart';
+import '../profile/sign_in.dart' show AccountAvatar;
 import '../widgets/common.dart';
 import '../menu/menu_drawer.dart';
 import 'home_sections.dart';
@@ -177,19 +178,34 @@ class HomeTopBar extends StatelessWidget {
           ),
           _IconBtn(icon: SoiIcons.gem, label: 'Gems', color: SoiColors.gold, onTap: () => Nav.gems(context)),
           const SizedBox(width: 4),
-          Pressable(
-            label: 'Sign in',
-            onTap: () => Nav.signIn(context),
-            child: Container(
-              height: 36,
-              padding: EdgeInsets.symmetric(horizontal: narrow ? 11 : 14),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: SoiColors.gold, borderRadius: BorderRadius.circular(99)),
-              child: Text(
-                'Sign in',
-                style: jakarta(narrow ? 12 : 13, w: FontWeight.w700, c: SoiColors.tealDark),
-              ),
-            ),
+          Builder(
+            builder: (context) {
+              final acc = context.select<Store, Account?>((s) => s.account);
+              if (acc != null) {
+                return Pressable(
+                  label: 'Your profile, ${acc.name}',
+                  onTap: () => Nav.profile(context),
+                  child: Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: AccountAvatar(name: acc.name, photo: acc.photo, size: 36),
+                  ),
+                );
+              }
+              return Pressable(
+                label: 'Sign in',
+                onTap: () => Nav.signIn(context),
+                child: Container(
+                  height: 36,
+                  padding: EdgeInsets.symmetric(horizontal: narrow ? 11 : 14),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: SoiColors.gold, borderRadius: BorderRadius.circular(99)),
+                  child: Text(
+                    'Sign in',
+                    style: jakarta(narrow ? 12 : 13, w: FontWeight.w700, c: SoiColors.tealDark),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),

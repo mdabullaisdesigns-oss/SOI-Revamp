@@ -1,6 +1,7 @@
 // Phone screenshots of the app, drawn by Flutter's own renderer with the real fonts, photos and content.
 // Run: flutter test test/screenshots_test.dart --dart-define=SHOTS=/path/to/folder
 // Without SHOTS the test still builds every screen and checks it draws without errors.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -27,6 +28,7 @@ import 'package:soi/ui/shell.dart';
 import 'package:soi/ui/about/about_pages.dart';
 import 'package:soi/ui/menu/menu_drawer.dart';
 import 'package:soi/ui/profile/profile_screen.dart';
+import 'package:soi/ui/profile/sign_in.dart';
 import 'package:soi/ui/quiz/quiz_screen.dart';
 import 'package:soi/ui/saved/downloads_screen.dart';
 import 'package:soi/ui/saved/saved_screen.dart';
@@ -292,6 +294,17 @@ void main() {
     await scrollPageBy(tester, 560);
     StatusBar.dark.value = true;
     await shot(tester, '55-audio-only-bar');
+    // paused: the slim bar, and the way home comes back when scrolling up
+    engine.preview(d, d.article('the-superior-solution')!, at: 62, isPlaying: false);
+    await tester.pump(const Duration(milliseconds: 600));
+    await scrollPageBy(tester, -140);
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '55b-paused-slim-bar-way-home');
+    await tester.tap(find.byKey(const ValueKey('btn')));
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '55c-menu-bar-open');
+    await tester.tap(find.byKey(const ValueKey('dock-hide')));
+    await tester.pump(const Duration(milliseconds: 600));
     engine.preview(d, d.article('the-superior-solution')!, at: 180, isPlaying: false, countdownIn: 3);
     await tester.pump(const Duration(milliseconds: 600));
     await shot(tester, '56-autoplay-countdown');
@@ -485,6 +498,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Sign-in and the signed-in profile', (tester) async {
+    await openApp(tester, now: DateTime(2026, 12, 12, 14, 30));
+    final ctx = tester.element(find.byType(HomeScreen));
+    unawaited(showSignIn(ctx));
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '150-sign-in-sheet');
+    Nav.key.currentState!.pop();
+    await tester.pump(const Duration(milliseconds: 500));
+    await open(tester, const EmailSignIn(), name: 'signin');
+    await shot(tester, '151-email-sign-in');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Signed in: home, menu, profile, text size', (tester) async {
+    final acc = jsonEncode({'name': 'Abullais Khan', 'email': 'reader@example.com', 'photo': null, 'since': '2026-03-01T00:00:00.000'});
+    await openApp(tester, now: DateTime(2026, 12, 12, 14, 30), prefs: {'soiAccount': acc});
+    await shot(tester, '152-home-signed-in');
+    AppShell.of(tester.element(find.byType(HomeScreen)))!.go(3);
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '153-profile-signed-in');
+    final s = tester.state<ScrollableState>(find.descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable)).first);
+    s.position.jumpTo(s.position.maxScrollExtent);
+    await tester.pump(const Duration(milliseconds: 300));
+    await shot(tester, '154-profile-account');
+    unawaited(showTextSize(tester.element(find.byType(ProfileScreen))));
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '155-text-size');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Quiz', (tester) async {
     final (_, issues) = await openApp(tester, now: DateTime(2026, 12, 12, 14, 30));
     final d = (await tester.runAsync(() => issues.load('2026-11')))!;
@@ -545,6 +588,22 @@ void main() {
     StatusBar.dark.value = true;
     await scrollTo(tester, 520);
     await shot(tester, '114-contact-form');
+    StatusBar.dark.value = false;
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('About: three layouts for What does it cover?', (tester) async {
+    await openApp(tester, now: DateTime(2026, 12, 12, 14, 30));
+    for (final (k, name) in [(0, 'a-list'), (1, 'b-grid'), (2, 'c-cards')]) {
+      AboutScreen.coverStyle = k;
+      await open(tester, const AboutScreen(), name: 'about');
+      StatusBar.dark.value = true;
+      await scrollTo(tester, 590);
+      await shot(tester, '109$name');
+      Nav.key.currentState!.pop();
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+    AboutScreen.coverStyle = 0;
     StatusBar.dark.value = false;
     expect(tester.takeException(), isNull);
   });

@@ -23,6 +23,7 @@ import '../../data/issue.dart';
 import '../../data/models.dart';
 import '../../data/store.dart';
 import '../../util/photos.dart';
+import '../shell.dart' show HomeDock;
 import '../widgets/common.dart';
 import '../widgets/controls.dart';
 import 'article_card.dart';
@@ -70,6 +71,7 @@ class IssuePageState extends State<IssuePage> {
   final Map<String, SentenceIndex> _sentences = {};
   final Map<String, GlobalKey> _ends = {};
   final _listKey = GlobalKey();
+  final _dlKey = GlobalKey();
   bool _bar = false; // the fixed top bar once the photo has gone
   DateTime _lastDrag = DateTime.fromMillisecondsSinceEpoch(0);
   late final AudioEngine _engine = context.read<AudioEngine>();
@@ -107,6 +109,7 @@ class IssuePageState extends State<IssuePage> {
     IssuePage._live.remove(this);
     _engine.sentence.removeListener(_onSentence);
     _scroll.dispose();
+    HomeDock.away.value = false;
     super.dispose();
   }
 
@@ -195,9 +198,32 @@ class IssuePageState extends State<IssuePage> {
     if (s >= 0) _toSentence(t.id, s, onlyIfAway: true);
   }
 
+  /// the download button on the photo: scroll to the card that saves every recording of the issue
+  void _toDownloads() {
+    final issue = _issue;
+    if (issue == null || issue.withAudio.isEmpty) {
+      toast(context, issue == null ? 'The issue is still opening' : 'This issue has no recordings to save');
+      return;
+    }
+    if (_tab != 'audio') setState(() => _tab = 'audio');
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _dlKey.currentContext;
+      if (c != null) Scrollable.ensureVisible(c, alignment: .3, duration: const Duration(milliseconds: 500), curve: Curves.easeOutCubic);
+    });
+  }
+
   void _onScroll() {
     final on = _scroll.offset > _heroH - 60 - MediaQuery.paddingOf(context).top;
     if (on != _bar) setState(() => _bar = on);
+    // the way-home button slips away while reading down and comes back on the way up
+    final dir = _scroll.position.userScrollDirection;
+    if (_scroll.offset < _heroH) {
+      HomeDock.away.value = false;
+    } else if (dir == ScrollDirection.reverse) {
+      HomeDock.away.value = true;
+    } else if (dir == ScrollDirection.forward) {
+      HomeDock.away.value = false;
+    }
     _checkEnd();
   }
 
@@ -253,7 +279,7 @@ class IssuePageState extends State<IssuePage> {
     if (p.isEmpty) {
       toast(context, 'The PDF is not available for this issue');
     } else {
-      Nav.pdf(context, p);
+      Nav.pdf(context, p, title: shortPeriod(_issue!.period));
     }
   }
 
@@ -316,11 +342,7 @@ class IssuePageState extends State<IssuePage> {
                   const Spacer(),
                   RoundBtn(icon: SoiIcons.share, label: 'Share this issue', onTap: _share),
                   const SizedBox(width: 10),
-                  RoundBtn(
-                    icon: SoiIcons.bookmark,
-                    label: 'Save this issue on the phone',
-                    onTap: () => toast(context, 'Saving issues for offline reading comes in Phase 5'),
-                  ),
+                  RoundBtn(icon: SoiIcons.download, label: 'Save this issue on the phone', onTap: _toDownloads),
                 ],
               ),
             ),
@@ -397,7 +419,7 @@ class IssuePageState extends State<IssuePage> {
           child: _tab == 'audio'
               ? Column(
                   children: [
-                    DownloadAllCard(issue: issue),
+                    DownloadAllCard(key: _dlKey, issue: issue),
                     for (final a in withAudio)
                       AudioRow(
                         issue: issue,
@@ -446,6 +468,7 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: _heroH,
+      width: double.infinity,
       child: ClipRect(
         child: AnimatedBuilder(
           animation: scroll,

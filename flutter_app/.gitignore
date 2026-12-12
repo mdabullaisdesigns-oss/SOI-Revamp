@@ -49,3 +49,7 @@ app.*.map.json
 
 # made by tool/sync_content.py from the website build (never kept in git)
 /assets/
+
+# Firebase settings, made in CI from the GOOGLE_SERVICES_JSON secret (never kept in git)
+/firebase_defines.json
+/android/app/google-services.json

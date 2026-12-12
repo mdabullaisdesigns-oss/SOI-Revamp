@@ -50,6 +50,8 @@ jobs:
         env: { GS: "${{ secrets.GOOGLE_SERVICES_JSON }}" }
         run: |
           if [ -n "$GS" ]; then printf '%s' "$GS" > flutter_app/android/app/google-services.json; echo "google-services.json written"; else echo "::notice::GOOGLE_SERVICES_JSON not set - building without Firebase"; fi
+          python3 flutter_app/tool/firebase_defines.py
+          if [ -f flutter_app/firebase_defines.json ]; then echo "FB_DEFINES=--dart-define-from-file=firebase_defines.json" >> "$GITHUB_ENV"; fi
       - name: Check the code and draw every screen
         working-directory: flutter_app
         run: |
@@ -63,7 +65,10 @@ jobs:
           retention-days: 14
       - name: Build debug APK
         working-directory: flutter_app
-        run: flutter build apk --debug --target-platform android-arm,android-arm64
+        run: |
+          flutter build apk --debug --target-platform android-arm,android-arm64 $FB_DEFINES
+          echo "### Signing key of the test APK (add this SHA-1 in Firebase for Google sign-in)" >> "$GITHUB_STEP_SUMMARY"
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep -E "SHA1:|SHA256:" | sed 's/^\s*/- /' >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         with:
           name: soi-flutter-debug
@@ -93,8 +98,8 @@ jobs:
       - name: Build release APK and Play bundle
         working-directory: flutter_app
         run: |
-          flutter build apk --release --target-platform android-arm,android-arm64
-          flutter build appbundle --release
+          flutter build apk --release --target-platform android-arm,android-arm64 $FB_DEFINES
+          flutter build appbundle --release $FB_DEFINES
           rm -f android/key.properties
       - uses: actions/upload-artifact@v4
         with:

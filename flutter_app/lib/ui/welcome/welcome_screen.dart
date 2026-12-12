@@ -272,11 +272,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
             300,
             Column(
               children: [
-                SignButton(kind: 'google', onTap: () => _signLater()),
+                SignButton(kind: 'google', onTap: () => _sign('google')),
                 const SizedBox(height: 10),
-                SignButton(kind: 'apple', onTap: () => _signLater()),
-                const SizedBox(height: 10),
-                SignButton(kind: 'email', onDark: true, onTap: () => _signLater()),
+                SignButton(kind: 'email', onDark: true, onTap: () => _sign('email')),
                 const SizedBox(height: 14),
                 Pressable(
                   label: 'Not now, just read',
@@ -324,39 +322,96 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
         ],
       );
     }
-    return Padding(
-      padding: EdgeInsets.fromLTRB(12, sign ? top + 14 : top + 40, 12, sign ? bottom + 14 : bottom + 108),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(30),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Photo(PhotoPicker().path(sign ? 'welcome-sign' : 'welcome$k'), cacheWidth: 1100),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x8C0A1C25), Color(0x590A1C25), Color(0xC70A1C25), Color(0xF00A1C25)],
-                  stops: [0, .35, .7, 1],
+    // the sign-in page is one full card (its buttons sit on the photo); the tour pages show the photo as a
+    // framed card in the middle of the screen, with their words underneath on the dark page
+    if (sign) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(12, top + 14, 12, bottom + 14),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(30),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Photo(PhotoPicker().path(sign ? 'welcome-sign' : 'welcome$k'), cacheWidth: 1100),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: sign
+                        ? const [Color(0x8C0A1C25), Color(0x590A1C25), Color(0xC70A1C25), Color(0xF00A1C25)]
+                        : const [Color(0x730A1C25), Color(0x4D0A1C25), Color(0x800A1C25), Color(0xB30A1C25)],
+                    stops: const [0, .35, .7, 1],
+                  ),
                 ),
               ),
+              if (sign)
+                Column(
+                  children: [
+                    Expanded(child: Center(child: art)),
+                    if (txt != null) Padding(padding: const EdgeInsets.fromLTRB(24, 0, 24, 30), child: txt),
+                  ],
+                )
+              else
+                Center(child: art),
+            ],
+          ),
+        ),
+      );
+    }
+    final card = ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Photo(PhotoPicker().path(sign ? 'welcome-sign' : 'welcome$k'), cacheWidth: 1100),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: sign
+                    ? const [Color(0x8C0A1C25), Color(0x590A1C25), Color(0xC70A1C25), Color(0xF00A1C25)]
+                    : const [Color(0x730A1C25), Color(0x4D0A1C25), Color(0x800A1C25), Color(0xB30A1C25)],
+                stops: const [0, .35, .7, 1],
+              ),
             ),
+          ),
+          if (sign)
             Column(
               children: [
                 Expanded(child: Center(child: art)),
                 if (txt != null) Padding(padding: const EdgeInsets.fromLTRB(24, 0, 24, 30), child: txt),
               ],
-            ),
-          ],
-        ),
+            )
+          else
+            Center(child: art),
+        ],
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, top + 34, 20, bottom + 108),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final h = math.min(box.maxHeight * (txt == null ? .78 : .6), box.maxWidth * 1.3);
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(height: h, width: double.infinity, child: card),
+              if (txt != null)
+                Flexible(
+                  child: Padding(padding: const EdgeInsets.fromLTRB(6, 26, 6, 0), child: txt),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
 
-  void _signLater() {
-    context.read<Store>().setWelcomed();
-    signInSoon(context);
+  Future<void> _sign(String kind) async {
+    _timer?.cancel();
+    if (await startSignIn(context, kind) && mounted) _done();
   }
 
   Widget _logo({required bool big}) {

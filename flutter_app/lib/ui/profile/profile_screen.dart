@@ -1,11 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../app/config.dart';
 import '../../app/icons.dart';
 import '../../app/nav.dart';
 import '../../app/theme.dart';
 import '../../audio/listening_bar.dart';
+import '../../data/auth.dart';
 import '../../data/store.dart';
+import '../../util/format.dart';
+import '../issue/download_ui.dart' show confirmSheet;
 import '../../util/photos.dart';
 import '../widgets/common.dart';
 import '../widgets/top_scrim.dart';
@@ -53,6 +58,97 @@ class Sample {
 
 String _comma(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
 
+/// Article text size: four steps on top of the phone's own text size, with a sample line.
+Future<void> showTextSize(BuildContext context) => showModalBottomSheet<void>(
+  context: context,
+  useRootNavigator: true,
+  backgroundColor: SoiColors.sheet,
+  showDragHandle: true,
+  builder: (c) {
+    const steps = [(0.9, 'Small'), (1.0, 'Normal'), (1.15, 'Large'), (1.3, 'Larger')];
+    return Consumer<Store>(
+      builder: (c, store, _) => Padding(
+        padding: const EdgeInsets.fromLTRB(22, 0, 22, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Article text size', style: cita(24, c: SoiColors.tealDark)),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: SoiColors.lineSoft),
+              ),
+              child: Text(
+                'Patience is not weakness: it is the wisdom to wait for the right moment.',
+                style: TextStyle(fontFamily: SoiFonts.display, fontSize: 17 * store.readerSize, height: 1.55, color: SoiColors.ink),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                for (final (v, label) in steps)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Pressable(
+                        label: '$label text${store.readerSize == v ? ', chosen' : ''}',
+                        onTap: () => store.setReaderSize(v),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          height: 48,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: store.readerSize == v ? SoiColors.teal : Colors.white,
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(color: store.readerSize == v ? SoiColors.teal : SoiColors.lineSoft),
+                          ),
+                          child: Text(
+                            label,
+                            style: jakarta(13.5, w: FontWeight.w700, c: store.readerSize == v ? Colors.white : SoiColors.tealDark),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text('This changes the text of articles. The phone\'s own text size still applies.', style: jakarta(12.5, h: 1.45, c: SoiColors.muted)),
+          ],
+        ),
+      ),
+    );
+  },
+);
+
+Future<void> _logOut(BuildContext context) async {
+  final ok = await confirmSheet(
+    context,
+    title: 'Log out?',
+    text: 'Everything you read stays on this phone. Sign in again at any time to pick up on every device.',
+    action: 'Log out',
+  );
+  if (!ok) return;
+  await Auth.instance.signOut();
+  if (context.mounted) toast(context, 'You are logged out');
+}
+
+Future<void> _delete(BuildContext context) async {
+  final ok = await confirmSheet(
+    context,
+    title: 'Delete your account?',
+    text: 'Your account, name and email are removed for good. What you read stays on this phone. This cannot be undone.',
+    action: 'Delete account',
+  );
+  if (!ok) return;
+  final msg = await Auth.instance.deleteAccount();
+  if (context.mounted) toast(context, msg ?? 'Your account has been deleted');
+}
+
 /// The Profile tab: who you are, your gems, shortcuts, your reading and the settings list.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, this.inTab = false});
@@ -63,6 +159,8 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     final signed = context.select<Store, bool>((s) => s.signedIn);
+    final acc = context.select<Store, Account?>((s) => s.account);
+    final name = acc?.name ?? Sample.name;
     final heroH = mq.padding.top + 316;
     return Scaffold(
       backgroundColor: SoiColors.sheet,
@@ -105,22 +203,23 @@ class ProfileScreen extends StatelessWidget {
                       top: mq.padding.top + 30,
                       child: Column(
                         children: [
-                          Container(
-                            width: 84,
-                            height: 84,
-                            decoration: BoxDecoration(
-                              color: SoiColors.gold,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white.withValues(alpha: .35), width: 4),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(Sample.name[0], style: cita(34, c: SoiColors.tealDark)),
-                          ),
+                          AccountAvatar(name: signed ? name : 'A', photo: acc?.photo, size: 84, ring: 4),
                           const SizedBox(height: 12),
-                          Text(signed ? 'Hi ${Sample.name}' : 'Your profile', style: cita(30, c: Colors.white)),
+                          Text(
+                            signed ? 'Hi ${name.split(' ').first}' : 'Your profile',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: cita(30, c: Colors.white),
+                          ),
                           const SizedBox(height: 8),
                           Text(
-                            signed ? 'Reading since ${Sample.since}' : 'Sign in to keep your progress, saved articles and gems on every device.',
+                            !signed
+                                ? 'Sign in to keep your progress, saved articles and gems on every device.'
+                                : acc == null
+                                ? 'Reading since ${Sample.since}'
+                                : acc.since != null
+                                ? 'Reading since ${monthYear(acc.since!)} · ${acc.email}'
+                                : acc.email,
                             textAlign: TextAlign.center,
                             style: jakarta(14, h: 1.45, c: Colors.white.withValues(alpha: .9)),
                           ),
@@ -176,17 +275,20 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       const _Dashboard(),
                       _Group('Reading', [
-                        (SoiIcons.sun, 'Reading theme & text size', () => toast(context, 'Coming soon')),
-                        (SoiIcons.bell, 'Notifications for new issues', () => toast(context, 'Coming soon')),
+                        (SoiIcons.sun, 'Article text size', () => showTextSize(context)),
                         (SoiIcons.storage, 'Downloads & storage', () => Nav.downloads(context)),
                       ]),
                       _Group('Spirit of Islam', [
                         (SoiIcons.info, 'About Spirit of Islam', () => Nav.about(context)),
                         (SoiIcons.help, 'How to use SOI', () => Nav.video(context, 'guide-1-read-along')),
-                        (SoiIcons.star, 'Rate the app', () => toast(context, 'Coming soon')),
+                        (SoiIcons.star, 'Rate the app', () => Nav.link('https://play.google.com/store/apps/details?id=in.co.spiritofislam.app')),
                         (SoiIcons.pen, 'Design & development · Md Abullais', () => Nav.designer(context)),
                       ]),
-                      if (signed) _Group('Account', [(SoiIcons.logout, 'Log out', () => toast(context, 'Coming with sign-in'))]),
+                      if (signed)
+                        _Group('Account', [
+                          (SoiIcons.logout, 'Log out', () => _logOut(context)),
+                          (SoiIcons.close, 'Delete my account', () => _delete(context)),
+                        ]),
                       const SizedBox(height: 12),
                       Text(
                         'Spirit of Islam app',
@@ -525,7 +627,13 @@ class _GemsScreenState extends State<GemsScreen> {
                 children: [
                   _WhiteBtn(icon: SoiIcons.back, label: 'Back', onTap: () => Navigator.of(context).maybePop()),
                   const Spacer(),
-                  _WhiteBtn(icon: SoiIcons.share, label: 'Share my progress', onTap: () => toast(context, 'Coming with sign-in')),
+                  _WhiteBtn(
+                    icon: SoiIcons.share,
+                    label: 'Share the app',
+                    onTap: () => SharePlus.instance.share(
+                      ShareParams(text: 'I read Spirit of Islam, the magazine of Maulana Wahiduddin Khan, on my phone. ${SoiConfig.site}'),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),

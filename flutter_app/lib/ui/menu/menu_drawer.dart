@@ -5,6 +5,8 @@ import '../../app/icons.dart';
 import '../../app/nav.dart';
 import '../../app/theme.dart';
 import '../../data/content.dart';
+import '../../data/store.dart';
+import '../profile/sign_in.dart' show AccountAvatar;
 import '../../util/photos.dart';
 import '../home/home_screen.dart' show SoiLogo;
 import '../widgets/common.dart';
@@ -36,6 +38,7 @@ class _Drawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     final w = (mq.size.width * .86).clamp(0.0, 360.0);
+    final acc = context.select<Store, Account?>((s) => s.account);
     final latest = context.read<Content>().latest;
 
     // close the menu first, then go
@@ -85,7 +88,7 @@ class _Drawer extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const SoiLogo(height: 34),
+                  const SoiLogo(height: 52),
                   const Spacer(),
                   Pressable(
                     label: 'Close menu',
@@ -99,53 +102,90 @@ class _Drawer extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
-              Pressable(
-                label: 'Your SOI, on every device. Sign in',
-                onTap: () => go((c) => Nav.signIn(c)),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(22),
-                  child: Stack(
-                    children: [
-                      Positioned.fill(child: Photo(PhotoPicker().path('menu-sign', small: true), cacheWidth: 700)),
-                      const Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xE6173A48), Color(0x99173A48)]),
+              const SizedBox(height: 22),
+              if (acc != null)
+                Pressable(
+                  label: 'Your profile, ${acc.name}',
+                  onTap: () => go((c) => Nav.profile(c)),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .07), borderRadius: BorderRadius.circular(20)),
+                    child: Row(
+                      children: [
+                        AccountAvatar(name: acc.name, photo: acc.photo, size: 48),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                acc.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: cita(19, c: Colors.white),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                acc.email,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: jakarta(12.5, c: SoiColors.cream.withValues(alpha: .75)),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Your SOI, on every device', style: cita(21, h: 1.2, c: Colors.white)),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Sign in to keep your reading progress, saved articles, quotes and gems safe.',
-                              style: jakarta(13, h: 1.45, c: SoiColors.cream.withValues(alpha: .9)),
+                        const SoiIcon(SoiIcons.chevRight, size: 18, color: SoiColors.gold, stroke: 2),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                Pressable(
+                  label: 'Your SOI, on every device. Sign in',
+                  onTap: () => go((c) => Nav.signIn(c)),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(22),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(child: Photo(PhotoPicker().path('menu-sign', small: true), cacheWidth: 700)),
+                        const Positioned.fill(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xE6173A48), Color(0x99173A48)]),
                             ),
-                            const SizedBox(height: 14),
-                            Container(
-                              height: 40,
-                              padding: const EdgeInsets.symmetric(horizontal: 18),
-                              decoration: BoxDecoration(color: SoiColors.gold, borderRadius: BorderRadius.circular(99)),
-                              child: Center(
-                                widthFactor: 1,
-                                child: Text(
-                                  'Sign in',
-                                  style: jakarta(14, w: FontWeight.w700, c: SoiColors.tealDeep),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Your SOI, on every device', style: cita(21, h: 1.2, c: Colors.white)),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Sign in to keep your reading progress, saved articles, quotes and gems safe.',
+                                style: jakarta(13, h: 1.45, c: SoiColors.cream.withValues(alpha: .9)),
+                              ),
+                              const SizedBox(height: 14),
+                              Container(
+                                height: 40,
+                                padding: const EdgeInsets.symmetric(horizontal: 18),
+                                decoration: BoxDecoration(color: SoiColors.gold, borderRadius: BorderRadius.circular(99)),
+                                child: Center(
+                                  widthFactor: 1,
+                                  child: Text(
+                                    'Sign in',
+                                    style: jakarta(14, w: FontWeight.w700, c: SoiColors.tealDeep),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
               const SizedBox(height: 8),
               group('Read', [
                 ('Latest issue', (c) => latest == null ? Nav.archive(c) : Nav.issue(c, latest.slug)),
