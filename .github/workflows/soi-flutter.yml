@@ -68,7 +68,7 @@ jobs:
         run: |
           flutter build apk --debug --target-platform android-arm,android-arm64 $FB_DEFINES
           echo "### Signing key of the test APK (add this SHA-1 in Firebase for Google sign-in)" >> "$GITHUB_STEP_SUMMARY"
-          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep -E "SHA1:|SHA256:" | sed 's/^\s*/- /' >> "$GITHUB_STEP_SUMMARY" || true
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep -E "SHA1:|SHA256:" | sed 's/^\s*/- /' | tee -a "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         with:
           name: soi-flutter-debug
