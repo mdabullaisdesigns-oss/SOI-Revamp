@@ -26,35 +26,48 @@ SCENES = [
  dict(n=1, name="web-1-tour", word="Quick tour",
       steps=[("goto", "/?tour=1", 2.6)], clip=[".soi-tour-card"], pad=70, focus=".soi-tour-next"),
  dict(n=2, name="web-2-read-along", word="Read-along",
-      steps=[("goto", "/issues/2026-11/", 1.5), ("click", ".ev-item button.ev-tab", 1.4), ("scroll", ART + " .ev-pl-play", 260),
-             ("click", ART + " .ev-pl-play", 7.0), ("click", ART + " .ev-pl-play", 0.8)],
-      clip=[ART + " .ev-pl-play", ART + " .ev-s.is-reading"], pad=36, focus=ART + " .ev-s.is-reading"),
+      steps=[("goto", "/issues/2026-11/", 1.5), ("click", ".ev-item button.ev-tab", 1.4), ("scroll", ART + " .ev-pl-play", 200),
+             ("click", ART + " .ev-pl-play", 6.0), ("scroll", ART + " .ev-pl-play", 200)],
+      clip=[ART + " .ev-pl-play", (ART + " .ev-s", 1)], pad=28, mw=560, anchor="left", focus=ART + " .ev-s.is-reading"),
  dict(n=3, name="web-3-archive", word="The Archive",
       steps=[("goto", "/archive/", 1.8), ("scroll", "#y2025", 150)],
-      clip=["#y2025 .soi-h-row h2", ("#y2025 .soi-icard", 2)], pad=30, focus="#y2025 .soi-h-row h2"),
+      clip=["#y2025 .soi-h-row h2", ("#y2025 .soi-icard", 1)], pad=30, mw=560, anchor="left", focus="#y2025 .soi-h-row h2"),
  dict(n=4, name="web-4-search", word="Search",
       steps=[("goto", "/search/", 1.5), ("type", "input[type=search], main input[type=text]", "patience"), ("press", "Enter", 2.5),
              ("scroll", "input[type=search], main input[type=text]", 200)],
-      clip=["input[type=search], main input[type=text]", ("main mark", 2)], pad=30, focus="input[type=search], main input[type=text]"),
+      clip=["input[type=search], main input[type=text]", ("main mark", 1)], pad=28, mw=520, anchor="left", focus=("main mark", 0)),
  dict(n=5, name="web-5-quotes", word="Quotes",
       steps=[("goto", "/quotes/", 2.0), ("scroll", "button[aria-label='Listen to this quote']", 420)],
-      clip=[("anc", "button[aria-label='Listen to this quote']", 260)], pad=24, focus="button[aria-label='Listen to this quote']"),
+      clip=[("anc", "button[aria-label='Listen to this quote']", 260)], pad=20, mw=600, focus="button[aria-label='Listen to this quote']"),
  dict(n=6, name="web-6-quiz-gems", word="Quiz & gems",
       steps=[("goto", "/issues/2026-11/", 1.5), ("scroll", "text=Begin the quiz", 300), ("click", "text=Begin the quiz", 0.9),
-             ("type", "#soi-quiz-name", "Amina"), ("click", ".z-start", 1.0), ("right",), ("scroll", ".z-question", 160)],
-      clip=[".z-question", ".z-opt.is-right"], pad=34, focus=".z-opt.is-right"),
+             ("type", "#soi-quiz-name", "Amina"), ("click", ".z-start", 1.0), ("right",), ("scroll", ".z-question", 180)],
+      clip=[".z-question", ".z-opt.is-right"], pad=28, mw=540, anchor="left", focus=".z-opt.is-right .z-letter"),
  dict(n=7, name="web-7-saved", word="Saved", setup="progress",
-      steps=[("goto", "/issues/2026-11/", 1.5), ("js", "() => { const t = document.querySelectorAll('.ev-item button.ev-tab')[1]; if (t) t.click(); }"),
+      steps=[("goto", "/quotes/", 2.0), ("scroll", "button[aria-label='Listen to this quote']", 420), ("click", "button:has-text('Save')", 0.8),
+             ("goto", "/issues/2026-11/", 1.5), ("js", "() => { const t = document.querySelectorAll('.ev-item button.ev-tab')[1]; if (t) t.click(); }"),
              ("wait", 1.0), ("scroll", ART + " .soi-act-save", 300), ("click", ART + " .soi-act-save", 0.8),
-             ("goto", "/saved/", 2.0), ("scroll", "main h1, main h2", 110)],
-      clip=["main h1, main h2", ("text=/Resume/", 0)], pad=40, focus="text=/Resume/"),
+             ("goto", "/saved/", 2.0), ("scroll", "main h1, main h2", 120)],
+      clip=["main h1, main h2", ("jsrect", "CONTINUE")], pad=26, mw=520, focus=("jsrect", "CONTINUE")),
  dict(n=8, name="web-8-contact", word="Contact us",
       steps=[("goto", "/", 1.5), ("click", "a:has-text('Contact Us')", 1.5), ("scroll", "#soi-contact", 120),
              ("type", "#soi-contact input[name=name]", "Amina"), ("type", "#soi-contact input[name=email]", "amina@example.com"),
              ("click", "#soi-contact .soi-dd-btn", 0.4), ("click", "#soi-contact li[data-v='A question about an article']", 0.4),
              ("type", "#soi-contact textarea", "I have a question about this issue.")],
-      clip=["#soi-contact .soi-cf-step1"], pad=24, focus="#soi-contact button[type=submit]"),
+      clip=["#soi-contact .soi-cf-step1"], pad=24, mw=540, anchor="left", focus="#soi-contact button[type=submit]"),
 ]
+
+RECTS = {
+ # the "Continue reading" heading on the Saved page and the item under it
+ "CONTINUE": r"""() => { const h = [...document.querySelectorAll('main *')].find(e => e.children.length <= 2 && /^\s*Continue reading/i.test(e.textContent) && e.textContent.length < 40 && e.getBoundingClientRect().height > 0);
+   if (!h) return null; let a = h.getBoundingClientRect(), n = h.nextElementSibling; while (n && n.getBoundingClientRect().height === 0) n = n.nextElementSibling;
+   const b = n ? n.getBoundingClientRect() : a; const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+   return [x, y, Math.max(a.right, b.right) - x, Math.max(a.bottom, b.bottom) - y]; }""",
+}
+
+# Bottom of the menu bar that stays at the top of the window (crops start below it)
+HEADER_JS = r"""() => { let e = document.elementFromPoint(720, 6); for (; e && e !== document.body; e = e.parentElement) {
+  const s = getComputedStyle(e); if (s.position === 'fixed' || s.position === 'sticky') { const r = e.getBoundingClientRect(); return r.top <= 1 && r.height < 160 ? r.bottom : 0; } } return 0; }"""
 
 # Icons of other companies (WhatsApp, AI assistants, stores) are hidden before any screenshot.
 HIDE_JS = r"""() => { const re = /whatsapp|chatgpt|claude|gemini|perplexity|grok|facebook|youtube|instagram|twitter|linkedin|telegram|google play|app store/i;
@@ -79,6 +92,10 @@ def loc(page, s):
     return page.locator(s + " >> visible=true").first
 
 async def box(page, s, log):
+    if isinstance(s, tuple) and s[0] == "jsrect":
+        r = await page.evaluate(RECTS[s[1]])
+        if not r: log.append(f"!! no rect for {s[1]}")
+        return r
     if isinstance(s, tuple) and s[0] == "anc":
         r = await page.evaluate(ANC_JS, [s[1], s[2]])
         if not r: log.append(f"!! no ancestor for {s[1]}")
@@ -118,21 +135,24 @@ async def run(page, a, log):
     except Exception as e:
         log.append(f"!! {k} {a[1] if len(a) > 1 else ''}: {str(e)[:120]}")
 
-def fit(r, pad, focus):
-    """A crop of the window's shape around r, with the focus right of centre (the card's play button sits in the middle)."""
+def fit(r, pad, focus, mw=600, anchor="centre", top=0):
+    """A crop of the window's shape around r. Wide content is cut at the right; the focus is kept clear of the
+    card's play button, which sits over the left quarter of the window."""
     x, y, w, h = r
     w2, h2 = w + 2 * pad, h + 2 * pad
     if w2 / h2 < ASPECT: w2 = h2 * ASPECT
     else: h2 = w2 / ASPECT
-    w2, h2 = max(w2, 420), max(h2, 420 / ASPECT)
-    cx, cy = x + w / 2, y + h / 2
+    w2 = min(max(w2, 400), mw); h2 = w2 / ASPECT
+    x0 = x - pad if anchor == "left" else x + w / 2 - w2 / 2
+    y0 = y - pad if h2 < h + 2 * pad else y + h / 2 - h2 / 2
     if focus:
-        fx = focus[0] + focus[2] / 2
-        want = cx - w2 / 2 + 0.62 * w2           # where the focus would be with the crop shifted
-        if fx < want: cx -= min(want - fx, w2 * 0.18)
-    if w2 > VW: w2, h2 = VW, VW / ASPECT
-    if h2 > VH: h2, w2 = VH, VH * ASPECT
-    x0 = min(max(cx - w2 / 2, 0), VW - w2); y0 = min(max(cy - h2 / 2, 0), VH - h2)
+        fx0, fy0, fx1, fy1 = focus[0], focus[1], focus[0] + focus[2], focus[1] + focus[3]
+        if fy1 + 16 > y0 + h2: y0 = fy1 + 16 - h2
+        if fy0 - 16 < y0: y0 = fy0 - 16
+        if fx1 + 16 > x0 + w2: x0 = min(fx0 - 0.34 * w2, fx1 + 16 - w2)
+        frac = ((fx0 + fx1) / 2 - x0) / w2
+        if frac < 0.36: x0 -= (0.36 - frac) * w2
+    x0 = min(max(x0, 0), VW - w2); y0 = min(max(y0, top), VH - h2)
     return [x0, y0, w2, h2]
 
 async def setup_progress(page):
@@ -158,7 +178,8 @@ async def capture(pw, sc, log):
     if rs:
         x0, y0 = min(r[0] for r in rs), min(r[1] for r in rs)
         x1, y1 = max(r[0] + r[2] for r in rs), max(r[1] + r[3] for r in rs)
-        crop = fit([x0, y0, x1 - x0, y1 - y0], sc["pad"], fr)
+        top = await page.evaluate(HEADER_JS) if sc["n"] != 1 else 0
+        crop = fit([x0, y0, x1 - x0, y1 - y0], sc["pad"], fr, sc.get("mw", 600), sc.get("anchor", "centre"), top)
     else:
         log.append("!! nothing to crop, using the middle of the window"); crop = fit([VW / 2 - 300, VH / 2 - 260, 600, 520], 0, None)
     full = f"{TMP}/{sc['name']}-full.png"
@@ -168,8 +189,10 @@ async def capture(pw, sc, log):
     await b.close()
     ring = None
     if fr:   # focus box in crop fractions
-        ring = [(fr[0] - crop[0]) / crop[2], (fr[1] - crop[1]) / crop[3], fr[2] / crop[2], fr[3] / crop[3]]
-        if ring[0] < -0.02 or ring[1] < -0.02 or ring[0] + ring[2] > 1.02 or ring[1] + ring[3] > 1.02: ring = None
+        a0, b0 = max(fr[0], crop[0]), max(fr[1], crop[1])
+        a1, b1 = min(fr[0] + fr[2], crop[0] + crop[2]), min(fr[1] + fr[3], crop[1] + crop[3])
+        if a1 - a0 > 0.6 * fr[2] and b1 - b0 > 0.6 * fr[3]:
+            ring = [(a0 - crop[0]) / crop[2], (b0 - crop[1]) / crop[3], (a1 - a0) / crop[2], (b1 - b0) / crop[3]]
     log.append(f"crop {[round(v) for v in crop]} ring {ring and [round(v, 3) for v in ring]}")
     return ring
 
