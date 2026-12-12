@@ -95,6 +95,55 @@ class Store extends ChangeNotifier {
   List<Map<String, dynamic>> get savedArticles => ((_get('soiSavedArticles', const []) as List).cast<Map<String, dynamic>>());
   bool hasArticle(String slug, String id) => savedArticles.any((a) => a['slug'] == slug && a['id'] == id);
 
+  // ---- listening (the same keys as the current app) ----
+  /// how far each article was read or listened to: {slug: {id: 0..1}}
+  Map<String, double> artFrac(String slug) {
+    final j = _get('soiArtFrac', <String, dynamic>{});
+    final m = j is Map ? j[slug] : null;
+    if (m is! Map) return const {};
+    return m.map((k, v) => MapEntry(k as String, (v as num).toDouble()));
+  }
+
+  /// keeps the furthest point reached; [notify] when a card's bar should move
+  Future<void> setFrac(String slug, String id, double f, {bool notify = false}) async {
+    final j = _get('soiArtFrac', <String, dynamic>{});
+    final all = j is Map ? Map<String, dynamic>.from(j) : <String, dynamic>{};
+    final m = Map<String, dynamic>.from((all[slug] as Map?) ?? const {});
+    if (((m[id] as num?) ?? 0) >= f) return;
+    m[id] = (f * 100).round() / 100;
+    all[slug] = m;
+    await _set('soiArtFrac', all, notify: notify);
+  }
+
+  double get rate => (_get('soiRate', 1) as num).toDouble();
+  set rate(double v) => _set('soiRate', v, notify: false);
+
+  bool get autoplay => (_get('soiAutoplay', 1) as num) != 0;
+  set autoplay(bool v) => _set('soiAutoplay', v ? 1 : 0, notify: false);
+
+  /// 0 after "Sleep: end of this article" (the next article does not start)
+  bool get autoNext => (_get('soiAutoNext', 1) as num) != 0;
+  set autoNext(bool v) => _set('soiAutoNext', v ? 1 : 0, notify: false);
+
+  /// read along: the page follows the voice and the sentence being read is marked
+  bool get readAlong => _p.getString('soiAudioFollow') != '0';
+  set readAlong(bool v) {
+    _p.setString('soiAudioFollow', v ? '1' : '0');
+    notifyListeners();
+  }
+
+  /// the full player's words card
+  bool get playerWords => (_get('soiReadAlong', 0) as num) != 0;
+  set playerWords(bool v) => _set('soiReadAlong', v ? 1 : 0);
+
+  /// what is playing or was playing last: {slug, id, title, label, src, t, dur, playing, at}
+  Map<String, dynamic>? get now {
+    final j = _get('soiNow', null);
+    return j is Map<String, dynamic> && (j['slug'] ?? '') != '' ? j : null;
+  }
+
+  Future<void> setNow(Map<String, dynamic>? n) => _set('soiNow', n, notify: false);
+
   // ---- small daily marks and counters ----
   String get quoteDay => _p.getString('soiQuoteDay') ?? '';
   Future<void> setQuoteDay() async {

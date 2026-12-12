@@ -10,9 +10,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:soi/audio/engine.dart';
 import 'package:soi/data/content.dart';
+import 'package:soi/data/issue.dart';
 import 'package:soi/data/store.dart';
 import 'package:soi/main.dart';
+import 'package:soi/app/nav.dart';
+import 'package:soi/audio/full_player.dart';
+import 'package:soi/audio/sheets.dart';
+import 'package:soi/ui/issue/issue_page.dart';
 import 'package:soi/ui/shell.dart';
 
 const shots = String.fromEnvironment('SHOTS');
@@ -72,8 +78,14 @@ class StatusBar extends StatelessWidget {
   const StatusBar({super.key, required this.child});
   final Widget child;
 
+  /// dark text over light screens
+  static final dark = ValueNotifier(false);
+
   @override
-  Widget build(BuildContext context) => Stack(
+  Widget build(BuildContext context) =>
+      ValueListenableBuilder(valueListenable: dark, builder: (context, d, _) => _build(d ? const Color(0xFF173A48) : Colors.white));
+
+  Widget _build(Color ink) => Stack(
     children: [
       child,
       Positioned(
@@ -86,22 +98,22 @@ class StatusBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 26),
             child: Row(
               children: [
-                const Text(
+                Text(
                   '9:41',
-                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white, decoration: TextDecoration.none),
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w600, color: ink, decoration: TextDecoration.none),
                 ),
                 const Spacer(),
-                for (final w in [3.0, 3.0, 3.0, 3.0]) Container(width: w, height: 6 + w * 1.6, margin: const EdgeInsets.only(left: 2), color: Colors.white),
+                for (final w in [3.0, 3.0, 3.0, 3.0]) Container(width: w, height: 6 + w * 1.6, margin: const EdgeInsets.only(left: 2), color: ink),
                 const SizedBox(width: 8),
                 Container(
                   width: 24,
                   height: 11,
                   decoration: BoxDecoration(
-                    border: Border.all(color: Colors.white, width: 1.2),
+                    border: Border.all(color: ink, width: 1.2),
                     borderRadius: BorderRadius.circular(3),
                   ),
                   padding: const EdgeInsets.all(1.5),
-                  child: const ColoredBox(color: Colors.white),
+                  child: ColoredBox(color: ink),
                 ),
               ],
             ),
@@ -112,7 +124,7 @@ class StatusBar extends StatelessWidget {
   );
 }
 
-Future<void> openApp(WidgetTester tester, {required DateTime now, Map<String, Object> prefs = const {}}) async {
+Future<(AudioEngine, IssueStore)> openApp(WidgetTester tester, {required DateTime now, Map<String, Object> prefs = const {}}) async {
   tester.view.physicalSize = const Size(1170, 2532); // a 390 × 844 phone at 3×
   tester.view.devicePixelRatio = 3;
   tester.view.padding = const FakeViewPadding(top: 47 * 3, bottom: 34 * 3);
@@ -122,17 +134,45 @@ Future<void> openApp(WidgetTester tester, {required DateTime now, Map<String, Ob
   final store = await Store.open();
   final content = Content();
   await tester.runAsync(content.load);
+  final issues = IssueStore();
+  final engine = AudioEngine(store, issues);
+  StatusBar.dark.value = false;
   await tester.pumpWidget(
     RepaintBoundary(
       key: const ValueKey('phone'),
-      child: SoiApp(
-        store: store,
-        content: content,
-        home: StatusBar(child: AppShell(now: now)),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: StatusBar(
+          child: SoiApp(
+            store: store,
+            content: content,
+            issues: issues,
+            engine: engine,
+            home: AppShell(now: now),
+          ),
+        ),
       ),
     ),
   );
   await tester.pump();
+  return (engine, issues);
+}
+
+/// opens an issue page the way a tap does, once its text is read
+Future<IssueData> openIssue(WidgetTester tester, IssueStore issues, String slug, {String? article, String? tab}) async {
+  final d = (await tester.runAsync(() => issues.load(slug)))!;
+  Nav.key.currentState!.push(IssuePage.route(slug, article: article, tab: tab));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
+  await tester.pump(const Duration(milliseconds: 1200));
+  return d;
+}
+
+Future<void> scrollPageBy(WidgetTester tester, double dy) async {
+  final s = tester.state<ScrollableState>(find.descendant(of: find.byType(CustomScrollView).last, matching: find.byType(Scrollable)).first);
+  s.position.jumpTo((s.position.pixels + dy).clamp(0, s.position.maxScrollExtent));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 Future<void> scrollHomeTo(WidgetTester tester, double y) async {
@@ -203,6 +243,73 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Archive').last, warnIfMissed: false);
     await tester.pump(const Duration(seconds: 1));
     await shot(tester, '42-archive-tab');
+    expect(tester.takeException(), isNull);
+  });
+
+  // ------------------------------------------------------------------ Phase 2
+  testWidgets('Issue page', (tester) async {
+    final (_, issues) = await openApp(tester, now: DateTime(2026, 12, 12, 8, 30));
+    await openIssue(tester, issues, '2026-11');
+    await shot(tester, '50-issue-top');
+    await scrollPageBy(tester, 560);
+    StatusBar.dark.value = true;
+    await shot(tester, '51-issue-articles');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('An article open, and read along', (tester) async {
+    final (engine, issues) = await openApp(tester, now: DateTime(2026, 12, 12, 8, 30), prefs: {'soiAudioFollow': '1'});
+    final d = await openIssue(tester, issues, '2026-11', article: 'the-superior-solution');
+    StatusBar.dark.value = true;
+    await shot(tester, '52-article-open');
+    await scrollPageBy(tester, 420);
+    await shot(tester, '53-article-text');
+    engine.preview(d, d.article('the-superior-solution')!, at: 44);
+    await tester.pump(const Duration(milliseconds: 600));
+    await scrollPageBy(tester, 300);
+    await shot(tester, '54-read-along-highlight');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Audio only, the listening bar and the countdown', (tester) async {
+    final (engine, issues) = await openApp(tester, now: DateTime(2026, 12, 12, 8, 30));
+    final d = await openIssue(tester, issues, '2026-11', tab: 'audio');
+    engine.preview(d, d.article('the-superior-solution')!, at: 62);
+    await tester.pump(const Duration(milliseconds: 600));
+    await scrollPageBy(tester, 560);
+    StatusBar.dark.value = true;
+    await shot(tester, '55-audio-only-bar');
+    engine.preview(d, d.article('the-superior-solution')!, at: 180, isPlaying: false, countdownIn: 3);
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '56-autoplay-countdown');
+    engine.cancelCountdown();
+    Nav.key.currentState!.pop();
+    await tester.pump(const Duration(milliseconds: 800));
+    StatusBar.dark.value = false;
+    engine.preview(d, d.article('the-universe-as-gift')!, at: 95);
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '57-home-with-bar');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Full player, read along and speed', (tester) async {
+    final (engine, issues) = await openApp(tester, now: DateTime(2026, 12, 12, 8, 30));
+    final d = (await tester.runAsync(() => issues.load('2026-11')))!;
+    engine.preview(d, d.article('the-superior-solution')!, at: 38);
+    await tester.pump();
+    openFullPlayer();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    StatusBar.dark.value = true;
+    await shot(tester, '60-full-player');
+    final store = engine.store;
+    store.playerWords = true;
+    await tester.pump(const Duration(milliseconds: 800));
+    await shot(tester, '61-full-player-read-along');
+    showSpeedSheet(Nav.key.currentContext!, engine);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    await shot(tester, '62-speed');
     expect(tester.takeException(), isNull);
   });
 }

@@ -211,6 +211,9 @@ class Bleed extends StatelessWidget {
 }
 
 /// A short message at the bottom ("Saved to this device").
+/// how far above the bottom toasts sit; the listening bar raises it while it is showing
+double toastBottom = 104;
+
 void toast(BuildContext context, String text) {
   final m = ScaffoldMessenger.maybeOf(context);
   if (m == null) return;
@@ -219,7 +222,7 @@ void toast(BuildContext context, String text) {
     SnackBar(
       content: Text(text, textAlign: TextAlign.center),
       duration: const Duration(milliseconds: 2200),
-      margin: const EdgeInsets.fromLTRB(48, 0, 48, 104),
+      margin: EdgeInsets.fromLTRB(48, 0, 48, toastBottom),
     ),
   );
 }

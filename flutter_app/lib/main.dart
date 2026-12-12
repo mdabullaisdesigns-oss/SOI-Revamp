@@ -2,8 +2,12 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'app/nav.dart';
 import 'app/theme.dart';
+import 'audio/engine.dart';
+import 'audio/listening_bar.dart';
 import 'data/content.dart';
+import 'data/issue.dart';
 import 'data/store.dart';
 import 'ui/shell.dart';
 
@@ -21,14 +25,19 @@ Future<void> main() async {
   final store = await Store.open();
   final content = Content();
   content.load();
-  runApp(SoiApp(store: store, content: content));
+  final issues = IssueStore();
+  final engine = AudioEngine(store, issues);
+  runApp(SoiApp(store: store, content: content, issues: issues, engine: engine));
+  await engine.init(); // the player, lock-screen controls, and what was playing last time
 }
 
 class SoiApp extends StatelessWidget {
-  const SoiApp({super.key, required this.store, required this.content, this.home});
+  const SoiApp({super.key, required this.store, required this.content, required this.issues, required this.engine, this.home});
 
   final Store store;
   final Content content;
+  final IssueStore issues;
+  final AudioEngine engine;
   final Widget? home; // screenshots pass a fixed screen
 
   @override
@@ -37,8 +46,19 @@ class SoiApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider.value(value: store),
         ChangeNotifierProvider.value(value: content),
+        Provider.value(value: issues),
+        ChangeNotifierProvider.value(value: engine),
       ],
-      child: MaterialApp(title: 'Spirit of Islam', debugShowCheckedModeBanner: false, theme: soiTheme(), home: home ?? const _Start()),
+      child: MaterialApp(
+        title: 'Spirit of Islam',
+        debugShowCheckedModeBanner: false,
+        theme: soiTheme(),
+        navigatorKey: Nav.key,
+        navigatorObservers: [NavWatch.instance],
+        // the listening bar lives above every screen, so it never disappears or restarts between screens
+        builder: (context, child) => Stack(children: [?child, const ListeningBar()]),
+        home: home ?? const _Start(),
+      ),
     );
   }
 }

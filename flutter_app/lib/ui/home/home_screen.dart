@@ -1,3 +1,5 @@
+import '../../audio/listening_bar.dart';
+
 import 'dart:math' as math;
 import 'dart:ui';
 
@@ -129,6 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   QuoteSpot(now: now),
                   const GuideRow(),
                 ],
+                const BarSpace(tabs: true), // room for the listening bar above the tab bar
               ],
             ),
           ),

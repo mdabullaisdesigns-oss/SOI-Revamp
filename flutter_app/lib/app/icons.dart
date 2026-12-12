@@ -16,6 +16,27 @@ class SoiIcons {
   static const play = '<path d="M7 4l13 8-13 8z"/>';
   static const check = '<path d="M5 12l5 5 9-10"/>';
 
+  // issue page and player
+  static const chevDown = '<path d="M6 9l6 6 6-6"/>';
+  static const chevUp = '<path d="M6 15l6-6 6 6"/>';
+  static const chevRight = '<path d="M9 6l6 6-6 6"/>';
+  static const headphones =
+      '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4" height="6.5" rx="1.6"/>';
+  static const book = '<path d="M3 5.5c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5V19c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5z"/><path d="M12 6v13.5"/>';
+  static const quiz = '<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c3 2 8 2 11 0v-4.5"/>';
+  static const pdf = '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>';
+  static const lines = '<path d="M4 6h16M4 10h16M4 14h10M4 18h7"/>';
+  static const listAll = '<path d="M4 7h16M4 12h16M4 17h10"/>';
+  static const timer = '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>';
+  static const back10 = '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>';
+  static const fwd10 = '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>';
+  static const prev = '<path d="M6 5v14M19 5 9 12l10 7z"/>';
+  static const next = '<path d="M18 5v14M5 5l10 7-10 7z"/>';
+  static const pause = '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>';
+  static const bookmark = '<path d="M6 3h12v18l-6-4-6 4z"/>';
+  static const shareUp = '<path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/>';
+  static const arrowOut = '<path d="M7 17 17 7M8 7h9v9"/>';
+
   // home shortcut circles
   static const qArchive = archive;
   static const qQuotes =
