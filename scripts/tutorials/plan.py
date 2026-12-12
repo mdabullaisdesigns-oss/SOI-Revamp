@@ -164,9 +164,9 @@ VIDEOS = [
      ("cam", 1.0, None, 0), ("cursor", False), ("scroll", "#soi-contact", 1.0, 120)]),
   ("vo1/web8-line02-A", "Enter your [name] and [email], choose a [topic], and write your [message].", [
      ("cursor", True), ("cam", 1.2, "#soi-contact .soi-cf-step1", 0.6),
-     ("type", "#soi-contact input[name=name]", "Amina", 14), ("type", "#soi-contact input[name=email]", "amina@example.com", 26),
+     ("type", "#soi-contact input[name=name]", "Amina", 18), ("type", "#soi-contact input[name=email]", "amina@example.com", 34),
      ("click", "#soi-contact .soi-dd-btn", 0.4, 0.3), ("click", "#soi-contact li[data-v='A question about an article']", 0.4, 0.3),
-     ("type", "#soi-contact textarea", "I have a question about this issue.", 34)]),
+     ("type", "#soi-contact textarea", "I have a question about this issue.", 44)]),
   ("vo1/web8-line03-C", "Press [Send me a code]. A [six-digit code] arrives in your inbox.", [
      ("click", "#soi-contact button[type=submit]", 0.5, 1.0), ("cam", 1.6, "#soi-contact .soi-cf-step2", 0.8)]),
   ("vo1/web8-line04-C", "Type it in, and press [Send my message].", [

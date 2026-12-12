@@ -226,7 +226,9 @@ class Film:
                 op = p.locator(".z-opt:not([disabled]) >> visible=true")
                 if await op.count():
                     i = await p.evaluate(plan.JS["QUIZ_RIGHT"])
-                    if i < 0 or len(log) in (3, 7): i = 1 if i == 0 else 0   # a realistic score: two wrong answers
+                    log.append(f"right={i}")
+                    if i < 0: log.append(str(await p.evaluate("(document.querySelector('.z-question')||{}).textContent")) [:50])
+                    if i < 0 or len(log) in (6, 14): i = 1 if i == 0 else 0   # a realistic score: two wrong answers
                     await p.locator(".z-opt").nth(i).click(force=True); await p.wait_for_timeout(600); continue
                 await p.wait_for_timeout(400)
             ok = await p.locator(".z-res-title >> visible=true").count()
