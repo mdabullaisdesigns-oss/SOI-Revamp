@@ -28,14 +28,14 @@ SCENES = [
  dict(n=2, name="web-2-read-along", word="Read-along",
       steps=[("goto", "/issues/2026-11/", 1.5), ("click", ".ev-item button.ev-tab", 1.4), ("scroll", ART + " .ev-pl-play", 200),
              ("click", ART + " .ev-pl-play", 6.0), ("scroll", ART + " .ev-pl-play", 200)],
-      clip=[ART + " .ev-pl-play", ("line", ART + " .ev-s", 1)], pad=28, mw=560, anchor="left", focus=("line", ART + " .ev-s.is-reading", 0), fw=300),
+      clip=[ART + " .ev-pl-play", ("line", ART + " .ev-s", 1)], pad=28, mw=560, anchor="left", focus=("line", ART + " .ev-s.is-reading", 0), fw=440),
  dict(n=3, name="web-3-archive", word="The Archive",
       steps=[("goto", "/archive/", 1.8), ("scroll", "#y2025", 150)],
       clip=["#y2025 .soi-h-row h2", ("#y2025 .soi-icard", 1)], pad=30, mw=560, anchor="left", focus="#y2025 .soi-h-row h2"),
  dict(n=4, name="web-4-search", word="Search",
       steps=[("goto", "/search/", 1.5), ("type", "input[type=search], main input[type=text]", "patience"), ("press", "Enter", 2.5),
              ("scroll", "input[type=search], main input[type=text]", 200)],
-      clip=["input[type=search], main input[type=text]", ("main mark", 1)], pad=28, mw=540, anchor="left", focus="input[type=search], main input[type=text]", fw=210),
+      clip=["input[type=search], main input[type=text]", ("main mark", 1)], pad=28, mw=540, anchor="left", focus="input[type=search], main input[type=text]", fw=210, lx=80),
  dict(n=5, name="web-5-quotes", word="Quotes",
       steps=[("goto", "/quotes/", 2.0), ("scroll", "button[aria-label='Listen to this quote']", 420)],
       clip=[("anc", "button[aria-label='Listen to this quote']", 260)], pad=20, mw=780, focus="button[aria-label='Listen to this quote']"),
@@ -185,6 +185,7 @@ async def capture(pw, sc, log):
         x0, y0 = min(r[0] for r in rs), min(r[1] for r in rs)
         x1, y1 = max(r[0] + r[2] for r in rs), max(r[1] + r[3] for r in rs)
         top = await page.evaluate(HEADER_JS) if sc["n"] != 1 else 0
+        x0 -= sc.get("lx", 0)   # room for labels left of the content
         crop = fit([x0, y0, x1 - x0, y1 - y0], sc["pad"], fr, sc.get("mw", 600), sc.get("anchor", "centre"), top)
     else:
         log.append("!! nothing to crop, using the middle of the window"); crop = fit([VW / 2 - 300, VH / 2 - 260, 600, 520], 0, None)
