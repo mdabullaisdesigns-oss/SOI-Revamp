@@ -13,7 +13,7 @@ String mmss(num seconds) {
 }
 
 /// "Saturday, 12 December" (en-GB weekday, day, month)
-String longDate(DateTime d) => '${_days[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
+String longDate(DateTime d) => '${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';
 
 /// Time of day for the sky on Home: night < 5, dawn < 12, day < 17, eve < 20, night.
 enum Tod { dawn, day, eve, night }

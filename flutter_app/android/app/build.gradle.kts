@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "`in`.co.spiritofislam.soi"
+    namespace = "co.spiritofislam.soiapp"  // Kotlin/Java package (the word "in" cannot be a package name); the store id stays in.co.spiritofislam.app
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // the same id as the current app; the test build adds ".flutter" so both can sit on one phone
-        applicationId = "`in`.co.spiritofislam.app"
+        applicationId = "in.co.spiritofislam.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

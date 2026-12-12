@@ -1,4 +1,4 @@
-package `in`.co.spiritofislam.soi
+package co.spiritofislam.soiapp
 
 import io.flutter.embedding.android.FlutterActivity
 
