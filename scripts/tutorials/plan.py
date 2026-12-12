@@ -102,7 +102,7 @@ VIDEOS = [
   ("vo1/web4-line06-B", "Over a [thousand verses] can be found this way.", [
      ("cursor", False), ("scroll", "+500", 1.8)]),
   ("vo1/web4-line07-B", "Tap a [result], and it opens right at that article.", [
-     ("cursor", True), ("cam", 1.0, None, 0.4), ("click", "main a:has-text('ISSUE')", 0.7, 2.2), ("cam", 1.0, None, 0)]),
+     ("cursor", True), ("cam", 1.0, None, 0.4), ("click", "main a:text-matches('^\\s*ISSUE \\d+', 'i')", 0.7, 2.2), ("cam", 1.0, None, 0)]),
  ]),
  dict(n=5, name="web-5-quotes", title="Quotes and Quote of the day", lines=[
   ("vo1/web5-line01-C", "[Quotes] holds [1,778 reflections] from every issue.", [
@@ -123,7 +123,7 @@ VIDEOS = [
  ]),
  dict(n=6, name="web-6-quiz-gems", title="Take the quiz and earn gems", lines=[
   ("vo1/web6-line01-C", "Every issue ends with a short [quiz].", [
-     ("goto", "/issues/2026-11/", 0), ("cursor", False), ("scroll", ".z-toggle, text=Begin the quiz", 2.0, 260)]),
+     ("goto", "/issues/2026-11/", 0), ("cursor", False), ("scroll", "button:has-text('Begin the quiz')", 2.0, 260)]),
   ("vo1/web6-line02-A", "Press [Begin the quiz], type your [name], and press [Let's Start].", [
      ("cursor", True), ("click", "text=Begin the quiz", 0.6, 0.8), ("cam", None, "#soi-quiz-name", 0.5, 1.5),
      ("type", "#soi-quiz-name", "Amina", 12), ("click", ".z-start", 0.6, 0.8)]),

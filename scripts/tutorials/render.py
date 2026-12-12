@@ -205,10 +205,17 @@ class Captions:
         for r in self.rows:
             if not (r["start"] <= t < r["end"] + 0.12): continue
             a_box = min(1, (t - r["start"]) / 0.15) * min(1, (r["end"] + 0.12 - t) / 0.12)
-            pw, ph = r["width"] + 64, 70; x0, y0 = (W - pw) / 2, 1004 - ph / 2
-            ov = Image.new("RGBA", (int(pw) + 2, ph + 2), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-            d.rounded_rectangle([0, 0, int(pw), ph], ph // 2, fill=TEAL + (int(232 * a_box),))
-            x = 32; sp = self.f.getlength(" ")
+            sp = self.f.getlength(" "); ph = 70; full = r["width"] + 64; x0, y0 = (W - full) / 2, 1004 - ph / 2
+            # the pill grows from the left as words appear, and ends centred under the picture
+            shown, acc = 0.0, 0.0
+            for wd, tw in zip(r["ws"], r["times"]):
+                q = ease(min(1, max(0, (t - tw + 0.06) / 0.16)))
+                if q > 0: shown = acc + wd * q
+                acc += wd + sp
+            pw = min(full, shown + 64)
+            ov = Image.new("RGBA", (int(full) + 2, ph + 2), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+            d.rounded_rectangle([0, 0, max(ph, int(pw)), ph], ph // 2, fill=TEAL + (int(232 * a_box),))
+            x = 32
             for (w, key), wd, tw in zip(r["words"], r["ws"], r["times"]):
                 p = min(1, max(0, (t - tw) / 0.14)) * a_box
                 if p > 0:

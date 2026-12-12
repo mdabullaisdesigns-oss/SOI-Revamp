@@ -41,6 +41,11 @@ POPUP_JS = r"""(pat) => { const vis = e => { const r = e.getBoundingClientRect()
     if (s.position === 'absolute' || s.position === 'fixed' || /menu|dialog|listbox/.test(role)) { const r = x.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; } }
   const r = e.parentElement.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }"""
 
+DUMP_JS = r"""() => [...document.querySelectorAll('button, a, input, textarea, select, [role=button], [role=tab], [role=option], li[data-v]')]
+  .filter(e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight; })
+  .slice(0, 70).map(e => { const r = e.getBoundingClientRect(); return `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''}`
+    + `${e.getAttribute('aria-label') ? '[' + e.getAttribute('aria-label') + ']' : ''}"${(e.innerText || e.value || '').trim().replace(/\s+/g, ' ').slice(0, 28)}"@${Math.round(r.x)},${Math.round(r.y)}`; })"""
+
 def ease(x): return x * x * (3 - 2 * x)
 
 def wav_len(p):
@@ -50,10 +55,21 @@ class Film:
     def __init__(self, page, out):
         self.page, self.out, self.t = page, out, 0.0
         self.frames, self.cams, self.curs, self.clicks, self.spots, self.vis, self.log = [], [], [], [], [], [], []
-        self.cx, self.cy, self.n = VW / 2 + 160, VH / 2 + 120, 0
+        self.cx, self.cy, self.n, self.dumps = VW / 2 + 160, VH / 2 + 120, 0, 0
         os.makedirs(out + "/frames", exist_ok=True)
 
-    def note(self, s): print(f"  [{self.t:6.2f}] {s}"); self.log.append(f"{self.t:.2f} {s}")
+    def note(self, s):
+        print(f"  [{self.t:6.2f}] {s}"); self.log.append(f"{self.t:.2f} {s}")
+        if s.startswith("!!") and self.dumps < 4:
+            self.dumps += 1; asyncio.ensure_future(self.dump())
+
+    async def dump(self):
+        """What can be pressed on the page right now, to fix a shot plan that missed."""
+        try:
+            items = await self.page.evaluate(DUMP_JS)
+            line = f"   page {self.page.url} scrollY={await self.page.evaluate('scrollY')}: " + " | ".join(items)
+            print(line[:4000]); self.log.append(line[:4000])
+        except Exception as e: print("   dump failed", e)
 
     async def shot(self, kind="fade", at=None):
         self.n += 1; f = f"frames/{self.n:05d}.jpg"
@@ -63,8 +79,8 @@ class Film:
         self.frames.append(dict(t=round(self.t if at is None else at, 3), f=f, kind=kind, blur=blur))
 
     def loc(self, sel):
-        if isinstance(sel, tuple): return self.page.locator(sel[0]).nth(sel[1])
-        return self.page.locator(sel).first
+        if isinstance(sel, tuple): return self.page.locator(sel[0] + " >> visible=true").nth(sel[1])
+        return self.page.locator(sel + " >> visible=true").first
 
     async def rect(self, target):
         if target is None: return None
