@@ -259,6 +259,7 @@ class AudioEngine extends ChangeNotifier {
   Future<void> play() async {
     final p = _player;
     if (track == null) return;
+    if (clip.value != null) await stopClip();
     if (p == null) {
       playing = true; // screenshots and tests: no real player
       notifyListeners();
@@ -283,6 +284,51 @@ class AudioEngine extends ChangeNotifier {
   }
 
   Future<void> toggle() => playing ? pause() : play();
+
+  // ------------------------------------------------------------------ quote clips
+  /// the quote clip playing (its key), or null. A clip is a few seconds of a recording; the article,
+  /// if one was playing, pauses for it and stays where it was.
+  final clip = ValueNotifier<String?>(null);
+  AudioPlayer? _clipPlayer;
+  final _clipSubs = <StreamSubscription<dynamic>>[];
+
+  /// Plays (or, if it is the one playing, stops) a quote clip from [from] to [to] seconds of [url].
+  /// Throws when the clip cannot be loaded (no internet).
+  Future<void> playClip(String key, String url, {double from = 0, double to = 0}) async {
+    if (clip.value == key) return stopClip();
+    await stopClip();
+    if (playing) await pause();
+    clip.value = key;
+    if (_player == null) return; // screenshots and tests: no real player
+    final p = _clipPlayer ??= AudioPlayer();
+    try {
+      await p.setAudioSource(AudioSource.uri(Uri.parse(url)), initialPosition: Duration(milliseconds: (from * 1000).round()));
+      if (clip.value != key) return;
+      _clipSubs.add(
+        p.positionStream.listen((d) {
+          if (to > 0 && d.inMilliseconds / 1000 >= to) stopClip();
+        }),
+      );
+      _clipSubs.add(
+        p.playerStateStream.listen((st) {
+          if (st.processingState == ProcessingState.completed) stopClip();
+        }),
+      );
+      unawaited(p.play());
+    } catch (e) {
+      await stopClip();
+      rethrow;
+    }
+  }
+
+  Future<void> stopClip() async {
+    for (final s in _clipSubs) {
+      unawaited(s.cancel());
+    }
+    _clipSubs.clear();
+    clip.value = null;
+    await _clipPlayer?.stop();
+  }
 
   Future<void> seek(Duration d) async {
     if (track == null) return;
@@ -559,6 +605,7 @@ class AudioEngine extends ChangeNotifier {
 
   @override
   void dispose() {
+    _clipPlayer?.dispose();
     for (final s in _subs) {
       s.cancel();
     }

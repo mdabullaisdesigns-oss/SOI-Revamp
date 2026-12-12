@@ -7,9 +7,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../app/config.dart';
 import '../../app/icons.dart';
 import '../../app/nav.dart';
 import '../../app/theme.dart';
+import '../../audio/engine.dart';
 import '../../data/content.dart';
 import '../../data/models.dart';
 import '../../data/store.dart';
@@ -165,19 +167,31 @@ class _QuoteSpotState extends State<QuoteSpot> {
                           ),
                         ),
                         const SizedBox(height: 28),
-                        _Actions(
-                          quote: q,
-                          saved: saved,
-                          onSave: () async {
-                            final s = await store.toggleQuote(q);
-                            if (context.mounted) toast(context, s ? 'Saved to this device' : 'Removed from Saved');
-                          },
-                          onCopy: () async {
-                            await Clipboard.setData(ClipboardData(text: quoteCopyText(q)));
-                            if (context.mounted) toast(context, 'Copied');
-                          },
-                          onShare: () => shareQuote(context, q, photo),
-                          onListen: () => toast(context, 'Listening to quotes arrives with the audio engine in phase 2'),
+                        ValueListenableBuilder<String?>(
+                          valueListenable: context.read<AudioEngine>().clip,
+                          builder: (context, clip, _) => _Actions(
+                            quote: q,
+                            listening: clip == 'quote:${q.text.hashCode}',
+                            saved: saved,
+                            onSave: () async {
+                              final s = await store.toggleQuote(q);
+                              if (context.mounted) toast(context, s ? 'Saved to this device' : 'Removed from Saved');
+                            },
+                            onCopy: () async {
+                              await Clipboard.setData(ClipboardData(text: quoteCopyText(q)));
+                              if (context.mounted) toast(context, 'Copied');
+                            },
+                            onShare: () => shareQuote(context, q, photo),
+                            onListen: () async {
+                              final e = context.read<AudioEngine>();
+                              final url = q.audio.startsWith('http') ? q.audio : '${SoiConfig.site}${q.audio}';
+                              try {
+                                await e.playClip('quote:${q.text.hashCode}', url, from: q.a0, to: q.a1);
+                              } catch (_) {
+                                if (context.mounted) toast(context, 'Audio needs internet');
+                              }
+                            },
+                          ),
                         ),
                       ],
                     ),
@@ -243,15 +257,24 @@ class _Another extends StatelessWidget {
 }
 
 class _Actions extends StatelessWidget {
-  const _Actions({required this.quote, required this.saved, required this.onSave, required this.onCopy, required this.onShare, required this.onListen});
+  const _Actions({
+    required this.quote,
+    required this.listening,
+    required this.saved,
+    required this.onSave,
+    required this.onCopy,
+    required this.onShare,
+    required this.onListen,
+  });
   final Quote quote;
   final bool saved;
   final VoidCallback onSave, onCopy, onShare, onListen;
+  final bool listening;
 
   @override
   Widget build(BuildContext context) {
     final items = <Widget>[
-      if (quote.audio.isNotEmpty) _Btn(icon: SoiIcons.fListen, label: 'Listen', gold: true, onTap: onListen),
+      if (quote.audio.isNotEmpty) _Btn(icon: listening ? SoiIcons.fStop : SoiIcons.fListen, label: listening ? 'Stop' : 'Listen', gold: true, onTap: onListen),
       _Btn(icon: SoiIcons.fShare, label: 'Share', onTap: onShare),
       _Btn(icon: SoiIcons.fCopy, label: 'Copy', onTap: onCopy),
       _Btn(icon: saved ? SoiIcons.fSaveOn : SoiIcons.fSave, label: saved ? 'Saved' : 'Save', on: saved, onTap: onSave),
