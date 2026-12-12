@@ -157,6 +157,19 @@ class Store extends ChangeNotifier {
 
   String get quizDay => _p.getString('soiQuizDay') ?? '';
 
+  /// soiQuizBest: the best score per issue; soiGems: gems earned in quizzes on this phone
+  int? quizBest(String slug) => ((_get('soiQuizBest', const {}) as Map)[slug] as num?)?.toInt();
+  int get gems => (_get('soiGems', 0) as num).toInt();
+
+  Future<void> finishQuiz(String slug, int score, int gems) async {
+    final b = Map<String, dynamic>.from(_get('soiQuizBest', const {}) as Map);
+    b[slug] = score > ((b[slug] as num?) ?? 0) ? score : (b[slug] ?? score);
+    await _p.setString('soiQuizBest', jsonEncode(b));
+    await _p.setString('soiGems', jsonEncode(this.gems + gems));
+    await _p.setString('soiQuizDay', dayKey());
+    notifyListeners();
+  }
+
   /// soiGreetN: which greeting line to show, moves on each time Home opens
   int takeGreetN() {
     final k = _p.getInt('soiGreetN') ?? 0;
@@ -166,8 +179,13 @@ class Store extends ChangeNotifier {
 
   bool get signedIn => _p.getBool('soi-signed-in') ?? false;
   bool get welcomed => _p.getBool('soiWelcomed') ?? false;
+  Future<void> setWelcomed() async {
+    await _p.setBool('soiWelcomed', true);
+    notifyListeners();
+  }
 
   Set<String> get videosWatched => ((_get('soiVideosSeen', const []) as List).cast<String>()).toSet();
+  Future<void> markVideo(String name) => _set('soiVideosSeen', (videosWatched..add(name)).toList());
 
   /// issues saved for offline reading (Phase 5 adds the audio downloads)
   Set<String> get offlineIssues => ((_get('soiOffline', const []) as List).cast<String>()).toSet();

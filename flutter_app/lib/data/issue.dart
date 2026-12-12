@@ -149,11 +149,12 @@ class Article {
 }
 
 class QuizQuestion {
-  const QuizQuestion(this.q, this.options, this.answer, {this.article = '', this.link = '', this.rationale = ''});
+  const QuizQuestion(this.q, this.options, this.answer, {this.article = '', this.link = '', this.rationale = '', this.page});
   final String q;
   final List<(String, String)> options; // (answer, explanation)
   final int answer; // index of the right option
   final String article, link, rationale; // the article it comes from, its id, and why the answer is right
+  final int? page; // its page in the printed magazine
 }
 
 class IssueData {
@@ -202,6 +203,7 @@ class IssueData {
             article: (q['article'] ?? '') as String,
             link: (q['link'] ?? '') as String,
             rationale: (q['rationale'] ?? '') as String,
+            page: (q['page'] as num?)?.toInt(),
           ),
       ],
       quizSeconds: (qz?['seconds'] as num?)?.toInt() ?? 30,

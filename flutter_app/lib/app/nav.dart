@@ -8,7 +8,11 @@ import '../ui/quotes/quotes_screen.dart';
 import '../ui/saved/saved_screen.dart';
 import '../ui/search/search_screen.dart';
 import '../ui/shell.dart';
-import '../ui/soon.dart';
+import '../ui/about/about_pages.dart';
+import '../ui/profile/profile_screen.dart';
+import '../ui/quiz/quiz_screen.dart';
+import '../ui/video/video_screen.dart';
+import '../ui/welcome/welcome_screen.dart';
 import '../ui/topics/topics_screen.dart';
 import 'config.dart';
 
@@ -51,8 +55,7 @@ class NavWatch extends NavigatorObserver with ChangeNotifier {
   }
 }
 
-/// Where each tap goes. Screens that arrive in a later phase open a short "coming in phase N" page for now,
-/// so every button already leads somewhere.
+/// Where each tap goes.
 class Nav {
   static final key = GlobalKey<NavigatorState>();
 
@@ -97,18 +100,55 @@ class Nav {
   static Future<void> topics(BuildContext context, {String? topic}) =>
       push(context, topic == null ? const TopicsScreen() : TopicPage(topic: topic), name: topic == null ? 'topics' : 'topic');
   static Future<void> search(BuildContext context, {Kind? scope}) => push(context, SearchScreen(scope: scope), name: 'search');
-  static Future<void> gems(BuildContext context) => push(context, const SoonPage(title: 'Gems & quiz', phase: 4));
-  static Future<void> quiz(BuildContext context, String slug) => push(
-    context,
-    const SoonPage(title: 'Quiz', phase: 4, note: 'The issue quiz with its timer, gems and answers.'),
-    name: 'quiz',
+  static Future<void> gems(BuildContext context) => push(context, const GemsScreen(), name: 'gems');
+  static Future<void> quiz(BuildContext context, String slug) => push(context, QuizScreen(slug: slug), name: 'quiz');
+  static Future<void> about(BuildContext context, {String? part}) => push(context, AboutScreen(part: part), name: 'about');
+  static Future<void> designer(BuildContext context) => push(context, const DesignerScreen(), name: 'designer');
+  static Future<void> contact(BuildContext context, {String? topic}) => push(context, ContactScreen(topic: topic), name: 'contact');
+
+  /// the Profile tab (with its sign-in card)
+  static Future<void> profile(BuildContext context) async {
+    final shell = AppShellState.current;
+    if (shell == null) return push(context, const ProfileScreen(), name: 'profile');
+    key.currentState?.popUntil((r) => r.isFirst);
+    shell.go(3);
+  }
+
+  /// Sign-in itself comes with Firebase; until then the profile's sign-in sheet explains it.
+  static Future<void> signIn(BuildContext context) => profile(context);
+
+  static Future<void> welcome(BuildContext context) => Navigator.of(context).push(
+    PageRouteBuilder(
+      settings: const RouteSettings(name: 'welcome'),
+      transitionDuration: const Duration(milliseconds: 400),
+      pageBuilder: (_, _, _) => const WelcomeScreen(),
+      transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
+    ),
   );
-  static Future<void> about(BuildContext context) => push(context, const SoonPage(title: 'About Spirit of Islam', phase: 4));
-  static Future<void> contact(BuildContext context) => push(context, const SoonPage(title: 'Contact', phase: 4));
-  static Future<void> signIn(BuildContext context) =>
-      push(context, const SoonPage(title: 'Sign in', phase: 4, note: 'Sign-in itself comes with Firebase later; Phase 4 adds the profile and sign-in card.'));
-  static Future<void> welcome(BuildContext context) => push(context, const SoonPage(title: 'Welcome tour', phase: 4));
-  static Future<void> video(BuildContext context, String name) => push(context, const SoonPage(title: 'How to use SOI', phase: 4));
+
+  static Future<void> video(BuildContext context, String name) => Navigator.of(context).push(
+    PageRouteBuilder(
+      settings: const RouteSettings(name: 'video'),
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (_, _, _) => VideoScreen(name: name),
+      transitionsBuilder: (_, a, _, child) => FadeTransition(
+        opacity: a,
+        child: ScaleTransition(scale: Tween(begin: .98, end: 1.0).animate(a), child: child),
+      ),
+    ),
+  );
+
+  /// an article on the issue page that is already open behind (the quiz's "Read it in the article")
+  static void openArticle(BuildContext context, String slug, String id) {
+    final live = IssuePage.find(slug);
+    if (live != null) {
+      final route = ModalRoute.of(live.context);
+      if (route != null && !route.isCurrent) key.currentState?.popUntil((r) => r == route);
+      live.focus(id);
+      return;
+    }
+    issue(context, slug, article: id);
+  }
 
   /// The magazine PDF opens in the phone's own PDF viewer or browser.
   static Future<void> pdf(BuildContext context, String path) => link(path);

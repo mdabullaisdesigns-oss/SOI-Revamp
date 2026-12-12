@@ -10,6 +10,7 @@ import 'data/content.dart';
 import 'data/issue.dart';
 import 'data/store.dart';
 import 'ui/shell.dart';
+import 'ui/welcome/welcome_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -63,16 +64,29 @@ class SoiApp extends StatelessWidget {
   }
 }
 
-/// Shows the teal launch screen until the bundled content has loaded (a fraction of a second).
+/// Shows the teal launch screen until the bundled content has loaded (a fraction of a second), then Home,
+/// with the welcome tour over it on first launch.
 class _Start extends StatelessWidget {
   const _Start();
 
   @override
   Widget build(BuildContext context) {
     final ready = context.select<Content, bool>((c) => c.ready);
+    final welcomed = context.select<Store, bool>((s) => s.welcomed);
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 300),
-      child: ready ? const AppShell() : const ColoredBox(color: SoiColors.teal, child: SizedBox.expand()),
+      child: !ready
+          ? const ColoredBox(color: SoiColors.teal, child: SizedBox.expand())
+          : Stack(
+              children: [
+                const AppShell(),
+                // the welcome tour on first launch, over Home; it fades away once done
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 500),
+                  child: welcomed ? const SizedBox.shrink() : WelcomeScreen(onDone: () {}),
+                ),
+              ],
+            ),
     );
   }
 }

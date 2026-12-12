@@ -15,6 +15,7 @@ import '../../data/store.dart';
 import '../../util/format.dart';
 import '../../util/photos.dart';
 import '../widgets/common.dart';
+import '../menu/menu_drawer.dart';
 import 'home_sections.dart';
 import 'quote_spot.dart';
 import 'your_reading.dart';
@@ -166,7 +167,7 @@ class HomeTopBar extends StatelessWidget {
       color: solid ? _solid[tod] : Colors.transparent,
       child: Row(
         children: [
-          _IconBtn(icon: SoiIcons.menu, label: 'Menu', onTap: () => showMenuSoon(context)),
+          _IconBtn(icon: SoiIcons.menu, label: 'Menu', onTap: () => showSoiMenu(context)),
           const SizedBox(width: 4),
           Expanded(
             child: Align(
@@ -245,33 +246,6 @@ class SoiLogo extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Until the menu arrives (phase 4), the menu button explains what it will hold.
-void showMenuSoon(BuildContext context) {
-  showModalBottomSheet<void>(
-    context: context,
-    backgroundColor: SoiColors.sheet,
-    showDragHandle: true,
-    builder: (c) => Padding(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 40),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Menu',
-            style: cita(24, w: FontWeight.w700, c: SoiColors.tealDark),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'The menu with the sign-in card, About, Our founder, SOI team, Contact and the design credit is built in phase 4.',
-            style: jakarta(14, h: 1.5, c: SoiColors.muted),
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 /// `.soi-h-sky`: the greeting under a sky that follows the time of day (dawn, day, evening, night).

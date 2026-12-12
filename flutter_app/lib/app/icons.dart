@@ -46,6 +46,20 @@ class SoiIcons {
   static const arrowOut = '<path d="M7 17 17 7M8 7h9v9"/>';
 
   // home shortcut circles
+  // profile, menu, quiz and pages
+  static const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/>';
+  static const bell = '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>';
+  static const storage = '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>';
+  static const info = '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>';
+  static const help = '<path d="M9 9a3 3 0 115 2c-1 .7-2 1.3-2 3M12 18h.01"/><circle cx="12" cy="12" r="9"/>';
+  static const star = '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>';
+  static const pen = '<path d="m4 20 4-1L19 8l-3-3L5 16zM14 7l3 3"/>';
+  static const logout = '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>';
+  static const download = '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>';
+  static const mail = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>';
+  static const flame =
+      '<path d="M12 21c-4 0-7-2.7-7-6.6 0-3.4 2.4-5.5 4-7.6.4 1.8 1.4 3 2.6 3.4C11.4 6.6 13 4 15 3c-.3 2.6.8 4.4 2.2 6.1C18.4 10.6 19 12.2 19 14.4 19 18.3 16 21 12 21z"/>';
+  static const gemSolid = '<path d="M12 2l4 6-4 14-4-14z"/><path d="M4 8h16l-8 14z" opacity=".6"/>';
   static const qArchive = archive;
   static const qQuotes =
       '<path d="M4.5 4.5h15a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 3.5v-3.5h-2A1.5 1.5 0 0 1 3 16V6a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8.5 9h2.2v2c0 1.3-.7 2.1-2 2.5M13.3 9h2.2v2c0 1.3-.7 2.1-2 2.5"/>';

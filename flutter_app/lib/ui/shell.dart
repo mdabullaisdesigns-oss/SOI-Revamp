@@ -7,7 +7,7 @@ import '../app/theme.dart';
 import 'archive/archive_screen.dart';
 import 'home/home_screen.dart';
 import 'saved/saved_screen.dart';
-import 'soon.dart';
+import 'profile/profile_screen.dart';
 import 'widgets/common.dart';
 
 /// The four tabs (Home · Archive · Saved · Profile) under one floating glass bar. Each tab keeps its place
@@ -80,7 +80,7 @@ class AppShellState extends State<AppShell> {
                 HomeScreen(scroll: _homeScroll, now: widget.now),
                 const ArchiveScreen(inTab: true),
                 SavedScreen(key: savedKey),
-                const SoonPage(title: 'Profile', phase: 4, inTab: true),
+                const ProfileScreen(inTab: true),
               ],
             ),
             Positioned(

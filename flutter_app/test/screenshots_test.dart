@@ -23,6 +23,12 @@ import 'package:soi/ui/home/home_screen.dart';
 import 'package:soi/ui/quotes/quotes_screen.dart';
 import 'package:soi/ui/search/search_screen.dart';
 import 'package:soi/ui/shell.dart';
+import 'package:soi/ui/about/about_pages.dart';
+import 'package:soi/ui/menu/menu_drawer.dart';
+import 'package:soi/ui/profile/profile_screen.dart';
+import 'package:soi/ui/quiz/quiz_screen.dart';
+import 'package:soi/ui/video/video_screen.dart';
+import 'package:soi/ui/welcome/welcome_screen.dart';
 
 const shots = String.fromEnvironment('SHOTS');
 
@@ -418,6 +424,131 @@ void main() {
     AppShell.of(tester.element(find.byType(HomeScreen, skipOffstage: false)))!.showSaved(2);
     await tester.pump(const Duration(milliseconds: 500));
     await shot(tester, '84-saved-quotes');
+    expect(tester.takeException(), isNull);
+  });
+
+  Future<void> open(WidgetTester tester, Widget page, {String name = 'page'}) async {
+    Nav.key.currentState!.push(
+      MaterialPageRoute(
+        builder: (_) => page,
+        settings: RouteSettings(name: name),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+
+  Future<void> scrollTo(WidgetTester tester, double y) async {
+    final all = tester.stateList<ScrollableState>(find.byType(Scrollable)).where((s) => s.position.axis == Axis.vertical).toList();
+    all.sort((a, b) => b.position.maxScrollExtent.compareTo(a.position.maxScrollExtent));
+    final s = all.first;
+    s.position.jumpTo(y.clamp(0, s.position.maxScrollExtent));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  testWidgets('Menu', (tester) async {
+    await openApp(tester, now: DateTime(2026, 12, 12, 14, 30));
+    showSoiMenu(tester.element(find.byType(HomeScreen)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '90-menu');
+    final s = tester.state<ScrollableState>(find.byType(Scrollable).last);
+    s.position.jumpTo(s.position.maxScrollExtent);
+    await tester.pump(const Duration(milliseconds: 300));
+    await shot(tester, '91-menu-end');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Profile and gems', (tester) async {
+    await openApp(tester, now: DateTime(2026, 12, 12, 14, 30));
+    AppShell.of(tester.element(find.byType(HomeScreen)))!.go(3);
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '92-profile');
+    final s = tester.state<ScrollableState>(find.descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable)).first);
+    s.position.jumpTo(700);
+    await tester.pump(const Duration(milliseconds: 300));
+    StatusBar.dark.value = true;
+    await shot(tester, '93-profile-dashboard');
+    s.position.jumpTo(s.position.maxScrollExtent);
+    await tester.pump(const Duration(milliseconds: 300));
+    await shot(tester, '94-profile-settings');
+    StatusBar.dark.value = false;
+    await open(tester, const GemsScreen(), name: 'gems');
+    await shot(tester, '95-gems');
+    await scrollTo(tester, 700);
+    await shot(tester, '96-gems-board');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Quiz', (tester) async {
+    final (_, issues) = await openApp(tester, now: DateTime(2026, 12, 12, 14, 30));
+    final d = (await tester.runAsync(() => issues.load('2026-11')))!;
+    StatusBar.dark.value = true;
+    await open(tester, const QuizScreen(slug: '2026-11', clock: false), name: 'quiz');
+    await shot(tester, '97-quiz-intro');
+    await tester.tap(find.text('Begin the quiz'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text(d.quiz[0].options[0].$1));
+    await tester.pump(const Duration(milliseconds: 300));
+    await shot(tester, '98-quiz-question');
+    await tester.tap(find.text('Check'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '99-quiz-right');
+    for (var k = 1; k < d.quiz.length; k++) {
+      await tester.tap(find.text('Continue').last);
+      await tester.pump(const Duration(milliseconds: 400));
+      final pick = k == 2 ? (d.quiz[k].answer + 1) % d.quiz[k].options.length : d.quiz[k].answer;
+      await tester.tap(find.text(d.quiz[k].options[pick].$1));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.text('Check'));
+      await tester.pump(const Duration(milliseconds: 500));
+      if (k == 2) await shot(tester, '100-quiz-wrong');
+    }
+    await tester.tap(find.text('See my result'));
+    await tester.pump(const Duration(milliseconds: 1800));
+    await shot(tester, '101-quiz-result');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Welcome tour', (tester) async {
+    await openApp(tester, now: DateTime(2026, 12, 12, 14, 30));
+    for (var k = 0; k <= 5; k++) {
+      await open(tester, WelcomeScreen(start: k, auto: false), name: 'welcome');
+      await shot(tester, '10${2 + k}-welcome-$k');
+      Nav.key.currentState!.pop();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('About, designer, contact', (tester) async {
+    await openApp(tester, now: DateTime(2026, 12, 12, 14, 30));
+    await open(tester, const AboutScreen(), name: 'about');
+    await shot(tester, '108-about');
+    StatusBar.dark.value = true;
+    await scrollTo(tester, 640);
+    await shot(tester, '109-about-cover');
+    await scrollTo(tester, 1500);
+    await shot(tester, '110-about-founder');
+    await scrollTo(tester, 99999);
+    await shot(tester, '111-about-team');
+    StatusBar.dark.value = false;
+    await open(tester, const DesignerScreen(), name: 'designer');
+    await shot(tester, '112-designer');
+    await open(tester, const ContactScreen(topic: 'Feedback or a suggestion'), name: 'contact');
+    await shot(tester, '113-contact');
+    StatusBar.dark.value = true;
+    await scrollTo(tester, 520);
+    await shot(tester, '114-contact-form');
+    StatusBar.dark.value = false;
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Video', (tester) async {
+    await openApp(tester, now: DateTime(2026, 12, 12, 14, 30));
+    await open(tester, const VideoScreen(name: 'guide-1-read-along', stream: false), name: 'video');
+    await shot(tester, '115-video');
     expect(tester.takeException(), isNull);
   });
 }
