@@ -546,11 +546,11 @@ def build():
     line = MENU.get("hero_line", {}).get(latest["slug"]) or next((a["title"] for a in latest["articles"] if a["type"] == "article"), latest["period"])
     first = next((a for a in latest["articles"] if a["type"] == "article"), latest["articles"][0])
     vids = json.load(open(os.path.join(HERE, "photos", "video", "videos.json"))) if os.path.exists(os.path.join(HERE, "photos", "video", "videos.json")) else {}
-    gnames = ["guide-1-read-along", "guide-2-offline", "guide-3-quizzes", "guide-4-share"]
+    gnames = ["web-1-tour", "web-2-read-along", "web-3-archive", "web-4-search", "web-5-quotes", "web-6-quiz-gems", "web-7-saved", "web-8-contact"]   # the website tutorials (served from R2 "SOI Tutotial-videos/")
     vlen = lambda n: (lambda x: f"{x // 60}:{x % 60:02d}")(round(vids.get(n, {}).get("sec", 0)))
-    guides = "".join(f'<button type="button" class="soi-guide soi-guide-v" data-soi-video="{gnames[k]}"><span class="soi-guide-ph"><img src="/assets/photos/video/{gnames[k]}.webp" alt="" width="540" height="960" loading="lazy"><em>{k + 1} of 4 · {vlen(gnames[k])}</em></span>'
+    guides = "".join(f'<button type="button" class="soi-guide soi-guide-v" data-soi-video="{gnames[k]}"><span class="soi-guide-ph"><img src="/assets/photos/video/{gnames[k]}.webp" alt="" width="960" height="540" loading="lazy"><em>{k + 1} of {len(gnames)} · {vlen(gnames[k])}</em></span>'
                      f'<span class="soi-guide-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span>'
-                     f'<span class="soi-guide-txt"><b>{esc(g)}</b><small>Shown in the SOI app <i>· Watched</i></small></span></button>' for k, g in enumerate(MENU["guides"]))
+                     f'<span class="soi-guide-txt"><b>{esc(g)}</b><small>How to use the website <i>· Watched</i></small></span></button>' for k, g in enumerate(MENU["guides"]))
     topics = "".join(f'<a class="soi-topic" href="/search/?q={esc(t.replace("&", "").replace("  ", " ").replace(" ", "+"))}">{photo("topic-" + re.sub("[^a-z]+", "-", t.lower()).strip("-"))}<b>{esc(t)}</b></a>'
                      for t in MENU["topics"])
     home = WELCOME + f"""
@@ -597,7 +597,7 @@ def build():
 </section>
 <section class="soi-wide soi-sec">
   <h2 class="soi-h">New here? Start with these</h2>
-  <p class="soi-h-sub">Short guides to reading, listening and earning gems.</p>
+  <p class="soi-h-sub">Eight short videos on finding your way around the website.</p>
   <div class="soi-guides">{guides}</div>
 </section>
 <section class="soi-wide soi-sec">
