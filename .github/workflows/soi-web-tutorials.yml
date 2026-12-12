@@ -1,9 +1,11 @@
 name: Website tutorial videos
 
-# Films the live website for the 8 "How to use the website" videos and renders them.
-# mode=probe: lists the buttons of each page and pushes small screenshots to the branch tutorial-previews.
-# Runs on each push to the branch website-tutorial-videos that changes scripts/tutorials/ (the mode is in
-# scripts/tutorials/MODE), because a workflow that is not yet on main cannot be started by hand.
+# Films the live website for the 8 "How to use the website" videos and renders them (scripts/tutorials/).
+# Runs on each push to the branch website-tutorial-videos that changes scripts/tutorials/, because a workflow
+# that is not yet on main cannot be started by hand. The first word of scripts/tutorials/MODE says what to do:
+#   probe            list the buttons of each page (screenshots to the branch tutorial-previews)
+#   film [n ...]     film and render all videos, or only the ones listed; review stills go to tutorial-previews
+#   upload <run id>  copy the web copies made by that run to R2, folder "SOI Tutotial-videos/"
 on:
   push:
     branches: [website-tutorial-videos]
@@ -14,23 +16,117 @@ permissions:
   actions: read
 
 jobs:
-  run:
+  mode:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    outputs:
+      mode: ${{ steps.m.outputs.mode }}
+      videos: ${{ steps.m.outputs.videos }}
+      run: ${{ steps.m.outputs.run }}
     steps:
       - uses: actions/checkout@v4
-      - name: Tools
+      - id: m
         run: |
+          read -r mode rest < scripts/tutorials/MODE
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          if [ "$mode" = film ]; then
+            v="${rest:-1 2 3 4 5 6 7 8}"; echo "videos=[$(echo $v | sed 's/ /,/g')]" >> "$GITHUB_OUTPUT"
+          else echo "videos=[]" >> "$GITHUB_OUTPUT"; fi
+          echo "run=$rest" >> "$GITHUB_OUTPUT"
+
+  probe:
+    needs: mode
+    if: needs.mode.outputs.mode == 'probe'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
           python3 -m pip install -q playwright pillow numpy
           python3 -m playwright install --with-deps chromium > /dev/null
-      - name: Mode
-        id: mode
-        run: echo "mode=$(cat scripts/tutorials/MODE)" >> "$GITHUB_OUTPUT"
-      - name: Probe
-        if: ${{ steps.mode.outputs.mode == 'probe' }}
-        run: python3 scripts/tutorials/probe.py
-      - name: Push previews
+          python3 scripts/tutorials/probe.py
+      - uses: actions/upload-artifact@v4
+        with: { name: previews-probe, path: probe }
+
+  film:
+    needs: mode
+    if: needs.mode.outputs.mode == 'film'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        n: ${{ fromJSON(needs.mode.outputs.videos) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Voice (Charon takes recorded earlier)
+        uses: actions/download-artifact@v4
+        with: { name: video-vo, path: vo/vo1, run-id: 48966788130, github-token: "${{ github.token }}" }
+      - name: Voice (two lines recorded again)
+        uses: actions/download-artifact@v4
+        with: { name: video-vo, path: vo/vo2, run-id: 48967514340, github-token: "${{ github.token }}" }
+      - name: Tools and fonts
         run: |
-          mkdir -p /tmp/prev && cp -r probe /tmp/prev/ 2>/dev/null || true
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
+          python3 -m pip install -q playwright pillow numpy
+          python3 -m playwright install --with-deps chromium > /dev/null
+          curl -sSfL -o /tmp/PlusJakartaSans.ttf "https://github.com/google/fonts/raw/main/ofl/plusjakartasans/PlusJakartaSans%5Bwght%5D.ttf"
+          find vo -name '*.wav' | head -3; find vo -name '*.wav' | wc -l
+      - name: Film the website
+        run: cd scripts/tutorials && python3 film.py ${{ matrix.n }} "$GITHUB_WORKSPACE/vo" "$GITHUB_WORKSPACE/film"
+      - name: Animate and encode
+        run: cd scripts/tutorials && python3 render.py "$GITHUB_WORKSPACE/film" "$GITHUB_WORKSPACE/vo" "$GITHUB_WORKSPACE/out" --fonts /tmp/PlusJakartaSans.ttf
+      - name: Review stills and sound levels
+        if: always()
+        run: |
+          mkdir -p prev; n=${{ matrix.n }}
+          cp film/timeline.json "prev/web$n-timeline.json" 2>/dev/null || true
+          for f in out/*.mp4; do
+            [ -e "$f" ] || continue; b=$(basename "$f" .mp4)
+            ffprobe -v error -show_entries format=duration,size,bit_rate -show_entries stream=codec_name,width,height,r_frame_rate -of compact "$f" >> "prev/web$n-info.txt"
+            case "$b" in *-1080p) ;; *) ffmpeg -nostats -i "$f" -af ebur128 -f null - 2>&1 | tail -12 >> "prev/web$n-info.txt";; esac
+          done
+          m=$(ls out/*-1080p.mp4 2>/dev/null | head -1)
+          [ -n "$m" ] && ffmpeg -v error -i "$m" -vf "fps=1/2,scale=960:-1" -q:v 4 "prev/web$n-still-%02d.jpg"
+          cp out/*-sheet.jpg out/*.webp prev/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "previews-${{ matrix.n }}", path: prev }
+      - uses: actions/upload-artifact@v4
+        with: { name: "video-${{ matrix.n }}", path: "out/*.mp4", compression-level: 0 }
+
+  previews:
+    needs: [mode, probe, film]
+    if: ${{ always() && (needs.mode.outputs.mode == 'film' || needs.mode.outputs.mode == 'probe') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "previews-*", path: /tmp/prev, merge-multiple: true }
+      - name: Push review stills to the scratch branch tutorial-previews (no video files)
+        run: |
           git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan tutorial-previews && git rm -rqf . && rm -rf ./* && cp -r /tmp/prev/* . && git add -A && git commit -qm "Tutorial previews (scratch, delete later)" && git push -f origin tutorial-previews
+          echo "run ${{ github.run_id }}" > /tmp/prev/RUN.txt
+          git checkout -q --orphan tutorial-previews && git rm -rqf . && rm -rf ./* .github scripts 2>/dev/null; cp -r /tmp/prev/* . && git add -A && git commit -qm "Tutorial previews (scratch, delete later)" && git push -qf origin tutorial-previews
+
+  upload:
+    needs: mode
+    if: needs.mode.outputs.mode == 'upload'
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "video-*", path: vids, merge-multiple: true, run-id: "${{ needs.mode.outputs.run }}", github-token: "${{ github.token }}" }
+      - name: Copy to R2
+        run: |
+          ls -la vids
+          for f in vids/web-*.mp4; do
+            b=$(basename "$f")
+            aws s3 cp "$f" "s3://$R2_BUCKET/SOI Tutotial-videos/$b" --endpoint-url "$R2_ENDPOINT" --content-type video/mp4 --only-show-errors
+          done
+          aws s3 ls "s3://$R2_BUCKET/SOI Tutotial-videos/" --endpoint-url "$R2_ENDPOINT" | grep ' web-'
