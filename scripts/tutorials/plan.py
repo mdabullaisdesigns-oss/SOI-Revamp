@@ -195,7 +195,7 @@ JS = {
  # index of the right answer to the question on screen (read from the quiz data in the page)
  "QUIZ_RIGHT": """() => { const s = [...document.scripts].map(x => x.textContent).find(x => x.includes('var QUESTIONS ='));
    if (!s) return -1; const i = s.indexOf('[', s.indexOf('var QUESTIONS =')); let Q = null, e = i;
-   while (!Q && (e = s.indexOf('];', e + 1)) > 0) { try { Q = JSON.parse(s.slice(i, e + 1)); } catch (x) {} }
+   while (!Q && (e = s.indexOf('];', e + 1)) > 0) { try { Q = Function('return ' + s.slice(i, e + 1))(); } catch (x) {} }
    const qs = document.querySelector('.z-question'); if (!Q || !qs) return -1;
    const q = Q.find(x => x.q.trim() === qs.textContent.trim()); if (!q) return -1;
    const right = q.options[q.answer][0].trim();
