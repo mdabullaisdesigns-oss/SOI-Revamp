@@ -893,8 +893,9 @@
     if (!n.playing && document.body && document.body.getAttribute('data-screen') === 'home') return;   /* home has its Continue card; the bar is for audio that is playing */
     var C = 2 * Math.PI * 21, au = null;
     var c = document.createElement('div'); c.id = 'soi-x-resume'; c.className = 'soi-x-live';
+    if (!$('#soi-app-tabs')) c.classList.add('is-low');           /* no tab bar on this screen: sit at the very bottom */
     c.innerHTML = '<div class="soi-x-lv1"><span class="soi-x-ldot is-paused"></span><b class="soi-x-lst">' + (n.playing ? 'Listening now' : 'Continue listening') + '</b><span class="soi-x-left"></span><button type="button" class="soi-x-mx" aria-label="Stop and close">' + I.close + '</button></div>' +
-      '<div class="soi-x-lv2"><span class="soi-x-mcv" style="background-image:url(/assets/covers/' + n.slug + '.webp)"></span><span class="soi-x-mt"><b>' + esc(n.title || '') + '</b><small>' + esc(n.label || '') + '</small></span>' +
+      '<div class="soi-x-lv2"><span class="soi-x-mcv" style="background-image:url(/assets/covers/' + n.slug + '.webp)"></span><span class="soi-x-mt"><b>' + esc(n.title || '') + '</b><small>' + esc(String(n.label || '').replace(/(Issue \d+)( · \1)+/g, '$1')) + '</small></span>' +
       '<button type="button" class="soi-x-mpp" aria-label="Play or pause"><svg class="soi-x-mring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="p" cx="24" cy="24" r="21"/></svg><span>' + I.play + '</span></button></div>';
     document.body.appendChild(c); document.body.classList.add('soi-x-has-resume');
     function draw() {
@@ -915,7 +916,7 @@
     }
     function go() {                                           /* open the issue at this article, same second, playing */
       var t = au ? au.currentTime : n.t || 0; if (au) au.pause();
-      var pr = LSget('soiProgress', {}) || {}; if (pr.slug === n.slug && pr.id === n.id) { pr.t = t; LSset('soiProgress', pr); }
+      var pr = LSget('soiProgress', {}) || {}; if (pr.slug === n.slug && pr.id === n.id) { pr.t = t; pr.off = 0; LSset('soiProgress', pr); }   /* land on the article's heading */
       else LSset('soiProgress', { slug: n.slug, id: n.id, title: n.title, label: n.label, t: t, dur: n.dur, frac: n.dur ? t / n.dur : 0 });
       saveNow({ t: t });
       location.href = '/issues/' + n.slug + '/?resume=1#soi-' + n.id;

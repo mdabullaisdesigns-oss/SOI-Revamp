@@ -158,11 +158,11 @@
     var d = document.createElement('div'); d.id = 'soi-app-drawer'; d.hidden = true;
     var G = function (t, l) { return '<div class="soi-app-dg"><h2>' + t + '</h2>' + l.map(function (x) { return '<a href="' + x[1] + '"' + (x[2] ? ' id="' + x[2] + '"' : '') + '>' + x[0] + '</a>'; }).join('') + '</div>'; };
     d.innerHTML = '<div class="soi-app-drawer-in" role="dialog" aria-label="Menu"><div class="soi-app-drawer-top"><span class="soi-app-logo">' + LOGO + '</span><button type="button" aria-label="Close menu">' + IC.close + '</button></div>' +
-      '<a class="soi-app-dsign" href="/profile.html?signin=1"><span class="soi-app-dsav">' + IC.profile + '</span><span class="soi-app-dstx"><b>Sign in to SOI</b><small>Your progress, saved articles and gems on every device</small></span><span class="soi-app-dsgo" aria-hidden="true">›</span></a>' +
+      '<a class="soi-app-dsign" href="/profile.html?signin=1"><span class="soi-app-dsav">' + IC.profile + '</span><span class="soi-app-dstx"><b>Your SOI, on every device</b><small>Sign in to keep your reading progress, saved articles, quotes and gems safe.</small></span><span class="soi-app-dsgo">Sign in</span></a>' +
       G('Read', [['Latest issue', '/archive/', 'soi-app-dl'], ['Archive · every issue', '/archive/'], ['Quotes', '/quotes/'], ['Search', '/search.html?focus=1']]) +
       G('You', [['Saved', '/saved.html'], ['Gems', '/gems.html'], ['Your profile &amp; progress', '/profile.html'], ['Welcome tour', '/index.html?welcome=1']]) +
       G('Spirit of Islam', [['About Spirit of Islam', '/about/'], ['Our founder', '/about/#founder'], ['The SOI team', '/about/#team'], ['Contact us', '#contact']]) +
-      '<a class="soi-app-dcredit" href="#designer">App designed &amp; developed by Md Abullais</a></div>';
+      '<a class="soi-app-dcredit" href="#designer">App designed &amp; developed by<b>Md Abullais</b></a></div>';
     document.body.appendChild(d);
     fetch('/assets/app-menu.html').then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
       var t = document.createElement('div'), out = ''; t.innerHTML = h;

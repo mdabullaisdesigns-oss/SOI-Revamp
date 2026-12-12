@@ -285,10 +285,11 @@
         img: '<svg class="soi-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m0 16H5v-1.6l4-4 3 3 4-4 3 3zm0-5.4-3-3-4 4-3-3-4 4V5h14zM8.5 10A1.5 1.5 0 1 0 8.5 7a1.5 1.5 0 0 0 0 3"/></svg>',
         wa: '<svg class="soi-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2m0 2a8 8 0 1 1-4.2 14.8l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4"/></svg>',
         copy: '<svg class="soi-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8h-9a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1m-1 11h-7v-9h7zM4 3h9a1 1 0 0 1 1 1v2h-2V5H5v9h1v2H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1"/></svg>',
-        share: '<svg class="soi-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1m0-12a1 1 0 1 1 0 2 1 1 0 0 1 0-2M6 13a1 1 0 1 1 0-2 1 1 0 0 1 0 2m12 7a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/></svg>',
+        share: '<svg class="soi-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A2.99 2.99 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08M18 4a1 1 0 1 1 0 2 1 1 0 0 1 0-2M6 13a1 1 0 1 1 0-2 1 1 0 0 1 0 2m12 7a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/></svg>',
         rand: '<svg class="soi-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2.1H20v-5.5l-2 2z"/></svg>',
         save: '<svg class="soi-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2H7a2 2 0 0 0-2 2v17.4a.6.6 0 0 0 .95.5L12 18l6.05 3.9a.6.6 0 0 0 .95-.5V4a2 2 0 0 0-2-2m0 16.5-5-3.2-5 3.2V4h10z"/></svg>' };
       var txt = '“' + q.t + '”\n— ' + (q.hd === 'saying' ? 'Prophet Muhammad ﷺ' + (q.ref ? ' (' + q.ref + ')' : '') + '\nShared from Spirit of Islam · ' : 'Spirit of Islam Magazine · ') + 'spiritofislam.co.in';
+      box.style.setProperty('--veil', Math.min(.72, .3 + String(q.t).length / 700).toFixed(2));   /* the app: a darker veil for longer quotes */
       box.innerHTML = (ph ? '<img class="soi-q2-bg" src="' + ph + '" alt="" loading="lazy">' : '') +
         '<div class="soi-q2-spot-in"><svg class="soi-q2-qmark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5A1.5 1.5 0 0 1 6.5 5h2A1.5 1.5 0 0 1 10 6.5V11c0 3.4-1.5 5.8-4.6 7.2M14 6.5A1.5 1.5 0 0 1 15.5 5h2A1.5 1.5 0 0 1 19 6.5V11c0 3.4-1.5 5.8-4.6 7.2M5 11h5M14 11h5"/></svg>' +
         '<blockquote><p>' + esc(q.t) + '</p></blockquote><p class="soi-q2-src">' + (q.hd === 'saying' ? '<span class="soi-q-hadith">Saying of the Prophet ﷺ</span><b class="soi-q-by">— Prophet Muhammad ﷺ' + (q.ref ? ' <small>(' + esc(q.ref) + ')</small>' : '') + '</b>Quoted in ' : (q.hd === 'has' ? '<span class="soi-q-hadith">Includes a saying of the Prophet ﷺ</span>' : '') + (q.by ? esc(q.by) + ' · ' : '')) + '<a href="/issues/' + q.s + '/#soi-' + q.a + '">' + esc(q.at) + '</a> · Issue ' + q.n + (q.p ? ', ' + esc(q.p) : '') + '</p>' +
@@ -564,6 +565,10 @@ document.addEventListener('click', function (e) {
     }
     document.addEventListener('pointerenter', pre, true); document.addEventListener('touchstart', pre, { passive: true, capture: true });
   })();
+
+  /* ---- ornament lines inside articles (═════ ⋆★⋆ ═════): centred, never read as a heading ---- */
+  function orn() { document.querySelectorAll('.soi-ev .ev-h').forEach(function (h) { if (!/[A-Za-z0-9\u0600-\u06FF]/.test(h.textContent) && h.textContent.trim()) { h.classList.add('ev-orn'); h.setAttribute('aria-hidden', 'true'); } }); }
+  if (document.readyState !== 'loading') orn(); else document.addEventListener('DOMContentLoaded', orn);
 
   /* ---- videos: the intro and the four "How to use SOI" guides, streamed from R2 (/media/video/…) ---- */
   (function () {

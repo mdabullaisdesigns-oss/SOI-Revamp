@@ -1326,3 +1326,24 @@ button.soi-app-guide.is-video { all: unset; box-sizing: border-box; position: re
 .soi-app-guide.is-video .soi-app-gn { display: none; }
 .soi-app-guide.is-video b { bottom: 14px; }
 .soi-app-guide.is-seen.is-video b { bottom: 30px; }
+/* ===================== 12 Dec ===================== */
+/* listening bar: at the very bottom on screens without the tab bar */
+#soi-x-resume.is-low { bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
+body.soi-x-has-resume:not(:has(#soi-app-tabs)) { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important; }
+/* home quote of the day: the photo fills the card with an even dark veil, like the Quotes screen */
+html.soi-app .soi-qotd-spot .soi-q2-spot::after, html.soi-app .soi-q2-spot::after { background: rgba(0, 0, 0, var(--veil, .5)) !important; }
+html.soi-app .soi-q2-spot .soi-q2-bg { filter: none !important; opacity: 1 !important; }
+/* menu: sign-in as a photo card with a clear button */
+.soi-app-dsign { position: relative; display: block !important; padding: 18px 18px 16px !important; border-radius: 22px !important; overflow: hidden; isolation: isolate;
+  background: #173A48 url(/assets/photos/n/n12-s.webp) center/cover !important; box-shadow: 0 16px 30px -18px rgba(0, 0, 0, .7) !important; text-decoration: none; }
+.soi-app-dsign::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(14, 37, 48, .35), rgba(14, 37, 48, .88) 70%); }
+.soi-app-dsign .soi-app-dsav { display: none !important; }
+.soi-app-dstx { display: block !important; }
+.soi-app-dsign .soi-app-dstx b { display: block; font: 400 22px/1.15 "Cita Pro", Georgia, serif !important; color: #fff; }
+.soi-app-dsign .soi-app-dstx small { display: block; margin: 6px 0 14px !important; font: 500 12.5px/1.45 "Plus Jakarta Sans", sans-serif !important; color: rgba(238, 238, 229, .85); }
+.soi-app-dsgo { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; width: auto !important; height: 40px !important; padding: 0 18px; border-radius: 99px !important;
+  background: #D4CC73 !important; color: #173A48 !important; font: 700 14px "Plus Jakarta Sans", sans-serif !important; }
+/* menu: one divider, the name on its own line */
+.soi-app-drawer-in .soi-app-dg:last-of-type { border-bottom: 0 !important; padding-bottom: 0 !important; }
+.soi-app-dcredit { line-height: 1.6 !important; }
+.soi-app-dcredit b { display: block; font: 600 12.5px "Plus Jakarta Sans", sans-serif !important; color: rgba(238, 238, 229, .7) !important; }

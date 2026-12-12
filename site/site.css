@@ -1275,3 +1275,6 @@ html.soi-vid-open { overflow: hidden; }
 .soi-vid-next div { display: flex; gap: 8px; justify-content: center; }
 .soi-vid-next button { all: unset; cursor: pointer; height: 40px; padding: 0 18px; border-radius: 99px; font: 700 13.5px var(--soi-body, "Plus Jakarta Sans"), sans-serif; background: rgba(255, 255, 255, .12); color: #fff; }
 .soi-vid-next button:first-child { background: #D4CC73; color: #173A48; }
+/* ornament lines inside articles sit in the centre */
+.soi-ev .ev-h.ev-orn { display: block; text-align: center !important; margin: 26px auto !important; padding: 0 !important; border: 0 !important; color: var(--soi-gold, #D4CC73); font-size: 15px; letter-spacing: .08em; white-space: nowrap; overflow: hidden; }
+.soi-ev .ev-h.ev-orn::before, .soi-ev .ev-h.ev-orn::after { display: none !important; }
