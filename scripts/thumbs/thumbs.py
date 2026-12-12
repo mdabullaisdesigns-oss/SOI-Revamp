@@ -260,7 +260,7 @@ async def main(only):
                 f"{OUT}/{sc['name']}.webp", "WEBP", quality=86, method=6)
             report[sc["name"]] = log
             print(sc["name"], *log, sep="\n  ")
-    json.dump(report, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "last-run.json"), "w"), indent=1)
+    json.dump(report, open(os.path.join(TMP, "last-run.json"), "w"), indent=1)
 
 if __name__ == "__main__":
     asyncio.run(main([int(x) for x in sys.argv[1:]]))

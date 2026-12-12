@@ -26,5 +26,5 @@ jobs:
       - name: Commit
         run: |
           git config user.name "github-actions"; git config user.email "actions@github.com"
-          git add site/photos/video/web-*.webp scripts/thumbs/last-run.json
+          git add site/photos/video/web-*.webp
           git commit -m "Video thumbnails for the website tutorials" && git push || echo "nothing new"
