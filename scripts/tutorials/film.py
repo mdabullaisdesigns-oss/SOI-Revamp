@@ -211,6 +211,20 @@ class Film:
                 res = await p.evaluate(plan.JS.get(a[1], a[1]))
                 if res: self.note(f"js: {str(res)[:1500]}")
             except Exception as e: self.note(f"!! js {str(e)[:120]}")
+        elif k == "quizdone":   # answer the rest off camera with real clicks, until the scoreboard shows
+            log = []
+            for _ in range(40):
+                if await p.locator(".z-res-title >> visible=true").count(): break
+                nx = p.locator(".z-next >> visible=true")
+                if await nx.count() and await nx.first.is_enabled():
+                    await nx.first.click(force=True); await p.wait_for_timeout(700)
+                    log.append(await p.evaluate("(document.querySelector('.z-count')||{}).textContent||'?'")); continue
+                op = p.locator(".z-opt:not([disabled]) >> visible=true")
+                if await op.count(): await op.first.click(force=True); await p.wait_for_timeout(600); continue
+                await p.wait_for_timeout(400)
+            ok = await p.locator(".z-res-title >> visible=true").count()
+            if ok: await p.locator(".z-res-title").first.scroll_into_view_if_needed(); await p.wait_for_timeout(600)
+            self.note(("" if ok else "!! ") + "quiz: " + " ".join(log))
         elif k == "shot":
             await self.shot(a[1] if len(a) > 1 else "fade")
         else:

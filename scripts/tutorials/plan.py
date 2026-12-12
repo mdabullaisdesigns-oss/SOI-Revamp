@@ -132,7 +132,7 @@ VIDEOS = [
   ("vo1/web6-line04-B", "Choose an answer, and an [explanation] from the article follows.", [
      ("cursor", True), ("click", ".z-opt >> nth=1", 0.6, 0), ("live", 1.2, 8), ("cam", None, ".z-feedback", 0.7, 1.3)]),
   ("vo1/web6-line05-C", "At the end, you get a [scoreboard] to share.", [
-     ("cursor", False), ("js", "QUIZ_FINISH"), ("wait", 1.2), ("shot", "cut"), ("cam", 1.0, None, 0), ("cam", 1.15, ".z-res-title", 1.2)]),
+     ("cursor", False), ("quizdone",), ("wait", 1.2), ("shot", "cut"), ("cam", 1.0, None, 0), ("cam", 1.15, ".z-res-title", 1.2)]),
   ("vo1/web6-line06-B", "You also earn [gems] as you read.", [
      ("goto", "/gems/", 0), ("cam", 1.0, None, 0), ("scroll", "main h1, main h2", 1.4, 120)]),
   ("vo1/web6-line07-C", "[Ten] for finishing an article, [five] for each correct answer, and [twenty more] for seven or above.", [
