@@ -17,6 +17,14 @@ class SoiIcons {
   static const check = '<path d="M5 12l5 5 9-10"/>';
 
   // issue page and player
+  static const shuffle =
+      '<path d="M3 7h3.5c2.2 0 3.6 1 4.8 3l1.4 2.2c1.2 2 2.6 3 4.8 3H21M17.5 12 21 15.5 17.5 19M3 17h3.5c1.4 0 2.5-.4 3.4-1.3M14.1 8.3c.9-.9 2-1.3 3.4-1.3H21M17.5 3.5 21 7l-3.5 3.5"/>';
+  static const headset =
+      '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>';
+  static const bookOpen = '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/>';
+  static const hand =
+      '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.9-2.5L4 15.4a1.5 1.5 0 0 1 2.3-1.9L9 16"/>';
+  static const chevLeft = '<path d="M15 6l-6 6 6 6"/>';
   static const chevDown = '<path d="M6 9l6 6 6-6"/>';
   static const chevUp = '<path d="M6 15l6-6 6 6"/>';
   static const chevRight = '<path d="M9 6l6 6-6 6"/>';

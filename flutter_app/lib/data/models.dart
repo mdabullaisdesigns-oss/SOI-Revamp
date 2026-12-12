@@ -161,3 +161,11 @@ class Progress {
 
   Map<String, dynamic> toJson() => {'slug': slug, 'id': id, 'title': title, 'label': label, 't': t, 'dur': dur, 'frac': frac, 'min': min};
 }
+
+/// A Quran verse quoted in an article (assets/quran.json "v": [slug, articleId, "41:34", text]).
+class QuranVerse {
+  const QuranVerse(this.slug, this.articleId, this.ref, this.text);
+  final String slug, articleId, ref, text;
+
+  factory QuranVerse.fromJson(List<dynamic> v) => QuranVerse(v[0] as String, v[1] as String, v[2] as String, v[3] as String);
+}

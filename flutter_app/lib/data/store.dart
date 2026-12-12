@@ -91,6 +91,10 @@ class Store extends ChangeNotifier {
     return n.length > l.length;
   }
 
+  /// the Quotes page's "Swipe the card" hint goes once a card has been swiped
+  bool get quotesSwiped => (_get('soiQ3Swiped', 0) as num) != 0;
+  Future<void> setQuotesSwiped() => _set('soiQ3Swiped', 1);
+
   // ---- saved articles ----
   List<Map<String, dynamic>> get savedArticles => ((_get('soiSavedArticles', const []) as List).cast<Map<String, dynamic>>());
   bool hasArticle(String slug, String id) => savedArticles.any((a) => a['slug'] == slug && a['id'] == id);

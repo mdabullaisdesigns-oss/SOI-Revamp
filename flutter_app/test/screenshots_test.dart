@@ -19,6 +19,9 @@ import 'package:soi/app/nav.dart';
 import 'package:soi/audio/full_player.dart';
 import 'package:soi/audio/sheets.dart';
 import 'package:soi/ui/issue/issue_page.dart';
+import 'package:soi/ui/home/home_screen.dart';
+import 'package:soi/ui/quotes/quotes_screen.dart';
+import 'package:soi/ui/search/search_screen.dart';
 import 'package:soi/ui/shell.dart';
 
 const shots = String.fromEnvironment('SHOTS');
@@ -310,6 +313,111 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 800));
     await shot(tester, '62-speed');
+    expect(tester.takeException(), isNull);
+  });
+
+  // ------------------------------------------------------------------ Phase 3
+  testWidgets('Archive', (tester) async {
+    await openApp(
+      tester,
+      now: DateTime(2026, 12, 12, 8, 30),
+      prefs: {'soiRead': '{"2026-11":{"the-superior-solution":1,"the-universe-as-gift":1},"2026-09":{"a":1}}'},
+    );
+    StatusBar.dark.value = true;
+    AppShell.of(tester.element(find.byType(HomeScreen)))!.go(1);
+    await tester.pump(const Duration(milliseconds: 500));
+    await shot(tester, '70-archive-top');
+    await scrollPageBy(tester, 700);
+    await shot(tester, '71-archive-years');
+    final chip = find.descendant(of: find.byType(SingleChildScrollView), matching: find.text('2015'));
+    await tester.ensureVisible(chip);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(chip);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    await shot(tester, '72-archive-2015');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Topics', (tester) async {
+    await openApp(tester, now: DateTime(2026, 12, 12, 8, 30), prefs: {'soiRead': '{"2026-11":{"the-superior-solution":1}}'});
+    StatusBar.dark.value = true;
+    Nav.topics(Nav.key.currentContext!);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '73-topics');
+    Nav.topics(Nav.key.currentContext!, topic: 'Patience');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    StatusBar.dark.value = false;
+    await shot(tester, '74-topic-patience');
+    StatusBar.dark.value = true;
+    await scrollPageBy(tester, 420);
+    await shot(tester, '75-topic-list');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Search', (tester) async {
+    await openApp(tester, now: DateTime(2026, 12, 12, 8, 30));
+    StatusBar.dark.value = true;
+    Nav.key.currentState!.push(MaterialPageRoute(builder: (_) => const SearchScreen(query: '')));
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '76-search');
+    Nav.key.currentState!.push(MaterialPageRoute(builder: (_) => const SearchScreen(query: 'patience')));
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '77-search-patience');
+    Nav.key.currentState!.push(
+      MaterialPageRoute(
+        builder: (_) => const SearchScreen(query: '41:34', scope: Kind.quran),
+      ),
+    );
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '78-search-quran');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Quotes', (tester) async {
+    await openApp(tester, now: DateTime(2026, 12, 12, 8, 30));
+    StatusBar.dark.value = false;
+    Nav.key.currentState!.push(MaterialPageRoute(builder: (_) => QuotesScreen(now: DateTime(2026, 12, 12))));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '80-quotes');
+    await tester.tap(find.bySemanticsLabel('Next quote'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await scrollPageBy(tester, 560);
+    await shot(tester, '81-quotes-actions-list');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Saved', (tester) async {
+    await openApp(
+      tester,
+      now: DateTime(2026, 12, 12, 8, 30),
+      prefs: {
+        'soiRead': '{"2026-11":{"the-superior-solution":1,"the-universe-as-gift":1,"x":1,"y":1,"z":1},"2026-09":{"a":1}}',
+        'soiSavedArticles':
+            '[{"slug":"2026-11","id":"the-superior-solution","title":"The Superior Solution","label":"Issue 133 · Nov–Dec 2026","min":3,"audio":true}]',
+        'soiSavedQuotes': '[{"t":"Patience is not inaction. Patience is the virtue needed for systematic, planned action.","s":"2014-11","a":"x","at":"The Way of Patience","n":23,"p":"November 2014"},{"t":"Gratitude is the greatest form of worship.","s":"2026-11","a":"y","at":"A Grateful Heart","n":133,"p":"November–December 2026"}]',
+      },
+    );
+    StatusBar.dark.value = true;
+    AppShell.of(tester.element(find.byType(HomeScreen)))!.showSaved(0);
+    await tester.pump(const Duration(milliseconds: 500));
+    await shot(tester, '82-saved-issues');
+    AppShell.of(tester.element(find.byType(HomeScreen, skipOffstage: false)))!.showSaved(1);
+    await tester.pump(const Duration(milliseconds: 500));
+    await shot(tester, '83-saved-articles');
+    AppShell.of(tester.element(find.byType(HomeScreen, skipOffstage: false)))!.showSaved(2);
+    await tester.pump(const Duration(milliseconds: 500));
+    await shot(tester, '84-saved-quotes');
     expect(tester.takeException(), isNull);
   });
 }

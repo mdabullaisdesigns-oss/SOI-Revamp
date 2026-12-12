@@ -19,6 +19,11 @@ class Content extends ChangeNotifier {
   List<String> quotePhotos = const [];
   List<String> quoteTopics = const [];
 
+  Future<List<QuranVerse>>? _quran;
+
+  /// the verses for Search, read the first time Search needs them
+  Future<List<QuranVerse>> quran() => _quran ??= _bundle.loadString('assets/content/quran.json').then((raw) => compute(_parseQuran, raw));
+
   IssueInfo? get latest => issues.isEmpty ? null : issues.last;
 
   IssueInfo? issue(String slug) {
@@ -62,3 +67,5 @@ _Parsed _parse(List<String> raw) {
   final quotes = (q['quotes'] as List).map((j) => Quote.fromJson(j as Map<String, dynamic>)).toList();
   return (issues, index, byIssue, quotes, ((q['photos'] ?? const []) as List).cast<String>(), ((q['topics'] ?? const []) as List).cast<String>());
 }
+
+List<QuranVerse> _parseQuran(String raw) => ((jsonDecode(raw) as Map<String, dynamic>)['v'] as List).map((v) => QuranVerse.fromJson(v as List)).toList();

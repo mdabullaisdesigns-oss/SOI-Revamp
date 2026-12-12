@@ -1,8 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../ui/archive/archive_screen.dart';
 import '../ui/issue/issue_page.dart';
+import '../data/models.dart';
+import '../ui/quotes/quotes_screen.dart';
+import '../ui/saved/saved_screen.dart';
+import '../ui/search/search_screen.dart';
+import '../ui/shell.dart';
 import '../ui/soon.dart';
+import '../ui/topics/topics_screen.dart';
 import 'config.dart';
 
 /// Which screen is on top, so the listening bar knows where to sit (above the tab bar on the tabs screen,
@@ -76,11 +83,20 @@ class Nav {
     nav.push(IssuePage.route(slug, article: id, follow: true));
   }
 
-  static Future<void> archive(BuildContext context) => push(context, const SoonPage(title: 'Archive', phase: 3));
-  static Future<void> quotes(BuildContext context) => push(context, const SoonPage(title: 'Quotes', phase: 3));
-  static Future<void> saved(BuildContext context) => push(context, const SoonPage(title: 'Saved', phase: 3));
-  static Future<void> topics(BuildContext context, {String? topic}) => push(context, SoonPage(title: topic ?? 'Topics', phase: 3));
-  static Future<void> search(BuildContext context) => push(context, const SoonPage(title: 'Search', phase: 3));
+  static Future<void> archive(BuildContext context, {int? year}) => push(context, ArchiveScreen(year: year), name: 'archive');
+  static Future<void> quotes(BuildContext context, {Quote? start}) => push(context, QuotesScreen(start: start), name: 'quotes');
+
+  /// the Saved tab (0 Issues, 1 Articles, 2 Quotes)
+  static Future<void> saved(BuildContext context, {int segment = 0}) async {
+    final shell = AppShellState.current;
+    if (shell == null) return push(context, SavedScreen(segment: segment), name: 'saved');
+    key.currentState?.popUntil((r) => r.isFirst);
+    shell.showSaved(segment);
+  }
+
+  static Future<void> topics(BuildContext context, {String? topic}) =>
+      push(context, topic == null ? const TopicsScreen() : TopicPage(topic: topic), name: topic == null ? 'topics' : 'topic');
+  static Future<void> search(BuildContext context, {Kind? scope}) => push(context, SearchScreen(scope: scope), name: 'search');
   static Future<void> gems(BuildContext context) => push(context, const SoonPage(title: 'Gems & quiz', phase: 4));
   static Future<void> quiz(BuildContext context, String slug) => push(
     context,

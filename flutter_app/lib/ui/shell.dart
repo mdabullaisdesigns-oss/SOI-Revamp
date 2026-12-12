@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/icons.dart';
 import '../app/theme.dart';
+import 'archive/archive_screen.dart';
 import 'home/home_screen.dart';
+import 'saved/saved_screen.dart';
 import 'soon.dart';
 import 'widgets/common.dart';
 
@@ -25,7 +27,24 @@ class AppShell extends StatefulWidget {
 }
 
 class AppShellState extends State<AppShell> {
+  /// the shell on screen, so a link anywhere can switch tabs
+  static AppShellState? current;
+
   late int tab = widget.initialTab;
+  final savedKey = GlobalKey<SavedScreenState>();
+
+  @override
+  void initState() {
+    super.initState();
+    current = this;
+  }
+
+  /// the Saved tab, on Issues, Articles or Quotes
+  void showSaved(int segment) {
+    go(2);
+    savedKey.currentState?.show(segment);
+  }
+
   final _homeScroll = ScrollController();
 
   void go(int t) {
@@ -38,6 +57,7 @@ class AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    if (current == this) current = null;
     _homeScroll.dispose();
     super.dispose();
   }
@@ -58,8 +78,8 @@ class AppShellState extends State<AppShell> {
               index: tab,
               children: [
                 HomeScreen(scroll: _homeScroll, now: widget.now),
-                const SoonPage(title: 'Archive', phase: 3, inTab: true),
-                const SoonPage(title: 'Saved', phase: 3, inTab: true),
+                const ArchiveScreen(inTab: true),
+                SavedScreen(key: savedKey),
                 const SoonPage(title: 'Profile', phase: 4, inTab: true),
               ],
             ),
