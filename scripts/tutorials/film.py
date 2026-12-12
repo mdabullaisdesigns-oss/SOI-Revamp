@@ -207,7 +207,9 @@ class Film:
         elif k == "wait":
             self.t += a[1]
         elif k == "js":
-            try: await p.evaluate(plan.JS.get(a[1], a[1]))
+            try:
+                res = await p.evaluate(plan.JS.get(a[1], a[1]))
+                if res: self.note(f"js: {str(res)[:1500]}")
             except Exception as e: self.note(f"!! js {str(e)[:120]}")
         elif k == "shot":
             await self.shot(a[1] if len(a) > 1 else "fade")
@@ -244,6 +246,7 @@ async def main(n, vo, out):
             for a in acts:
                 try: await f.do(a)
                 except Exception as e: f.note(f"!! {a[0]} failed: {str(e)[:160]}")
+        await asyncio.sleep(1.5)   # let the page notes for any miss finish
         if f.t > body_end: f.note(f"!! actions run {f.t - body_end:.2f}s past the voice"); body_end = f.t + 0.3
         await b.close()
     json.dump(dict(n=n, name=v["name"], title=v["title"], vw=VW, vh=VH, dsf=DSF, body_end=round(body_end, 3),

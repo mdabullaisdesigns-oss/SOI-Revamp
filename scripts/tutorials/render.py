@@ -214,7 +214,7 @@ class Captions:
                 acc += wd + sp
             pw = min(full, shown + 64)
             ov = Image.new("RGBA", (int(full) + 2, ph + 2), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-            d.rounded_rectangle([0, 0, max(ph, int(pw)), ph], ph // 2, fill=TEAL + (int(232 * a_box),))
+            d.rounded_rectangle([0, 0, max(ph, int(pw)), ph], ph // 2, fill=(16, 44, 56, int(236 * a_box)), outline=CREAM + (int(70 * a_box),), width=2)
             x = 32
             for (w, key), wd, tw in zip(r["words"], r["ws"], r["times"]):
                 p = min(1, max(0, (t - tw) / 0.14)) * a_box

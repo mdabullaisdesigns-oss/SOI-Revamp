@@ -102,7 +102,7 @@ VIDEOS = [
   ("vo1/web4-line06-B", "Over a [thousand verses] can be found this way.", [
      ("cursor", False), ("scroll", "+500", 1.8)]),
   ("vo1/web4-line07-B", "Tap a [result], and it opens right at that article.", [
-     ("cursor", True), ("cam", 1.0, None, 0.4), ("click", "a:text-matches('^\\s*issue \\d+', 'i')", 0.7, 2.2), ("cam", 1.0, None, 0)]),
+     ("cursor", True), ("cam", 1.0, None, 0.4), ("click", "text=/ISSUE \\d+ ·/i", 0.7, 2.2), ("cam", 1.0, None, 0)]),
  ]),
  dict(n=5, name="web-5-quotes", title="Quotes and Quote of the day", lines=[
   ("vo1/web5-line01-C", "[Quotes] holds [1,778 reflections] from every issue.", [
@@ -116,7 +116,7 @@ VIDEOS = [
      ("move", "input[placeholder*='Find a word']", 0.5), ("move", "button.soi-dd-btn >> nth=0", 0.5), ("move", "button.soi-dd-btn >> nth=1", 0.5),
      ("click", "button:has-text('Surprise me')", 0.5, 0.8)]),
   ("vo1/web5-line05-C", "Each quote can be [heard], shared as a [picture], sent on [WhatsApp] or [copied].", [
-     (("click", "button:has-text('Spotlight')", 0.4, 0.3), "cam", None, ["button[aria-label='Listen to this quote']", "button[aria-label='Copy']"], 0.8, 1.8), ("movevis", "Listen", 0.6), ("movevis", "Picture", 0.7), ("movevis", "WhatsApp", 0.7), ("movevis", "Copy", 0.7)]),
+     ("click", "button:has-text('Spotlight')", 0.4, 0.3), ("cam", None, ["button[aria-label='Listen to this quote']", "button[aria-label='Copy']"], 0.8, 1.8), ("movevis", "Listen", 0.6), ("movevis", "Picture", 0.7), ("movevis", "WhatsApp", 0.7), ("movevis", "Copy", 0.7)]),
   ("vo1/web5-line06-C", "On Home, you'll find a [Quote of the day]. Press [Another quote] for a fresh one.", [
      ("goto", "/", 0), ("cam", 1.0, None, 0), ("cursor", False), ("scroll", ".soi-qotd-sec", 1.2, 70), ("cursor", True),
      ("cam", None, "#soi-qotd-home", 0.7), ("click", ".soi-q2-rand", 0.7, 1.0)]),
@@ -183,10 +183,14 @@ VIDEOS = [
 JS = {
  # answer the rest of the quiz quickly (not filmed): pick an option, then Next, until the scoreboard shows
  "QUIZ_FINISH": """async () => { const w = ms => new Promise(r => setTimeout(r, ms));
-   for (let k = 0; k < 60 && !document.querySelector('.z-res-title'); k++) { const n = document.querySelector('.z-next:not([hidden])');
-     if (n) { n.click(); await w(350); continue; }
-     const o = [...document.querySelectorAll('.z-opt')].find(b => !b.disabled); if (o) { o.click(); await w(350); } else await w(300); }
-   const r = document.querySelector('.z-res-title'); if (r) r.scrollIntoView({block: 'center'}); }""",
+   const zb = () => [...document.querySelectorAll('button')].filter(b => b.offsetParent && [...b.classList].some(c => c.startsWith('z-')));
+   const nextBtn = () => zb().find(b => !b.disabled && !b.classList.contains('z-opt') && (b.classList.contains('z-next') || /next|continue|result|finish|score/i.test(b.innerText)));
+   for (let k = 0; k < 80 && !document.querySelector('.z-res-title'); k++) {
+     const n = nextBtn(); if (n) { n.click(); await w(450); continue; }
+     const o = zb().find(b => b.classList.contains('z-opt') && !b.disabled); if (o) { o.click(); await w(550); continue; }
+     await w(300); }
+   const r = document.querySelector('.z-res-title'); if (r) { r.scrollIntoView({block: 'center'}); return ''; }
+   return 'quiz buttons: ' + zb().map(b => b.className + ' "' + b.innerText.trim().slice(0, 20) + '"' + (b.disabled ? ' off' : '')).join(' | '); }""",
  # open the second article (so Save shows "Save", not the first article the voice line 1 of video 2 used)
  "OPEN_SECOND": """() => { const t = document.querySelectorAll('.ev-item button.ev-tab')[1]; if (t) t.click(); }""",
 }
