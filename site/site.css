@@ -1278,3 +1278,43 @@ html.soi-vid-open { overflow: hidden; }
 /* ornament lines inside articles sit in the centre */
 .soi-ev .ev-h.ev-orn { display: block; text-align: center !important; margin: 26px auto !important; padding: 0 !important; border: 0 !important; color: var(--soi-gold, #D4CC73); font-size: 15px; letter-spacing: .08em; white-space: nowrap; overflow: hidden; }
 .soi-ev .ev-h.ev-orn::before, .soi-ev .ev-h.ev-orn::after { display: none !important; }
+
+/* ---- "Get the app": text, three features, store badges, two real app screens in phones ---- */
+.soi-getapp2 { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: 1.05fr .95fr; gap: 24px; align-items: center; padding: 56px 56px 0; flex-wrap: nowrap;
+  background: radial-gradient(120% 90% at 85% 15%, #2B6378 0%, #1C4554 45%, #143440 100%); }
+.soi-getapp2::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(/assets/brand/World-map.svg) no-repeat 110% 40% / 70% auto; opacity: .06; }
+.soi-getapp2 .soi-getapp-txt { padding-bottom: 56px; }
+.soi-getapp2 h2 { font-weight: 400; font-size: clamp(2rem, 4.4vw, 3.1rem); line-height: 1.05; margin-top: 12px; }
+.soi-getapp2 h2 em { font-style: italic; color: var(--soi-gold); }
+.soi-getapp-lead { margin: 14px 0 0; max-width: 34ch; font-size: 16px; line-height: 1.55; color: rgba(238, 238, 229, .82); }
+.soi-getapp-feat { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 14px; }
+.soi-getapp-feat li { display: grid; grid-template-columns: 42px 1fr; column-gap: 14px; align-items: center; }
+.soi-getapp-feat li > span { grid-row: span 2; width: 42px; height: 42px; border-radius: 12px; background: rgba(212, 204, 115, .14); box-shadow: inset 0 0 0 1px rgba(212, 204, 115, .3); display: grid; place-items: center; }
+.soi-getapp-feat svg { width: 20px; height: 20px; fill: none; stroke: var(--soi-gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.soi-getapp-feat b { font-size: 15px; font-weight: 700; color: #fff; } .soi-getapp-feat small { font-size: 13px; color: rgba(238, 238, 229, .65); }
+.soi-getapp2 .soi-getapp-btns { margin-top: 28px; gap: 12px; }
+.soi-store { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px 0 14px; border-radius: 14px; background: #0B1F27; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); color: #fff; }
+.soi-store svg { width: 24px; height: 24px; fill: #fff; }
+.soi-store > span { display: flex; flex-direction: column; font-size: 17px; font-weight: 700; line-height: 1.05; letter-spacing: -.01em; }
+.soi-store small { font-size: 10.5px; font-weight: 500; letter-spacing: .02em; color: rgba(255, 255, 255, .7); margin-bottom: 2px; }
+.soi-getapp-watch { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 14.5px; font-weight: 700; color: #fff; }
+.soi-getapp-watch > span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--soi-gold); transition: background .2s; }
+.soi-getapp-watch svg { width: 15px; height: 15px; fill: #173A48; margin-left: 2px; }
+.soi-getapp-watch:hover > span, .soi-getapp-watch:focus-visible > span { background: var(--soi-crimson); } .soi-getapp-watch:hover svg { fill: #fff; }
+.soi-getapp-watch:focus-visible { outline: 2px solid var(--soi-gold); outline-offset: 4px; border-radius: 8px; }
+.soi-getapp-art { position: relative; align-self: end; height: 470px; }
+.soi-phone { position: absolute; bottom: -70px; width: 230px; aspect-ratio: 520 / 1125; padding: 9px; border-radius: 40px; background: #0B1F27; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6), inset 0 0 0 1.5px rgba(255, 255, 255, .14); }
+.soi-phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 32px; display: block; }
+.soi-phone::after { content: ""; position: absolute; top: 17px; left: 50%; width: 64px; height: 18px; margin-left: -32px; border-radius: 12px; background: #0B1F27; }
+.soi-phone-back { right: 4%; bottom: -40px; transform: rotate(6deg); opacity: .92; }
+.soi-phone-front { left: 6%; z-index: 1; transform: rotate(-4deg); }
+.soi-getapp-chip { position: absolute; z-index: 2; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, .95); color: #173A48; font-size: 12.5px; font-weight: 600; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .45); }
+.soi-getapp-chip b { display: block; font-family: var(--soi-display); font-weight: 400; font-size: 1.5rem; line-height: 1; color: #204E60; }
+.soi-chip-a { top: 40px; right: 0; } .soi-chip-b { top: 180px; left: -8px; }
+@media (max-width: 900px) {
+  .soi-getapp2 { grid-template-columns: 1fr; padding: 36px 24px 0; }
+  .soi-getapp2 .soi-getapp-txt { padding-bottom: 0; }
+  .soi-getapp-art { height: 380px; margin: 0 auto; width: 100%; max-width: 420px; }
+  .soi-phone { width: 190px; } .soi-chip-b { left: 0; }
+}
+@media (max-width: 420px) { .soi-phone { width: 165px; } .soi-store { height: 48px; padding: 0 14px 0 12px; } .soi-store > span { font-size: 15px; } }

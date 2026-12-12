@@ -614,16 +614,27 @@ def build():
   </div>
 </section>
 <section class="soi-wide soi-sec">
-  <div class="soi-getapp">
+  <div class="soi-getapp soi-getapp2">
     <div class="soi-getapp-txt">
-      <p class="soi-kick">The SOI app</p>
-      <h2>Read offline, listen with the screen off, and earn gems as you go.</h2>
-      <div class="soi-getapp-btns"><span class="soi-storebtn">App Store<small>Coming soon</small></span><span class="soi-storebtn">Google Play<small>Coming soon</small></span></div>
+      <p class="soi-kick">The SOI app · Android &amp; iPhone</p>
+      <h2>Spirit of Islam, <em>in your pocket.</em></h2>
+      <p class="soi-getapp-lead">Every issue since 2013, read aloud with the words lighting up as you listen.</p>
+      <ul class="soi-getapp-feat">
+        <li><span><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg></span><b>Listen with the screen off</b><small>Lock-screen controls, autoplay, speed</small></li>
+        <li><span><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><b>All {len(issues)} issues offline</b><small>Read on a flight or with no signal</small></li>
+        <li><span><svg viewBox="0 0 24 24"><path d="M6.5 3.5h11l4 5.5L12 20.5 2.5 9z"/><path d="M2.5 9h19"/></svg></span><b>Quizzes and gems</b><small>A quiz for every issue, streaks and a leaderboard</small></li>
+      </ul>
+      <div class="soi-getapp-btns">
+        <span class="soi-store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5v17l9.2-8.5zM14.6 13.3l2.6 2.4-10.7 6.1zM14.6 10.7 6.5 2.2l10.7 6.1zM18.4 9.2l2.7 1.5c.8.5.8 1.6 0 2.1l-2.7 1.5-2.9-2.6z"/></svg><span><small>Coming soon on</small>Google Play</span></span>
+        <span class="soi-store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7a4.5 4.5 0 0 0-3.5-1.9c-1.5-.2-2.9.9-3.7.9s-1.9-.9-3.2-.8A4.7 4.7 0 0 0 4.2 9.5c-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8 2.1-1.2 2.9-2.4c.9-1.3 1.3-2.6 1.3-2.7 0 0-2.5-1-2.5-3.9M14.1 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4"/></svg><span><small>Coming soon on the</small>App Store</span></span>
+      </div>
+      <button type="button" class="soi-getapp-watch" data-soi-video="soi-intro"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span>Watch the 40-second tour</button>
     </div>
-    <button type="button" class="soi-getapp-vid" data-soi-video="soi-intro" aria-label="Play the 40-second introduction to the new SOI app and website"><img src="/assets/photos/video/soi-intro.webp" alt="" width="540" height="960" loading="lazy"><span class="soi-guide-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span><small>Watch · {vlen("soi-intro")}</small></button>
-    <div class="soi-getapp-nums">
-      <div><b>{total_articles:,}</b><span>articles</span></div>
-      <div><b>{len(issues)}</b><span>issues since 2013</span></div>
+    <div class="soi-getapp-art" aria-hidden="true">
+      <div class="soi-phone soi-phone-back"><img src="/assets/photos/app/app-home.webp" alt="" width="520" height="1125" loading="lazy"></div>
+      <div class="soi-phone soi-phone-front"><img src="/assets/photos/app/app-read.webp" alt="" width="520" height="1125" loading="lazy"></div>
+      <span class="soi-getapp-chip soi-chip-a"><b>{total_articles:,}</b> articles</span>
+      <span class="soi-getapp-chip soi-chip-b"><b>{len(issues)}</b> issues since 2013</span>
     </div>
   </div>
 </section>
