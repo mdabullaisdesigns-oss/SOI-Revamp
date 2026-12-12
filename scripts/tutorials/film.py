@@ -22,14 +22,15 @@ BLUR_JS = r"""() => { const re = /whatsapp|chatgpt|claude|gemini|perplexity|grok
   return out; }"""
 
 FIND_JS = r"""([kind, pat]) => {
-  const vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && s.visibility !== 'hidden' && s.opacity !== '0'; };
+  const vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 2 && r.height > 2 && r.right > 0 && r.left < innerWidth && s.visibility !== 'hidden' && s.opacity !== '0'; };
+  const onscreen = e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight ? 0 : 1; };
   let rx = null; if (kind === 'text') { const m = pat.match(/^\/(.*)\/([a-z]*)$/); rx = m ? new RegExp(m[1], m[2]) : new RegExp(pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); }
   const want = e => { const lab = (e.getAttribute('aria-label') || '').trim(), t = (e.innerText || '').trim();
-    if (kind === 'vis') { const p = pat.toLowerCase(); return (t.toLowerCase().startsWith(p) && t.length <= pat.length + 3) || lab.toLowerCase().includes(p); }
+    if (kind === 'vis') { const p = pat.toLowerCase(), first = t.split('\n')[0].trim().toLowerCase(); return (first.startsWith(p) && first.length <= p.length + 3) || lab.toLowerCase().includes(p); }
     return rx.test(t) && t.length < 400; };
   let c = [...document.querySelectorAll(kind === 'vis' ? 'button, a, [role], label, input, li, span' : 'body *')].filter(e => vis(e) && want(e));
   if (!c.length) return null;
-  c.sort((a, b) => { const A = a.getBoundingClientRect(), B = b.getBoundingClientRect(); return A.width * A.height - B.width * B.height; });
+  c.sort((a, b) => { const A = a.getBoundingClientRect(), B = b.getBoundingClientRect(); return (onscreen(a) - onscreen(b)) || (A.width * A.height - B.width * B.height); });
   let e = c[0];
   return [e.getBoundingClientRect().x, e.getBoundingClientRect().y, e.getBoundingClientRect().width, e.getBoundingClientRect().height]; }"""
 
@@ -102,6 +103,26 @@ class Film:
         except Exception as e:
             self.note(f"!! not found: {s} ({str(e)[:80]})"); return None
 
+    async def scroll_to(self, y1, dur):
+        p = self.page; y0 = await p.evaluate("scrollY")
+        y1 = max(0, min(y1, await p.evaluate("document.documentElement.scrollHeight - innerHeight")))
+        if abs(y1 - y0) < 2: return
+        n = max(1, round(dur * FPS)); t0 = self.t
+        for i in range(1, n + 1):
+            await p.evaluate(f"scrollTo(0, {y0 + (y1 - y0) * ease(i / n):.1f})")
+            await self.shot("hard", at=t0 + i / FPS)
+        await p.wait_for_timeout(300); await self.shot("hard", at=t0 + dur + 0.02)
+        self.t = t0 + dur
+
+    async def in_view(self, get):
+        """get() returns a rect in the viewport; scroll it into view (filmed) when it is off screen."""
+        r = await get()
+        if r and (r[1] < 70 or r[1] + r[3] > VH - 50):
+            y0 = await self.page.evaluate("scrollY")
+            await self.scroll_to(y0 + r[1] - VH * 0.42, 0.7)
+            r = await get()
+        return r
+
     def cam(self, z, r, dur, zmax=1.9):
         if r is None: cx, cy, z = VW / 2, VH / 2, (z or 1.0)
         else:
@@ -132,11 +153,11 @@ class Film:
         elif k == "camtext":
             r = await p.evaluate(FIND_JS, ["text", a[1]]); self.cam(None, r, a[2]) if r else self.note(f"!! camtext {a[1]}")
         elif k in ("move", "movevis", "movetext"):
-            r = await self.rect(a[1]) if k == "move" else await p.evaluate(FIND_JS, ["vis" if k == "movevis" else "text", a[1]])
+            r = await self.in_view(lambda: self.rect(a[1]) if k == "move" else p.evaluate(FIND_JS, ["vis" if k == "movevis" else "text", a[1]]))
             if r: await self.glide(r, a[2])
             else: self.note(f"!! {k} {a[1]}"); self.t += a[2]
         elif k in ("click", "clickvis", "hover"):
-            r = await self.rect(a[1]) if k != "clickvis" else await p.evaluate(FIND_JS, ["vis", a[1]])
+            r = await self.in_view(lambda: self.rect(a[1]) if k != "clickvis" else p.evaluate(FIND_JS, ["vis", a[1]]))
             if not r: self.note(f"!! {k} {a[1]}"); self.t += a[2] + a[3]; return
             await self.glide(r, a[2])
             x, y = r[0] + r[2] / 2, r[1] + r[3] / 2
@@ -147,7 +168,7 @@ class Film:
             await p.wait_for_timeout(int(250 + 1000 * a[3]))
             await self.shot("fade", at=self.t + 0.1); self.t += 0.1 + a[3]
         elif k == "type":
-            r = await self.rect(a[1])
+            r = await self.in_view(lambda: self.rect(a[1]))
             if not r: self.note(f"!! type {a[1]}"); return
             await self.glide(r, 0.5); x, y = r[0] + r[2] / 2, r[1] + r[3] / 2
             self.clicks.append(dict(t=round(self.t, 3), x=x, y=y)); await p.mouse.click(x, y); await p.wait_for_timeout(200)

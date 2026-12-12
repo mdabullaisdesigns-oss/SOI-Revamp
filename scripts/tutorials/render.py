@@ -209,7 +209,7 @@ class Captions:
             # the pill grows from the left as words appear, and ends centred under the picture
             shown, acc = 0.0, 0.0
             for wd, tw in zip(r["ws"], r["times"]):
-                q = ease(min(1, max(0, (t - tw + 0.06) / 0.16)))
+                q = ease(min(1, max(0, (t - tw + 0.12) / 0.18)))
                 if q > 0: shown = acc + wd * q
                 acc += wd + sp
             pw = min(full, shown + 64)

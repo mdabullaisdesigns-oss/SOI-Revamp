@@ -11,7 +11,7 @@ BODY_START = OPEN - 0.4                            # the site fades in under the
 VO_START = OPEN + 0.3
 
 # Selectors used more than once
-NAV_LINKS = ["a.soi-menu-top", "nav a:text-is('Contact Us')"]
+NAV_LINKS = ["a.soi-menu-top", "a:has-text('Contact Us')"]
 ICONS = ["a.soi-menu-ico[aria-label='Search']", "a.soi-gem-ico"]
 ART = ".ev-item.is-open"
 
@@ -23,8 +23,8 @@ VIDEOS = [
      ("cam", None, ".soi-tour-card", 1.0), ("move", ".soi-tour-next", 1.1), ("wait", 0.9),
      ("click", ".soi-tour-skip", 0.8, 0.6), ("cam", 1.0, None, 1.0)]),
   ("vo1/web1-line03-C", "The [gold menu] takes you to [Archives], [Quotes], [About Us] and [Contact Us].", [
-     ("cam", None, NAV_LINKS, 1.0), ("move", "a.soi-menu-top", 0.7), ("move", "nav a:text-is('Quotes')", 0.8),
-     ("move", "nav a:text-is('About Us')", 0.8), ("move", "nav a:text-is('Contact Us')", 0.8)]),
+     ("cam", None, NAV_LINKS, 1.0), ("move", "a.soi-menu-top", 0.7), ("move", "a:has-text('Quotes')", 0.8),
+     ("move", "a:has-text('About Us')", 0.8), ("move", "a:has-text('Contact Us')", 0.8)]),
   ("vo1/web1-line04-A", "[Search], [Saved] and [Gems] sit on the right.", [
      ("cam", None, ICONS, 0.9), ("move", "a.soi-menu-ico[aria-label='Search']", 0.7),
      ("move", "a.soi-menu-ico[aria-label='Saved']", 0.7), ("move", "a.soi-gem-ico", 0.7)]),
@@ -68,14 +68,14 @@ VIDEOS = [
   ("vo1/web3-line01-C", "Every issue since [January 2013] is in the [Archive].", [
      ("goto", "/", 0), ("cam", 1.0, None, 0), ("cam", 1.15, NAV_LINKS, 3.5)]),
   ("vo1/web3-line02-A", "Point to [Archives] in the menu. Choose a [year], and its covers appear.", [
-     ("hover", "a.soi-menu-top", 0.7, 0.6), ("cam", None, ["a.soi-mega-all", "nav button:text-is('2013')", "a.soi-menu-top"], 0.8, 1.4),
-     ("hover", "nav button:text-is('2019')", 0.8, 0.5), ("wait", 0.5), ("hover", "nav button:text-is('2015')", 0.7, 0.5)]),
+     ("hover", "a.soi-menu-top", 0.7, 0.6), ("cam", None, ["a.soi-mega-all", "nav button:has-text('2013')", "a.soi-menu-top"], 0.8, 1.4),
+     ("hover", "nav button:has-text('2019')", 0.8, 0.5), ("wait", 0.5), ("hover", "nav button:has-text('2015')", 0.7, 0.5)]),
   ("vo1/web3-line03-B", "Or open the [Archive page] itself. Tap a [year] to jump to it.", [
-     ("click", "a.soi-mega-all", 0.6, 1.0), ("cam", 1.0, None, 0), ("cursor", False), ("scroll", "a:text-is('2026')", 0.9, 200), ("cursor", True),
-     ("cam", 1.3, "a:text-is('2018')", 0.6), ("click", "a:text-is('2018')", 0.5, 0), ("live", 1.0, 10), ("cam", 1.0, None, 0.6)]),
+     ("click", "a.soi-mega-all", 0.6, 1.0), ("cam", 1.0, None, 0), ("cursor", False), ("scroll", "a:has-text('2026')", 0.9, 200), ("cursor", True),
+     ("cam", 1.3, "a:has-text('2018')", 0.6), ("click", "a:has-text('2018')", 0.5, 0), ("live", 1.0, 10), ("cam", 1.0, None, 0.6)]),
   ("vo1/web3-line04-A", "Switch between [Grid] and [List], whichever suits you.", [
-     ("cursor", False), ("scroll", "button:text-is('List')", 0.8, 330), ("cursor", True), ("cam", None, ["button:text-is('Grid')", "button:text-is('List')"], 0.5, 2.0),
-     ("click", "button:text-is('List')", 0.5, 0.5), ("cam", 1.0, None, 0.6), ("wait", 0.4), ("click", "button:text-is('Grid')", 0.6, 0.5)]),
+     ("cursor", False), ("scroll", "button:has-text('List')", 0.8, 330), ("cursor", True), ("cam", None, ["button:has-text('Grid')", "button:has-text('List')"], 0.5, 2.0),
+     ("click", "button:has-text('List')", 0.5, 0.5), ("cam", 1.0, None, 0.6), ("wait", 0.4), ("click", "button:has-text('Grid')", 0.6, 0.5)]),
   ("vo1/web3-line05-A", "As you scroll, the [year] stays at the top.", [
      ("cursor", False), ("cam", 1.3, (0, 0, 1440, 560), 0.7), ("scroll", "+1600", 2.6)]),
   ("vo1/web3-line06-C", "Under each cover, choose [Read and Listen], or open the [PDF].", [
@@ -94,7 +94,7 @@ VIDEOS = [
      ("cursor", True), ("type", "input[type=search], main input[type=text]", "patience", 10), ("press", "Enter"), ("wait", 0.8), ("shot",),
      ("cam", 1.0, None, 0.6), ("scroll", "main a:has(mark), main a:has-text('ISSUE')", 0.9, 470), ("cam", 1.3, (200, 380, 1040, 520), 0.7)]),
   ("vo1/web4-line04-B", "Narrow it down by [section] or by [year].", [
-     ("cam", 1.0, None, 0.5), ("click", "button:text-is('Articles')", 0.6, 0.6), ("click", "button:text-is('2016')", 0.7, 0.6)]),
+     ("cam", 1.0, None, 0.5), ("click", "button:has-text('Articles')", 0.6, 0.6), ("click", "button:has-text('2016')", 0.7, 0.6)]),
   ("vo1/web4-line05-B", "[Quran references] work too. Type [51:56] to find every article that cites the verse.", [
      ("js", "document.querySelectorAll('button').forEach(b=>{if(b.textContent.trim()==='All')b.click()})"),
      ("click", ".soi-sx-clear", 0.6, 0.3), ("type", "input[type=search], main input[type=text]", "51:56", 7), ("press", "Enter"),
@@ -106,13 +106,13 @@ VIDEOS = [
  ]),
  dict(n=5, name="web-5-quotes", title="Quotes and Quote of the day", lines=[
   ("vo1/web5-line01-C", "[Quotes] holds [1,778 reflections] from every issue.", [
-     ("goto", "/quotes/", 0), ("cursor", False), ("scroll", "button:text-is('Spotlight')", 1.6, 330), ("cam", 1.15, None, 2.0)]),
+     ("goto", "/quotes/", 0), ("cursor", False), ("scroll", "button:has-text('Spotlight')", 1.6, 330), ("cam", 1.15, None, 2.0)]),
   ("vo1/web5-line02-B", "[Spotlight] shows one at a time. Use the [arrows] to move on.", [
      ("cursor", True), ("camvis", 1.0, "Next quote"), ("clickvis", "Next quote", 0.8, 0.6), ("clickvis", "Next quote", 0.6, 0.6)]),
   ("vo1/web5-line03-C", "[Gallery] shows them all as cards.", [
-     ("cam", 1.0, None, 0.4), ("click", "button:text-is('Gallery')", 0.6, 0.6), ("cursor", False), ("scroll", "+420", 1.2)]),
+     ("cam", 1.0, None, 0.4), ("click", "button:has-text('Gallery')", 0.6, 0.6), ("cursor", False), ("scroll", "+420", 1.2)]),
   ("vo1/web5-line04-B", "Find a word, filter by [topic] or [year], or press [Surprise me].", [
-     ("scroll", "button:text-is('Spotlight')", 0.8, 330), ("cursor", True),
+     ("scroll", "button:has-text('Spotlight')", 0.8, 330), ("cursor", True),
      ("move", "input[placeholder*='Find a word']", 0.5), ("move", "button.soi-dd-btn >> nth=0", 0.5), ("move", "button.soi-dd-btn >> nth=1", 0.5),
      ("click", "button:has-text('Surprise me')", 0.5, 0.8)]),
   ("vo1/web5-line05-C", "Each quote can be [heard], shared as a [picture], sent on [WhatsApp] or [copied].", [
@@ -160,7 +160,7 @@ VIDEOS = [
  ]),
  dict(n=8, name="web-8-contact", title="Contact us", lines=[
   ("vo1/web8-line01-C", "Want to write to Spirit of Islam? Open [Contact Us].", [
-     ("goto", "/", 0), ("cam", 1.0, None, 0), ("cam", 1.4, NAV_LINKS, 1.4), ("click", "nav a:text-is('Contact Us')", 0.8, 1.2),
+     ("goto", "/", 0), ("cam", 1.0, None, 0), ("cam", 1.4, NAV_LINKS, 1.4), ("click", "a:has-text('Contact Us')", 0.8, 1.2),
      ("cam", 1.0, None, 0), ("cursor", False), ("scroll", "#soi-contact", 1.0, 120)]),
   ("vo1/web8-line02-A", "Enter your [name] and [email], choose a [topic], and write your [message].", [
      ("cursor", True), ("cam", 1.2, "#soi-contact .soi-cf-step1", 0.6),
