@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../data/downloads.dart';
 import '../data/issue.dart';
 import '../data/models.dart';
 import '../data/store.dart';
@@ -78,6 +79,12 @@ class Track {
     }
     return lo;
   }
+}
+
+/// the saved file when the recording is on the phone, otherwise the internet address
+Uri audioUri(String url) {
+  final f = Downloads.instance.localFile(url);
+  return f != null ? Uri.file(f) : Uri.parse(url);
 }
 
 enum Sleep { off, m10, m20, m30, endOfArticle }
@@ -244,7 +251,7 @@ class AudioEngine extends ChangeNotifier {
     notifyListeners();
     try {
       _loadedUrl = t.url;
-      await p.setAudioSource(AudioSource.uri(Uri.parse(t.url)), initialPosition: Duration(milliseconds: (fromSeconds * 1000).round()));
+      await p.setAudioSource(AudioSource.uri(audioUri(t.url)), initialPosition: Duration(milliseconds: (fromSeconds * 1000).round()));
       await p.setSpeed(rate);
       _publishItem();
     } catch (e) {
@@ -302,7 +309,7 @@ class AudioEngine extends ChangeNotifier {
     if (_player == null) return; // screenshots and tests: no real player
     final p = _clipPlayer ??= AudioPlayer();
     try {
-      await p.setAudioSource(AudioSource.uri(Uri.parse(url)), initialPosition: Duration(milliseconds: (from * 1000).round()));
+      await p.setAudioSource(AudioSource.uri(audioUri(url)), initialPosition: Duration(milliseconds: (from * 1000).round()));
       if (clip.value != key) return;
       _clipSubs.add(
         p.positionStream.listen((d) {

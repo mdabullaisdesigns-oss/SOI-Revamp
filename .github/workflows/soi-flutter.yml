@@ -5,6 +5,11 @@ name: Build SOI Flutter app (test APK)
 # named "SOI Flutter"). Newest APK, always at the same link:
 #   …/releases/download/flutter-test/soi-flutter-debug.apk
 # google-services.json (Firebase) comes from the secret GOOGLE_SERVICES_JSON and is never committed.
+# The debug key is kept in the Actions cache, so each new test APK installs over the last one.
+# It also builds the release APK and the Play bundle (.aab) as run artifacts (not on the release page, since the
+# release build has the store id of the current app). They are signed with the Play upload key when the secrets
+# SOI_UPLOAD_KEYSTORE (base64 of the .jks), SOI_UPLOAD_STORE_PASSWORD, SOI_UPLOAD_KEY_ALIAS and
+# SOI_UPLOAD_KEY_PASSWORD exist, and with the debug key otherwise (for testing only, not for the store).
 on:
   workflow_dispatch:
   push:
@@ -30,6 +35,11 @@ jobs:
         with: { distribution: temurin, java-version: 21, cache: gradle, cache-dependency-path: 'flutter_app/android/**/*.gradle*' }
       - uses: subosito/flutter-action@v2
         with: { channel: stable, flutter-version: 3.50.3, cache: true }
+      - name: Keep the same debug key between builds
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: soi-flutter-debug-keystore-v1
       - name: Build the website
         run: |
           pip install "pagefind[bin]"
@@ -66,3 +76,30 @@ jobs:
           gh release view flutter-test >/dev/null 2>&1 || gh release create flutter-test --prerelease --target "$GITHUB_SHA" --title "SOI Flutter app – test build" --notes "Newest test APK of the Flutter app (debug). Installs beside the current app as \"SOI Flutter\". Not for the stores."
           gh release upload flutter-test soi-flutter-debug.apk --clobber
           echo "Built from ${GITHUB_SHA::7} on ${GITHUB_REF_NAME}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Play upload key from the secrets (not in git)
+        env:
+          KS: "${{ secrets.SOI_UPLOAD_KEYSTORE }}"
+          SP: "${{ secrets.SOI_UPLOAD_STORE_PASSWORD }}"
+          KA: "${{ secrets.SOI_UPLOAD_KEY_ALIAS }}"
+          KP: "${{ secrets.SOI_UPLOAD_KEY_PASSWORD }}"
+        run: |
+          if [ -n "$KS" ] && [ -n "$SP" ] && [ -n "$KA" ] && [ -n "$KP" ]; then
+            printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$RUNNER_TEMP/upload.jks" "$SP" "$KA" "$KP" > flutter_app/android/key.properties
+            echo "Release build signed with the Play upload key" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::notice::No Play upload key in the secrets - the release build is signed with the debug key (testing only)"
+          fi
+      - name: Build release APK and Play bundle
+        working-directory: flutter_app
+        run: |
+          flutter build apk --release --target-platform android-arm,android-arm64
+          flutter build appbundle --release
+          rm -f android/key.properties
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soi-flutter-release
+          path: |
+            flutter_app/build/app/outputs/flutter-apk/app-release.apk
+            flutter_app/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 14

@@ -13,6 +13,7 @@ import '../../app/nav.dart';
 import '../../app/theme.dart';
 import '../../data/issue.dart';
 import '../../util/photos.dart';
+import '../widgets/common.dart';
 
 const _ink = Color(0xFF2A3A40);
 const _muted = Color(0xFF5E6E74);
@@ -48,7 +49,7 @@ class Reader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ctx = _Ctx(index, sentence, onSentence, MediaQuery.textScalerOf(context));
+    final ctx = _Ctx(index, sentence, onSentence, ReaderScale.of(context));
     final blocks = article.blocks;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

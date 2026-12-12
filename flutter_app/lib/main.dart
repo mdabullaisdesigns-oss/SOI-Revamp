@@ -7,9 +7,11 @@ import 'app/theme.dart';
 import 'audio/engine.dart';
 import 'audio/listening_bar.dart';
 import 'data/content.dart';
+import 'data/downloads.dart';
 import 'data/issue.dart';
 import 'data/store.dart';
 import 'ui/shell.dart';
+import 'ui/widgets/common.dart';
 import 'ui/welcome/welcome_screen.dart';
 
 Future<void> main() async {
@@ -29,6 +31,7 @@ Future<void> main() async {
   final issues = IssueStore();
   final engine = AudioEngine(store, issues);
   runApp(SoiApp(store: store, content: content, issues: issues, engine: engine));
+  await Downloads.instance.init(); // recordings saved for offline, before the player looks for them
   await engine.init(); // the player, lock-screen controls, and what was playing last time
 }
 
@@ -49,6 +52,7 @@ class SoiApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: content),
         Provider.value(value: issues),
         ChangeNotifierProvider.value(value: engine),
+        ChangeNotifierProvider.value(value: Downloads.instance),
       ],
       child: MaterialApp(
         title: 'Spirit of Islam',
@@ -57,7 +61,11 @@ class SoiApp extends StatelessWidget {
         navigatorKey: Nav.key,
         navigatorObservers: [NavWatch.instance],
         // the listening bar lives above every screen, so it never disappears or restarts between screens
-        builder: (context, child) => Stack(children: [?child, const ListeningBar()]),
+        // the phone's text size: up to 200 % for article text, up to 130 % for everything else
+        builder: (context, child) => ReaderScale(
+          scaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2),
+          child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: Stack(children: [?child, const ListeningBar()])),
+        ),
         home: home ?? const _Start(),
       ),
     );

@@ -8,7 +8,9 @@ import 'package:provider/provider.dart';
 import '../../app/nav.dart';
 import '../../app/theme.dart';
 import '../../audio/listening_bar.dart';
+import '../../app/icons.dart';
 import '../../data/content.dart';
+import '../../data/downloads.dart';
 import '../../data/models.dart';
 import '../../data/store.dart';
 import '../widgets/common.dart';
@@ -58,8 +60,8 @@ class SavedScreenState extends State<SavedScreen> {
     ];
 
     if (seg == 0) {
-      // every issue's text ships inside the app, so all of them are on this phone; downloading the
-      // recordings for offline listening comes with Phase 5
+      // every issue's text ships inside the app, so all of them are on this phone; recordings are
+      // downloaded on request and listed on the Downloads page
       final all = content.issues.reversed.toList();
       slivers.add(
         SliverPadding(
@@ -70,7 +72,7 @@ class SavedScreenState extends State<SavedScreen> {
               children: [
                 Text('${all.length} issues · ${all.length} downloaded for offline', style: jakarta(13, c: SoiColors.muted)),
                 const SizedBox(height: 14),
-                Text('All ${all.length} issues are on this phone', style: jakarta(13, c: SoiColors.muted)),
+                const _RecordingsRow(),
               ],
             ),
           ),
@@ -371,6 +373,38 @@ class _Empty extends StatelessWidget {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "3 recordings on this phone · 6.2 MB" → the Downloads page
+class _RecordingsRow extends StatelessWidget {
+  const _RecordingsRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final d = context.watch<Downloads>();
+    final n = d.all.length;
+    return Pressable(
+      label: 'Downloads. $n recordings on this phone',
+      onTap: () => Nav.downloads(context),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+        child: Row(
+          children: [
+            const SoiIcon(SoiIcons.headphones, size: 20, color: SoiColors.teal, stroke: 1.9),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                n == 0 ? 'Recordings for offline listening' : '$n recording${n == 1 ? '' : 's'} on this phone · ${sizeLabel(d.totalBytes)}',
+                style: jakarta(13.5, w: FontWeight.w700, c: SoiColors.tealDark),
+              ),
+            ),
+            const SoiIcon(SoiIcons.chevRight, size: 18, color: SoiColors.muted, stroke: 2),
           ],
         ),
       ),

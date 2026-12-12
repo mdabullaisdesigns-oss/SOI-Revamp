@@ -264,3 +264,15 @@ class _OutsideShadowPainter extends CustomPainter {
   @override
   bool shouldRepaint(_OutsideShadowPainter old) => old.shadows != shadows || old.radius != radius;
 }
+
+/// The phone's own text size, kept for the article text. The rest of the app follows the phone's
+/// text size up to 130 %, so buttons and cards keep their shape; articles grow up to 200 %.
+class ReaderScale extends InheritedWidget {
+  const ReaderScale({super.key, required this.scaler, required super.child});
+  final TextScaler scaler;
+
+  static TextScaler of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<ReaderScale>()?.scaler ?? MediaQuery.textScalerOf(context);
+
+  @override
+  bool updateShouldNotify(ReaderScale old) => old.scaler != scaler;
+}

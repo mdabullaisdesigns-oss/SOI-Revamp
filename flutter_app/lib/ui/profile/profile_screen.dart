@@ -178,7 +178,7 @@ class ProfileScreen extends StatelessWidget {
                       _Group('Reading', [
                         (SoiIcons.sun, 'Reading theme & text size', () => toast(context, 'Coming soon')),
                         (SoiIcons.bell, 'Notifications for new issues', () => toast(context, 'Coming soon')),
-                        (SoiIcons.storage, 'Downloads & storage', () => Nav.saved(context)),
+                        (SoiIcons.storage, 'Downloads & storage', () => Nav.downloads(context)),
                       ]),
                       _Group('Spirit of Islam', [
                         (SoiIcons.info, 'About Spirit of Islam', () => Nav.about(context)),
@@ -277,46 +277,58 @@ class _Tiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final tiles = <(String, String, VoidCallback)>[
       ('Saved', SoiIcons.saved, () => Nav.saved(context, segment: 1)),
-      ('Downloads', SoiIcons.download, () => Nav.saved(context)),
+      ('Downloads', SoiIcons.download, () => Nav.downloads(context)),
       ('Quotes', SoiIcons.quoteMark, () => Nav.quotes(context)),
       ('Gems', SoiIcons.gem, () => Nav.gems(context)),
     ];
-    return Row(
-      children: [
-        for (var i = 0; i < tiles.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(
-            child: Pressable(
-              label: tiles[i].$1,
-              onTap: tiles[i].$3,
-              child: Container(
-                height: 82,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: SoiColors.lineSoft),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(color: SoiColors.sheet, borderRadius: BorderRadius.circular(10)),
-                      child: Center(child: SoiIcon(tiles[i].$2, size: 19, color: SoiColors.tealDark)),
-                    ),
-                    const SizedBox(height: 7),
-                    Text(
-                      tiles[i].$1,
-                      style: jakarta(12.5, w: FontWeight.w700, c: SoiColors.tealDark),
-                    ),
-                  ],
+    // tiles share one row height, so a longer label at large text grows them all evenly
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < tiles.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: Pressable(
+                label: tiles[i].$1,
+                onTap: tiles[i].$3,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 82),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: SoiColors.lineSoft),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(color: SoiColors.sheet, borderRadius: BorderRadius.circular(10)),
+                        child: Center(child: SoiIcon(tiles[i].$2, size: 19, color: SoiColors.tealDark)),
+                      ),
+                      const SizedBox(height: 7),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            tiles[i].$1,
+                            maxLines: 1,
+                            style: jakarta(12.5, w: FontWeight.w700, c: SoiColors.tealDark),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -343,18 +355,17 @@ class _Dashboard extends StatelessWidget {
   Widget _stat(String big, String small, {bool main = false}) => Container(
     padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
     decoration: BoxDecoration(color: main ? SoiColors.teal : SoiColors.sheet, borderRadius: BorderRadius.circular(14)),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    // a Wrap lets the small label drop under the number when large text leaves no room beside it
+    child: Wrap(
+      crossAxisAlignment: WrapCrossAlignment.end,
+      spacing: 7,
       children: [
         Text(big, style: cita(22, c: main ? Colors.white : SoiColors.tealDark)),
-        const SizedBox(width: 7),
-        Flexible(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 3),
-            child: Text(
-              small,
-              style: jakarta(11.5, w: FontWeight.w600, c: main ? SoiColors.gold : SoiColors.muted),
-            ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 3),
+          child: Text(
+            small,
+            style: jakarta(11.5, w: FontWeight.w600, c: main ? SoiColors.gold : SoiColors.muted),
           ),
         ),
       ],

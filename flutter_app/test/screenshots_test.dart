@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:soi/audio/engine.dart';
 import 'package:soi/data/content.dart';
+import 'package:soi/data/downloads.dart';
 import 'package:soi/data/issue.dart';
 import 'package:soi/data/store.dart';
 import 'package:soi/main.dart';
@@ -27,6 +28,8 @@ import 'package:soi/ui/about/about_pages.dart';
 import 'package:soi/ui/menu/menu_drawer.dart';
 import 'package:soi/ui/profile/profile_screen.dart';
 import 'package:soi/ui/quiz/quiz_screen.dart';
+import 'package:soi/ui/saved/downloads_screen.dart';
+import 'package:soi/ui/saved/saved_screen.dart';
 import 'package:soi/ui/video/video_screen.dart';
 import 'package:soi/ui/welcome/welcome_screen.dart';
 
@@ -140,6 +143,7 @@ Future<(AudioEngine, IssueStore)> openApp(WidgetTester tester, {required DateTim
   tester.view.viewPadding = const FakeViewPadding(top: 47 * 3, bottom: 34 * 3);
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues(prefs);
+  Downloads.instance.forget();
   final store = await Store.open();
   final content = Content();
   await tester.runAsync(content.load);
@@ -550,5 +554,132 @@ void main() {
     await open(tester, const VideoScreen(name: 'guide-1-read-along', stream: false), name: 'video');
     await shot(tester, '115-video');
     expect(tester.takeException(), isNull);
+  });
+
+  // ------------------------------------------------------------------ Phase 5
+  testWidgets('Downloads', (tester) async {
+    final (_, issues) = await openApp(tester, now: DateTime(2026, 12, 12, 8, 30));
+    final d = (await tester.runAsync(() => issues.load('2026-11')))!;
+    final l = d.withAudio;
+    SavedAudio saved(int i, int mb) =>
+        SavedAudio(url: l[i].audio!, slug: d.slug, id: l[i].id, title: l[i].title, period: d.period, bytes: mb * 104858, at: 1000 - i);
+    Downloads.instance.pretend([saved(0, 21), saved(1, 34), saved(2, 18)], busy: {l[3].audio!: .45});
+    await openIssue(tester, issues, '2026-11', tab: 'audio');
+    await scrollPageBy(tester, 560);
+    StatusBar.dark.value = true;
+    await shot(tester, '120-audio-download-all');
+    Nav.key.currentState!.pop();
+    await tester.pump(const Duration(milliseconds: 800));
+    await openIssue(tester, issues, '2026-11', article: l[0].id);
+    await shot(tester, '121-listen-card-saved');
+    Nav.key.currentState!.pop();
+    await tester.pump(const Duration(milliseconds: 800));
+    await open(tester, const DownloadsScreen(), name: 'downloads');
+    await shot(tester, '122-downloads');
+    Downloads.instance.forget();
+    Nav.key.currentState!.pop();
+    await tester.pump(const Duration(milliseconds: 800));
+    await open(tester, const DownloadsScreen(), name: 'downloads');
+    await shot(tester, '123-downloads-empty');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Large text: every main screen at the phone\'s largest size', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final (engine, issues) = await openApp(tester, now: DateTime(2026, 12, 12, 8, 30));
+    final home = tester.element(find.byType(HomeScreen));
+    await shot(tester, '130-large-home');
+    await scrollTo(tester, 900);
+    await shot(tester, '131-large-home-lower');
+    final d = await openIssue(tester, issues, '2026-11', article: 'the-superior-solution');
+    await shot(tester, '132-large-article');
+    await scrollPageBy(tester, 600);
+    await shot(tester, '133-large-article-text');
+    Nav.key.currentState!.pop();
+    await tester.pump(const Duration(milliseconds: 800));
+    await openIssue(tester, issues, '2026-11', tab: 'audio');
+    await scrollPageBy(tester, 560);
+    await shot(tester, '134-large-audio');
+    engine.preview(d, d.article('the-superior-solution')!, at: 38);
+    await tester.pump();
+    openFullPlayer();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    await shot(tester, '135-large-player');
+    Nav.key.currentState!.popUntil((r) => r.isFirst);
+    await tester.pump(const Duration(milliseconds: 800));
+    for (final (name, page) in <(String, Widget)>[
+      ('136-large-profile', const ProfileScreen()),
+      ('137-large-gems', const GemsScreen()),
+      ('138-large-quiz', const QuizScreen(slug: '2026-11', clock: false)),
+      ('139-large-about', const AboutScreen()),
+      ('140-large-contact', const ContactScreen(topic: 'Feedback or a suggestion')),
+      ('141-large-downloads', const DownloadsScreen()),
+      ('142-large-search', const SearchScreen()),
+      ('143-large-quotes', const QuotesScreen()),
+      ('144-large-welcome', const WelcomeScreen(start: 5, auto: false)),
+    ]) {
+      await open(tester, page, name: name);
+      await shot(tester, name);
+      Nav.key.currentState!.popUntil((r) => r.isFirst);
+      await tester.pump(const Duration(milliseconds: 800));
+    }
+    showSoiMenu(home);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot(tester, '145-large-menu');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('TalkBack: every button on the main screens has a spoken name', (tester) async {
+    final handle = tester.ensureSemantics();
+    final (engine, issues) = await openApp(tester, now: DateTime(2026, 12, 12, 8, 30));
+    final home = tester.element(find.byType(HomeScreen));
+    final misses = <String>[];
+    Future<void> check(String where) async {
+      final r = await labeledTapTargetGuideline.evaluate(tester);
+      if (!r.passed) misses.add('$where: ${r.reason}');
+    }
+
+    await check('home');
+    final d = await openIssue(tester, issues, '2026-11', article: 'the-superior-solution');
+    await check('article');
+    Nav.key.currentState!.pop();
+    await tester.pump(const Duration(milliseconds: 800));
+    await openIssue(tester, issues, '2026-11', tab: 'audio');
+    await check('audio tab');
+    engine.preview(d, d.article('the-superior-solution')!, at: 38);
+    await tester.pump();
+    await check('listening bar');
+    openFullPlayer();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    await check('player');
+    Nav.key.currentState!.popUntil((r) => r.isFirst);
+    await tester.pump(const Duration(milliseconds: 800));
+    for (final (name, page) in <(String, Widget)>[
+      ('profile', const ProfileScreen()),
+      ('gems', const GemsScreen()),
+      ('quiz', const QuizScreen(slug: '2026-11', clock: false)),
+      ('about', const AboutScreen()),
+      ('contact', const ContactScreen(topic: 'Feedback or a suggestion')),
+      ('downloads', const DownloadsScreen()),
+      ('saved', const SavedScreen()),
+      ('search', const SearchScreen()),
+      ('quotes', const QuotesScreen()),
+      ('welcome', const WelcomeScreen(start: 5, auto: false)),
+    ]) {
+      await open(tester, page, name: name);
+      await check(name);
+      Nav.key.currentState!.popUntil((r) => r.isFirst);
+      await tester.pump(const Duration(milliseconds: 800));
+    }
+    showSoiMenu(home);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await check('menu');
+    handle.dispose();
+    expect(misses, isEmpty, reason: misses.join('\n'));
   });
 }

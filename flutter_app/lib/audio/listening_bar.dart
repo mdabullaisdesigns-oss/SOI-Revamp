@@ -6,6 +6,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -84,141 +85,150 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = e.track!;
-    return Material(
-      type: MaterialType.transparency,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => Nav.openPlaying(t.slug, t.id),
-        onVerticalDragEnd: (d) {
-          if ((d.primaryVelocity ?? 0) < -250) openFullPlayer();
-        },
+    // the bar keeps its size on every screen (pages leave room for it), so its text grows only a little
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.1,
+      child: Material(
+        type: MaterialType.transparency,
+        // TalkBack reads the bar as one labelled button; the swipe up to the full player is offered as an action
         child: Semantics(
           container: true,
-          label: 'Listening bar. ${t.title}. Tap to open the article.',
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: SoiColors.track),
-              boxShadow: const [BoxShadow(color: Color(0x8C10262F), blurRadius: 38, offset: Offset(0, 18), spreadRadius: -16)],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // row 1: state, minutes left, Autoplay, close
-                SizedBox(
-                  height: 30,
-                  child: Row(
-                    children: [
-                      _Dot(on: e.playing),
-                      const SizedBox(width: 8),
-                      Text(
-                        e.playing || e.loading ? 'Listening now' : 'Paused',
-                        style: jakarta(12.5, w: FontWeight.w700, c: SoiColors.tealDark),
-                      ),
-                      const SizedBox(width: 8),
-                      ValueListenableBuilder<Duration>(
-                        valueListenable: e.position,
-                        builder: (context, _, _) => e.minutesLeft > 0
-                            ? Text(
-                                '${e.minutesLeft} min left',
-                                style: jakarta(12, w: FontWeight.w800, c: SoiColors.green),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                      const Spacer(),
-                      Pressable(
-                        label: 'Autoplay ${e.autoplay ? 'on' : 'off'}',
-                        onTap: () {
-                          final on = !e.autoplay;
-                          e.setAutoplay(on);
-                          toast(context, on ? 'Autoplay on: the next article plays after 3 seconds' : 'Autoplay off');
-                        },
-                        child: Container(
-                          height: 28,
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          decoration: BoxDecoration(color: const Color(0xFFF1EFE6), borderRadius: BorderRadius.circular(99)),
-                          child: Row(
+          button: true,
+          label: 'Listening bar. ${t.title}. Double tap to open the article.',
+          onTap: () => Nav.openPlaying(t.slug, t.id),
+          customSemanticsActions: {const CustomSemanticsAction(label: 'Open the full player'): openFullPlayer},
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: () => Nav.openPlaying(t.slug, t.id),
+            onVerticalDragEnd: (d) {
+              if ((d.primaryVelocity ?? 0) < -250) openFullPlayer();
+            },
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: SoiColors.track),
+                boxShadow: const [BoxShadow(color: Color(0x8C10262F), blurRadius: 38, offset: Offset(0, 18), spreadRadius: -16)],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // row 1: state, minutes left, Autoplay, close
+                  SizedBox(
+                    height: 30,
+                    child: Row(
+                      children: [
+                        _Dot(on: e.playing),
+                        const SizedBox(width: 8),
+                        Text(
+                          e.playing || e.loading ? 'Listening now' : 'Paused',
+                          style: jakarta(12.5, w: FontWeight.w700, c: SoiColors.tealDark),
+                        ),
+                        const SizedBox(width: 8),
+                        ValueListenableBuilder<Duration>(
+                          valueListenable: e.position,
+                          builder: (context, _, _) => e.minutesLeft > 0
+                              ? Text(
+                                  '${e.minutesLeft} min left',
+                                  style: jakarta(12, w: FontWeight.w800, c: SoiColors.green),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                        const Spacer(),
+                        Pressable(
+                          label: 'Autoplay ${e.autoplay ? 'on' : 'off'}',
+                          onTap: () {
+                            final on = !e.autoplay;
+                            e.setAutoplay(on);
+                            toast(context, on ? 'Autoplay on: the next article plays after 3 seconds' : 'Autoplay off');
+                          },
+                          child: Container(
+                            height: 28,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            decoration: BoxDecoration(color: const Color(0xFFF1EFE6), borderRadius: BorderRadius.circular(99)),
+                            child: Row(
+                              children: [
+                                SoiSwitch(on: e.autoplay),
+                                const SizedBox(width: 7),
+                                Text(
+                                  'Autoplay',
+                                  style: jakarta(12.5, w: FontWeight.w700, c: SoiColors.tealDark),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Pressable(
+                          label: 'Stop and close',
+                          onTap: e.close,
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            alignment: Alignment.center,
+                            decoration: const BoxDecoration(color: SoiColors.sheet, shape: BoxShape.circle),
+                            child: const SoiIcon(SoiIcons.close, size: 15, color: SoiColors.tealDark, stroke: 2.2),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (e.countdown != null) _Countdown(e: e),
+                  const SizedBox(height: 10),
+                  // row 2: cover, title, play ring
+                  SizedBox(
+                    height: 50,
+                    child: Row(
+                      children: [
+                        Pressable(
+                          label: 'Open the player',
+                          onTap: openFullPlayer,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: Image.asset(
+                              t.cover,
+                              width: 36,
+                              height: 50,
+                              fit: BoxFit.cover,
+                              cacheWidth: 108,
+                              errorBuilder: (_, _, _) => Container(width: 36, height: 50, color: SoiColors.teal),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              SoiSwitch(on: e.autoplay),
-                              const SizedBox(width: 7),
                               Text(
-                                'Autoplay',
-                                style: jakarta(12.5, w: FontWeight.w700, c: SoiColors.tealDark),
+                                t.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: jakarta(14.5, w: FontWeight.w700, c: SoiColors.tealDark),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                e.error != null ? 'Could not play. Tap play to try again.' : t.place,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: jakarta(11.5, w: FontWeight.w500, c: e.error != null ? SoiColors.crimson : SoiColors.muted),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Pressable(
-                        label: 'Stop and close',
-                        onTap: e.close,
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(color: SoiColors.sheet, shape: BoxShape.circle),
-                          child: const SoiIcon(SoiIcons.close, size: 15, color: SoiColors.tealDark, stroke: 2.2),
-                        ),
-                      ),
-                    ],
+                        const SizedBox(width: 10),
+                        _Ring(e: e),
+                      ],
+                    ),
                   ),
-                ),
-                if (e.countdown != null) _Countdown(e: e),
-                const SizedBox(height: 10),
-                // row 2: cover, title, play ring
-                SizedBox(
-                  height: 50,
-                  child: Row(
-                    children: [
-                      Pressable(
-                        label: 'Open the player',
-                        onTap: openFullPlayer,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: Image.asset(
-                            t.cover,
-                            width: 36,
-                            height: 50,
-                            fit: BoxFit.cover,
-                            cacheWidth: 108,
-                            errorBuilder: (_, _, _) => Container(width: 36, height: 50, color: SoiColors.teal),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              t.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: jakarta(14.5, w: FontWeight.w700, c: SoiColors.tealDark),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              e.error != null ? 'Could not play. Tap play to try again.' : t.place,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: jakarta(11.5, w: FontWeight.w500, c: e.error != null ? SoiColors.crimson : SoiColors.muted),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      _Ring(e: e),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _Steps(e: e),
-              ],
+                  const SizedBox(height: 10),
+                  _Steps(e: e),
+                ],
+              ),
             ),
           ),
         ),

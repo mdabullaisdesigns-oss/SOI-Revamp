@@ -5,6 +5,7 @@ import '../ui/archive/archive_screen.dart';
 import '../ui/issue/issue_page.dart';
 import '../data/models.dart';
 import '../ui/quotes/quotes_screen.dart';
+import '../ui/saved/downloads_screen.dart';
 import '../ui/saved/saved_screen.dart';
 import '../ui/search/search_screen.dart';
 import '../ui/shell.dart';
@@ -90,6 +91,8 @@ class Nav {
   static Future<void> quotes(BuildContext context, {Quote? start}) => push(context, QuotesScreen(start: start), name: 'quotes');
 
   /// the Saved tab (0 Issues, 1 Articles, 2 Quotes)
+  static Future<void> downloads(BuildContext context) => push(context, const DownloadsScreen(), name: 'downloads');
+
   static Future<void> saved(BuildContext context, {int segment = 0}) async {
     final shell = AppShellState.current;
     if (shell == null) return push(context, SavedScreen(segment: segment), name: 'saved');

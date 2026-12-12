@@ -26,6 +26,7 @@ import '../../util/photos.dart';
 import '../widgets/common.dart';
 import '../widgets/controls.dart';
 import 'article_card.dart';
+import 'download_ui.dart';
 import 'reader.dart';
 
 const _heroH = 470.0;
@@ -396,6 +397,7 @@ class IssuePageState extends State<IssuePage> {
           child: _tab == 'audio'
               ? Column(
                   children: [
+                    DownloadAllCard(issue: issue),
                     for (final a in withAudio)
                       AudioRow(
                         issue: issue,
@@ -582,7 +584,7 @@ class _YearsState extends State<_Years> {
     final shown = (same.length > 6 ? same.sublist(same.length - 6) : same).reversed.toList();
     if (shown.isEmpty) return const SizedBox.shrink();
     return SizedBox(
-      height: 52,
+      height: 56,
       child: ListView(
         controller: _ctl,
         scrollDirection: Axis.horizontal,
@@ -607,53 +609,57 @@ class _YearsState extends State<_Years> {
   }
 
   Widget _chip({Key? key, bool on = false, String? cover, required String big, required String small, required String label, VoidCallback? onTap}) {
+    // the strip has a fixed height, so its two short lines grow only a little with large text
     return Pressable(
       key: key,
       label: label,
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),
-        decoration: BoxDecoration(
-          color: on ? SoiColors.teal : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: on ? null : Border.all(color: SoiColors.lineSoft),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 28,
-              height: 40,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), color: on ? SoiColors.tealDark : SoiColors.sheet),
-              clipBehavior: Clip.antiAlias,
-              alignment: Alignment.center,
-              child: cover != null
-                  ? Image.asset(
-                      'assets/covers/$cover.webp',
-                      fit: BoxFit.cover,
-                      width: 28,
-                      height: 40,
-                      cacheWidth: 84,
-                      errorBuilder: (_, _, _) => const SizedBox(),
-                    )
-                  : const SoiIcon(SoiIcons.archive, size: 16, color: SoiColors.teal),
-            ),
-            const SizedBox(width: 10),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  big,
-                  style: jakarta(13, w: FontWeight.w700, c: on ? Colors.white : SoiColors.tealDark),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  small,
-                  style: jakarta(11.5, w: FontWeight.w600, c: on ? SoiColors.gold : SoiColors.muted),
-                ),
-              ],
-            ),
-          ],
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.1,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),
+          decoration: BoxDecoration(
+            color: on ? SoiColors.teal : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: on ? null : Border.all(color: SoiColors.lineSoft),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 28,
+                height: 40,
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), color: on ? SoiColors.tealDark : SoiColors.sheet),
+                clipBehavior: Clip.antiAlias,
+                alignment: Alignment.center,
+                child: cover != null
+                    ? Image.asset(
+                        'assets/covers/$cover.webp',
+                        fit: BoxFit.cover,
+                        width: 28,
+                        height: 40,
+                        cacheWidth: 84,
+                        errorBuilder: (_, _, _) => const SizedBox(),
+                      )
+                    : const SoiIcon(SoiIcons.archive, size: 16, color: SoiColors.teal),
+              ),
+              const SizedBox(width: 10),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    big,
+                    style: jakarta(13, w: FontWeight.w700, c: on ? Colors.white : SoiColors.tealDark),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    small,
+                    style: jakarta(11.5, w: FontWeight.w600, c: on ? SoiColors.gold : SoiColors.muted),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

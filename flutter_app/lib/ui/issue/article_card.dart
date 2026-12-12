@@ -16,6 +16,7 @@ import '../../data/store.dart';
 import '../../util/format.dart';
 import '../widgets/common.dart';
 import '../widgets/controls.dart';
+import 'download_ui.dart';
 import 'reader.dart';
 
 const listBg = Color(0xFFEFEEE6);
@@ -69,6 +70,7 @@ class ArticleLine extends StatelessWidget {
                       style: jakarta(12.5, w: FontWeight.w500, c: SoiColors.muted),
                     ),
                   ],
+                  if (article.hasAudio) SavedMark(url: article.audio),
                 ],
               ),
               const SizedBox(height: 7),
@@ -344,6 +346,8 @@ class ListenCard extends StatelessWidget {
                     _Chip(bold: rateLabel(e.rate), label: 'Speed', onTap: () => showSpeedSheet(context, e)),
                     const SizedBox(width: 8),
                     _Chip(icon: SoiIcons.timer, label: 'Sleep', on: e.sleep != Sleep.off, onTap: () => showSleepSheet(context, e)),
+                    const SizedBox(width: 8),
+                    DownloadChip(issue: issue, article: a),
                   ],
                 ),
               ),
