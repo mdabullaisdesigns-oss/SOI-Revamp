@@ -570,14 +570,18 @@ document.addEventListener('click', function (e) {
   function orn() { document.querySelectorAll('.soi-ev .ev-h').forEach(function (h) { if (!/[A-Za-z0-9\u0600-\u06FF]/.test(h.textContent) && h.textContent.trim()) { h.classList.add('ev-orn'); h.setAttribute('aria-hidden', 'true'); } }); }
   if (document.readyState !== 'loading') orn(); else document.addEventListener('DOMContentLoaded', orn);
 
-  /* ---- videos: the intro and the four "How to use SOI" guides, streamed from R2 (/media/video/…) ---- */
+  /* ---- videos: the intro and the eight "How to use the website" tutorials, streamed from R2 (/media/video/…) ---- */
   (function () {
     var V = [
       { n: 'soi-intro', t: 'Spirit of Islam, now as an app and website', s: 41.5 },
-      { n: 'guide-1-read-along', t: 'Listen with read-along', s: 39.9 },
-      { n: 'guide-2-offline', t: 'Save issues for offline', s: 35.5 },
-      { n: 'guide-3-quizzes', t: 'Earn gems with quizzes', s: 29.8 },
-      { n: 'guide-4-share', t: 'Share an article', s: 26.6 }];
+      { n: 'web-1-tour', t: 'A quick tour', s: 49.0 },
+      { n: 'web-2-read-along', t: 'Read and listen with read-along', s: 43.8 },
+      { n: 'web-3-archive', t: 'Find any issue in the Archive', s: 41.4 },
+      { n: 'web-4-search', t: 'Search articles, issues and verses', s: 41.0 },
+      { n: 'web-5-quotes', t: 'Quotes and Quote of the day', s: 39.0 },
+      { n: 'web-6-quiz-gems', t: 'Take the quiz and earn gems', s: 44.0 },
+      { n: 'web-7-saved', t: 'Save, Continue reading and Your reading', s: 36.6 },
+      { n: 'web-8-contact', t: 'Contact us', s: 37.0 }];
     var GUIDES = V.slice(1), KEY = 'soiVidSeen';
     function seen() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
     function mark(n) { var o = seen(); o[n] = 1; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} paint(); }
