@@ -54,9 +54,9 @@ VIDEOS = [
      ("cam", None, [ART + " .ev-pl-back", ART + " .ev-pl-dl"], 0.6, 2.2),
      ("click", ART + " .ev-pl-back", 0.5, 0.3), ("click", ART + " .ev-pl-fwd", 0.5, 0.3)]),
   ("vo1/web2-line06-A", "[Speed] lets you listen from three-quarter speed up to double.", [
-     ("click", ART + " .ev-pl-speed", 0.5, 0.5), ("camvis", 1.0, "Follow the text"), ("movevis", "0.75", 0.6), ("movevis", "2", 0.9)]),
+     ("click", ART + " .ev-pl-speed", 0.5, 0.5), ("camvis", 1.0, "Follow the text"), ("move", "button.ev-pl-sp:has-text('0.75')", 0.6), ("move", "button.ev-pl-sp:has-text('Fastest')", 0.9)]),
   ("vo2/fix2-line02-C", "[Follow the text] and [Play the next article] are both on. [Download] saves the audio.", [
-     ("movevis", "Follow the text", 0.6), ("movevis", "Play the next article", 0.8), ("wait", 0.6),
+     ("move", "button.ev-pl-o-follow", 0.6), ("move", "button.ev-pl-o-next", 0.8), ("wait", 0.6),
      ("press", "Escape"), ("cam", None, [ART + " .ev-pl-back", ART + " .ev-pl-dl"], 0.6, 2.2), ("move", ART + " .ev-pl-dl", 0.7)]),
   ("vo1/web2-line09-C", "Scroll away, and the [player] waits at the bottom.", [
      ("cam", 1.0, None, 0.6), ("cursor", False), ("scroll", "+1300", 1.6), ("cam", 1.5, (0, 760, 1440, 140), 0.8)]),
@@ -102,13 +102,13 @@ VIDEOS = [
   ("vo1/web4-line06-B", "Over a [thousand verses] can be found this way.", [
      ("cursor", False), ("scroll", "+500", 1.8)]),
   ("vo1/web4-line07-B", "Tap a [result], and it opens right at that article.", [
-     ("cursor", True), ("cam", 1.0, None, 0.4), ("click", "main a:text-matches('^\\s*ISSUE \\d+', 'i')", 0.7, 2.2), ("cam", 1.0, None, 0)]),
+     ("cursor", True), ("cam", 1.0, None, 0.4), ("click", "a:text-matches('^\\s*issue \\d+', 'i')", 0.7, 2.2), ("cam", 1.0, None, 0)]),
  ]),
  dict(n=5, name="web-5-quotes", title="Quotes and Quote of the day", lines=[
   ("vo1/web5-line01-C", "[Quotes] holds [1,778 reflections] from every issue.", [
      ("goto", "/quotes/", 0), ("cursor", False), ("scroll", "button:has-text('Spotlight')", 1.6, 330), ("cam", 1.15, None, 2.0)]),
   ("vo1/web5-line02-B", "[Spotlight] shows one at a time. Use the [arrows] to move on.", [
-     ("cursor", True), ("camvis", 1.0, "Next quote"), ("clickvis", "Next quote", 0.8, 0.6), ("clickvis", "Next quote", 0.6, 0.6)]),
+     ("cursor", True), ("cam", None, ["button[aria-label='Listen to this quote']", "button[aria-label='Next quote']"], 0.8, 1.7), ("click", "button[aria-label='Next quote']", 0.8, 0.6), ("click", "button[aria-label='Next quote']", 0.6, 0.6)]),
   ("vo1/web5-line03-C", "[Gallery] shows them all as cards.", [
      ("cam", 1.0, None, 0.4), ("click", "button:has-text('Gallery')", 0.6, 0.6), ("cursor", False), ("scroll", "+420", 1.2)]),
   ("vo1/web5-line04-B", "Find a word, filter by [topic] or [year], or press [Surprise me].", [
@@ -116,7 +116,7 @@ VIDEOS = [
      ("move", "input[placeholder*='Find a word']", 0.5), ("move", "button.soi-dd-btn >> nth=0", 0.5), ("move", "button.soi-dd-btn >> nth=1", 0.5),
      ("click", "button:has-text('Surprise me')", 0.5, 0.8)]),
   ("vo1/web5-line05-C", "Each quote can be [heard], shared as a [picture], sent on [WhatsApp] or [copied].", [
-     ("camvis", 1.0, "Listen"), ("movevis", "Listen", 0.6), ("movevis", "Picture", 0.7), ("movevis", "WhatsApp", 0.7), ("movevis", "Copy", 0.7)]),
+     (("click", "button:has-text('Spotlight')", 0.4, 0.3), "cam", None, ["button[aria-label='Listen to this quote']", "button[aria-label='Copy']"], 0.8, 1.8), ("movevis", "Listen", 0.6), ("movevis", "Picture", 0.7), ("movevis", "WhatsApp", 0.7), ("movevis", "Copy", 0.7)]),
   ("vo1/web5-line06-C", "On Home, you'll find a [Quote of the day]. Press [Another quote] for a fresh one.", [
      ("goto", "/", 0), ("cam", 1.0, None, 0), ("cursor", False), ("scroll", ".soi-qotd-sec", 1.2, 70), ("cursor", True),
      ("cam", None, "#soi-qotd-home", 0.7), ("click", ".soi-q2-rand", 0.7, 1.0)]),
@@ -150,7 +150,7 @@ VIDEOS = [
      ("cam", 1.6, "a.soi-menu-ico[aria-label='Saved']", 0.8), ("click", "a.soi-menu-ico[aria-label='Saved']", 0.8, 1.0), ("cam", 1.0, None, 0)]),
   ("vo1/web7-line03-B", "Stopped listening halfway? [Continue reading] shows where you paused. Press [Resume] to carry on.", [
      ("cursor", False), ("scroll", "main h1, main h2", 1.0, 120), ("cursor", True), ("camtext", "/Continue reading/", 1.0),
-     ("movetext", "/Resume/", 0.9)]),
+     ("move", "main a:below(:text('Continue reading'))", 0.9)]),
   ("vo1/web7-line04-A", "On Home, [Your reading] will show your [progress] and [suggestions].", [
      ("goto", "/", 0), ("cam", 1.0, None, 0), ("cursor", False), ("scroll", "#soi-you", 1.6, 70)]),
   ("vo1/web7-line05-A", "For now, all of this is kept in [this browser].", [
@@ -168,24 +168,24 @@ VIDEOS = [
      ("click", "#soi-contact .soi-dd-btn", 0.4, 0.3), ("click", "#soi-contact li[data-v='A question about an article']", 0.4, 0.3),
      ("type", "#soi-contact textarea", "I have a question about this issue.", 34)]),
   ("vo1/web8-line03-C", "Press [Send me a code]. A [six-digit code] arrives in your inbox.", [
-     ("click", "#soi-contact button[type=submit]", 0.5, 1.0), ("cam", 1.3, "#soi-contact .soi-cf-step2", 0.8)]),
+     ("click", "#soi-contact button[type=submit]", 0.5, 1.0), ("cam", 1.6, "#soi-contact .soi-cf-step2", 0.8)]),
   ("vo1/web8-line04-C", "Type it in, and press [Send my message].", [
      ("type", "#soi-contact .soi-cf-code", "482913", 10), ("move", "#soi-contact [data-cf=send]", 0.6)]),
   ("vo1/web8-line05-C", "The code simply shows the message is really [from you]. It works for [fifteen minutes].", [
-     ("cam", 1.3, "#soi-contact .soi-cf-sent", 0.8), ("wait", 2.2), ("cam", 1.25, "#soi-contact .soi-cf-notes p", 1.0)]),
+     ("cam", 1.6, "#soi-contact .soi-cf-sent", 0.8), ("wait", 2.2), ("cam", 1.25, "#soi-contact .soi-cf-notes p", 1.0)]),
   ("vo1/web8-line06-C", "A [reply] comes by email.", [
-     ("cam", 1.3, "#soi-contact .soi-cf-step2", 0.5), ("click", "#soi-contact [data-cf=send]", 0.5, 0.8)]),
+     ("cam", 1.6, "#soi-contact .soi-cf-step2", 0.5), ("click", "#soi-contact [data-cf=send]", 0.5, 0.8)]),
   ("vo1/web8-line07-B", "You're all set.", [
-     ("cam", 1.4, "#soi-contact .soi-cf-done", 0.8)]),
+     ("cam", 1.7, "#soi-contact .soi-cf-done", 0.8)]),
  ]),
 ]
 
 JS = {
  # answer the rest of the quiz quickly (not filmed): pick an option, then Next, until the scoreboard shows
  "QUIZ_FINISH": """async () => { const w = ms => new Promise(r => setTimeout(r, ms));
-   for (let k = 0; k < 14; k++) { const n = document.querySelector('.z-next:not([hidden])');
-     if (n) { n.click(); await w(250); continue; }
-     const o = [...document.querySelectorAll('.z-opt')].find(b => !b.disabled); if (o) { o.click(); await w(250); } }
+   for (let k = 0; k < 60 && !document.querySelector('.z-res-title'); k++) { const n = document.querySelector('.z-next:not([hidden])');
+     if (n) { n.click(); await w(350); continue; }
+     const o = [...document.querySelectorAll('.z-opt')].find(b => !b.disabled); if (o) { o.click(); await w(350); } else await w(300); }
    const r = document.querySelector('.z-res-title'); if (r) r.scrollIntoView({block: 'center'}); }""",
  # open the second article (so Save shows "Save", not the first article the voice line 1 of video 2 used)
  "OPEN_SECOND": """() => { const t = document.querySelectorAll('.ev-item button.ev-tab')[1]; if (t) t.click(); }""",
