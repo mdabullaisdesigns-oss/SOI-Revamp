@@ -1,0 +1,208 @@
+// Phone screenshots of the app, drawn by Flutter's own renderer with the real fonts, photos and content.
+// Run: flutter test test/screenshots_test.dart --dart-define=SHOTS=/path/to/folder
+// Without SHOTS the test still builds every screen and checks it draws without errors.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:soi/data/content.dart';
+import 'package:soi/data/store.dart';
+import 'package:soi/main.dart';
+import 'package:soi/ui/shell.dart';
+
+const shots = String.fromEnvironment('SHOTS');
+
+Future<void> loadFonts() async {
+  Future<void> family(String name, List<String> files) async {
+    final l = FontLoader(name);
+    for (final f in files) {
+      l.addFont(rootBundle.load(f));
+    }
+    await l.load();
+  }
+
+  await family('CitaPro', [
+    for (final f in ['Regular', 'Italic', 'Bold', 'BoldItalic', 'Thin', 'ThinItalic']) 'assets/fonts/CitaPro-$f.otf',
+  ]);
+  await family('Jakarta', [
+    for (final w in ['Regular', 'Italic', 'Medium', 'MediumItalic', 'SemiBold', 'SemiBoldItalic', 'Bold', 'BoldItalic', 'ExtraBold', 'ExtraBoldItalic'])
+      'fonts/PlusJakartaSans-$w.ttf',
+  ]);
+}
+
+/// decode every picture on screen so it shows in the shot
+Future<void> settleImages(WidgetTester tester) async {
+  for (var round = 0; round < 3; round++) {
+    final providers = <ImageProvider>{};
+    for (final e in find.byType(Image).evaluate()) {
+      providers.add((e.widget as Image).image);
+    }
+    final ctx = tester.element(find.byType(MaterialApp));
+    await tester.runAsync(() async {
+      for (final p in providers) {
+        await precacheImage(p, ctx, onError: (_, _) {});
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await tester.pump(const Duration(seconds: 2)); // let the tweens finish
+}
+
+Future<void> shot(WidgetTester tester, String name) async {
+  await settleImages(tester);
+  if (shots.isEmpty) return;
+  final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(const ValueKey('phone')));
+  await tester.runAsync(() async {
+    final img = await boundary.toImage(pixelRatio: tester.view.devicePixelRatio);
+    final png = await img.toByteData(format: ui.ImageByteFormat.png);
+    final f = File('$shots/$name.png');
+    await f.parent.create(recursive: true);
+    await f.writeAsBytes(png!.buffer.asUint8List());
+  });
+}
+
+/// a plain phone status bar over the top, so the shots read like the phone's own
+class StatusBar extends StatelessWidget {
+  const StatusBar({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      child,
+      Positioned(
+        left: 0,
+        right: 0,
+        top: 0,
+        height: 44,
+        child: IgnorePointer(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 26),
+            child: Row(
+              children: [
+                const Text(
+                  '9:41',
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white, decoration: TextDecoration.none),
+                ),
+                const Spacer(),
+                for (final w in [3.0, 3.0, 3.0, 3.0]) Container(width: w, height: 6 + w * 1.6, margin: const EdgeInsets.only(left: 2), color: Colors.white),
+                const SizedBox(width: 8),
+                Container(
+                  width: 24,
+                  height: 11,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.white, width: 1.2),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                  padding: const EdgeInsets.all(1.5),
+                  child: const ColoredBox(color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+Future<void> openApp(WidgetTester tester, {required DateTime now, Map<String, Object> prefs = const {}}) async {
+  tester.view.physicalSize = const Size(1170, 2532); // a 390 × 844 phone at 3×
+  tester.view.devicePixelRatio = 3;
+  tester.view.padding = const FakeViewPadding(top: 47 * 3, bottom: 34 * 3);
+  tester.view.viewPadding = const FakeViewPadding(top: 47 * 3, bottom: 34 * 3);
+  addTearDown(tester.view.reset);
+  SharedPreferences.setMockInitialValues(prefs);
+  final store = await Store.open();
+  final content = Content();
+  await tester.runAsync(content.load);
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: const ValueKey('phone'),
+      child: SoiApp(
+        store: store,
+        content: content,
+        home: StatusBar(child: AppShell(now: now)),
+      ),
+    ),
+  );
+  await tester.pump();
+}
+
+Future<void> scrollHomeTo(WidgetTester tester, double y) async {
+  final s = tester.state<ScrollableState>(find.byType(Scrollable).first);
+  s.position.jumpTo(y.clamp(0, s.position.maxScrollExtent));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await loadFonts();
+  });
+
+  testWidgets('Home, first open, morning', (tester) async {
+    await openApp(tester, now: DateTime(2026, 12, 12, 8, 30));
+    await shot(tester, '01-home-top-morning');
+    final max = tester.state<ScrollableState>(find.byType(Scrollable).first).position.maxScrollExtent;
+    var y = 0.0;
+    var k = 2;
+    while (y < max) {
+      y += 640;
+      await scrollHomeTo(tester, y);
+      await shot(tester, '${k.toString().padLeft(2, '0')}-home-scroll');
+      k++;
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Home with an article in progress, evening', (tester) async {
+    final progress = {
+      'slug': '2026-11',
+      'id': 'the-universe-as-gift',
+      'title': 'The Universe as Gift',
+      'label': 'Issue 133 · Nov–Dec 2026',
+      't': 131.0,
+      'dur': 320.0,
+      'frac': .41,
+      'min': 5,
+    };
+    await openApp(tester, now: DateTime(2026, 12, 12, 18, 40), prefs: {'soiProgress': jsonEncode(progress), 'soiGreetN': 2});
+    await shot(tester, '20-home-evening-continue');
+    await scrollHomeTo(tester, 520);
+    await shot(tester, '21-home-evening-continue-scroll');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Home at night and in the afternoon', (tester) async {
+    await openApp(tester, now: DateTime(2026, 12, 12, 23, 10), prefs: {'soiGreetN': 1});
+    await shot(tester, '30-home-night');
+    await tester.pumpWidget(const SizedBox());
+    await openApp(tester, now: DateTime(2026, 12, 12, 14, 5), prefs: {'soiGreetN': 3});
+    await shot(tester, '31-home-afternoon');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Tabs and the Your reading panels', (tester) async {
+    await openApp(tester, now: DateTime(2026, 12, 12, 8, 30));
+    await tester.tap(find.text('For you'), warnIfMissed: false);
+    await tester.pumpAndSettle(const Duration(milliseconds: 100), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 3));
+    final y = tester.getTopLeft(find.text('Your reading')).dy;
+    await scrollHomeTo(tester, y - 120);
+    await shot(tester, '40-your-reading-for-you');
+    await tester.tap(find.text('Topics').last, warnIfMissed: false);
+    await tester.pump(const Duration(seconds: 1));
+    await shot(tester, '41-your-reading-topics');
+    await tester.tap(find.bySemanticsLabel('Archive').last, warnIfMissed: false);
+    await tester.pump(const Duration(seconds: 1));
+    await shot(tester, '42-archive-tab');
+    expect(tester.takeException(), isNull);
+  });
+}

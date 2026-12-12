@@ -1,0 +1,78 @@
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The app's own line icons, path for path from app/src (24×24 view box).
+class SoiIcons {
+  static const home = '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>';
+  static const archive = '<path d="M4 4h3.2v16H4zM9.4 4h3.2v16H9.4zM14.6 5.1l3.1-.8 3.8 15-3.1.8z"/>';
+  static const saved = '<path d="M6 3h12v18l-6-4-6 4z"/>';
+  static const profile = '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>';
+  static const back = '<path d="M20 12H5M11 6l-6 6 6 6"/>';
+  static const share = '<path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/>';
+  static const menu = '<path d="M4 7h16M4 12h11M4 17h16"/>';
+  static const gem = '<path d="M6.5 3.5h11l4 5.5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9 3.5 7.5 9 12 20.5 16.5 9 15 3.5"/>';
+  static const close = '<path d="M6 6l12 12M18 6 6 18"/>';
+  static const search = '<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/>';
+  static const play = '<path d="M7 4l13 8-13 8z"/>';
+  static const check = '<path d="M5 12l5 5 9-10"/>';
+
+  // home shortcut circles
+  static const qArchive = archive;
+  static const qQuotes =
+      '<path d="M4.5 4.5h15a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 3.5v-3.5h-2A1.5 1.5 0 0 1 3 16V6a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8.5 9h2.2v2c0 1.3-.7 2.1-2 2.5M13.3 9h2.2v2c0 1.3-.7 2.1-2 2.5"/>';
+  static const qSaved = '<path d="M6 3.5h12a1 1 0 0 1 1 1v16l-7-4.5-7 4.5v-16a1 1 0 0 1 1-1z"/>';
+  static const qGems = gem;
+  static const qTopics = '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v8.5l6 6"/>';
+  static const qSearch = search;
+  static const qAbout =
+      '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5v-1A4.5 4.5 0 0 1 7 15h4a4.5 4.5 0 0 1 4.5 4.5v1M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 15.2a4.5 4.5 0 0 1 3 4.3v1"/>';
+  static const qContact = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>';
+
+  // quote of the day (filled icons from site.js)
+  static const fListen = '<path d="M3 9v6h4l5 4V5L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4M14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6"/>';
+  static const fStop = '<path d="M6 6h12v12H6z"/>';
+  static const fCopy =
+      '<path d="M20 8h-9a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1m-1 11h-7v-9h7zM4 3h9a1 1 0 0 1 1 1v2h-2V5H5v9h1v2H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1"/>';
+  static const fShare =
+      '<path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A2.99 2.99 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08M18 4a1 1 0 1 1 0 2 1 1 0 0 1 0-2M6 13a1 1 0 1 1 0-2 1 1 0 0 1 0 2m12 7a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/>';
+  static const fRand = '<path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2.1H20v-5.5l-2 2z"/>';
+  static const fSave = '<path d="M17 2H7a2 2 0 0 0-2 2v17.4a.6.6 0 0 0 .95.5L12 18l6.05 3.9a.6.6 0 0 0 .95-.5V4a2 2 0 0 0-2-2m0 16.5-5-3.2-5 3.2V4h10z"/>';
+  static const fSaveOn = '<path d="M17 2H7a2 2 0 0 0-2 2v17.4a.6.6 0 0 0 .95.5L12 18l6.05 3.9a.6.6 0 0 0 .95-.5V4a2 2 0 0 0-2-2"/>';
+  static const quoteMark =
+      '<path d="M5 6.5A1.5 1.5 0 0 1 6.5 5h2A1.5 1.5 0 0 1 10 6.5V11c0 3.4-1.5 5.8-4.6 7.2M14 6.5A1.5 1.5 0 0 1 15.5 5h2A1.5 1.5 0 0 1 19 6.5V11c0 3.4-1.5 5.8-4.6 7.2M5 11h5M14 11h5"/>';
+}
+
+/// Draws one of the icons above. Line icons by default; [filled] for the solid ones.
+class SoiIcon extends StatelessWidget {
+  const SoiIcon(this.paths, {super.key, this.size = 24, this.color, this.stroke = 1.8, this.filled = false, this.fill, this.semanticLabel});
+
+  final String paths;
+  final double size;
+  final Color? color;
+  final double stroke;
+  final bool filled;
+  final Color? fill; // a line icon whose shapes are also filled
+  final String? semanticLabel;
+
+  static String _hex(Color c) {
+    final v = c.toARGB32();
+    return '#${(v & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+  }
+
+  static double _alpha(Color c) => ((c.toARGB32() >> 24) & 0xFF) / 255.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? IconTheme.of(context).color ?? const Color(0xFF173A48);
+    final attrs = filled
+        ? 'fill="${_hex(c)}" fill-opacity="${_alpha(c)}" stroke="none"'
+        : 'fill="${fill == null ? 'none' : _hex(fill!)}" stroke="${_hex(c)}" stroke-opacity="${_alpha(c)}" '
+              'stroke-width="$stroke" stroke-linecap="round" stroke-linejoin="round"';
+    final svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g $attrs>$paths</g></svg>';
+    return SizedBox(
+      width: size,
+      height: size,
+      child: SvgPicture.string(svg, width: size, height: size, semanticsLabel: semanticLabel),
+    );
+  }
+}

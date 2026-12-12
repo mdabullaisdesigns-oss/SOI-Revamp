@@ -1,0 +1,68 @@
+name: Build SOI Flutter app (test APK)
+
+# Builds the website (the app reads its content from the build), copies the content into the Flutter app,
+# checks the code and builds a debug APK. It installs beside the current app (id in.co.spiritofislam.app.flutter,
+# named "SOI Flutter"). Newest APK, always at the same link:
+#   …/releases/download/flutter-test/soi-flutter-debug.apk
+# google-services.json (Firebase) comes from the secret GOOGLE_SERVICES_JSON and is never committed.
+on:
+  workflow_dispatch:
+  push:
+    branches: [flutter, main]
+    paths: ["flutter_app/**", "site/app_data.py", ".github/workflows/soi-flutter.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soi-flutter-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.3, cache: true }
+      - name: Build the website
+        run: |
+          pip install "pagefind[bin]"
+          python3 site/build_site.py
+      - name: Copy the content into the app
+        run: python3 flutter_app/tool/sync_content.py
+      - name: Firebase file from the secret (not in git)
+        env: { GS: "${{ secrets.GOOGLE_SERVICES_JSON }}" }
+        run: |
+          if [ -n "$GS" ]; then printf '%s' "$GS" > flutter_app/android/app/google-services.json; echo "google-services.json written"; else echo "::notice::GOOGLE_SERVICES_JSON not set - building without Firebase"; fi
+      - name: Check the code and draw every screen
+        working-directory: flutter_app
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test --dart-define=SHOTS=$RUNNER_TEMP/shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soi-flutter-screenshots
+          path: ${{ runner.temp }}/shots
+          retention-days: 14
+      - name: Build debug APK
+        working-directory: flutter_app
+        run: flutter build apk --debug --target-platform android-arm,android-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soi-flutter-debug
+          path: flutter_app/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
+      - name: Put the APK at a fixed download link
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp flutter_app/build/app/outputs/flutter-apk/app-debug.apk soi-flutter-debug.apk
+          gh release view flutter-test >/dev/null 2>&1 || gh release create flutter-test --prerelease --target "$GITHUB_SHA" --title "SOI Flutter app – test build" --notes "Newest test APK of the Flutter app (debug). Installs beside the current app as \"SOI Flutter\". Not for the stores."
+          gh release upload flutter-test soi-flutter-debug.apk --clobber
+          echo "Built from ${GITHUB_SHA::7} on ${GITHUB_REF_NAME}" >> "$GITHUB_STEP_SUMMARY"

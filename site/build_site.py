@@ -908,6 +908,9 @@ def build():
     write("_headers", "/issues/*\n  Access-Control-Allow-Origin: *\n/issues.json\n  Access-Control-Allow-Origin: *\n"
                       "/assets/*\n  Access-Control-Allow-Origin: *\n")
     write("assets/quran.json", json.dumps({"v": quran_index(issues)}, ensure_ascii=False, separators=(",", ":")))
+    # issue data for the Flutter app: adds dist/assets/issue/<slug>.json and leaves every other file as it is
+    import app_data
+    app_data.export(OUT)
     asyncio.run(index(issues))
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(OUT) for f in fs)
     print(f"site: {len(issues)} issues, {total_articles} articles, {size / 1e6:.1f} MB in {os.path.relpath(OUT, ROOT)}/")
