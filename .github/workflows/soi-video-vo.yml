@@ -36,66 +36,11 @@ jobs:
         run: |
           mkdir -p out
           cat > out/lines.txt <<'EOF'
-          web1|Welcome to Spirit of Islam. Let's find your way around.
-          web1|On your first visit, a one-minute tour offers to guide you. Start it, or skip it.
-          web1|The gold menu takes you to Archives, Quotes, About Us and Contact Us.
-          web1|Search, Saved and Gems sit on the right.
-          web1|Our latest issue comes first. Tap the magazine to turn it over.
-          web1|Continue reading takes you back to where you stopped.
-          web1|Scroll on for the Quote of the day, topics to read by, and short guides.
-          web1|The app is coming soon.
-          web1|And at the bottom, you can ask an AI about Spirit of Islam.
-          web2|Open an issue to see every article in it.
-          web2|Tap a title to open one. Press Play.
-          web2|The sentence being read glows gold, and the page follows along.
-          web2|Tap any sentence to listen from there.
-          web2|Go back or forward ten seconds at a time.
-          web2|Speed lets you listen from three-quarter speed up to double.
-          web2|Follow the text and Play the next article are both on.
-          web2|Download saves the audio.
-          web2|Scroll away, and the player waits at the bottom.
-          web2|Save and Share sit beside the author's name.
-          web3|Every issue since January twenty thirteen is in the Archive.
-          web3|Point to Archives in the menu. Choose a year, and its covers appear.
-          web3|Or open the Archive page itself. Tap a year to jump to it.
-          web3|Switch between Grid and List, whichever suits you.
-          web3|As you scroll, the year stays at the top.
-          web3|Under each cover, choose Read and Listen, or open the PDF.
-          web3|And on every issue page, Browse Full Archive brings you back.
-          web4|Looking for something? Press the search icon.
-          web4|Search covers two thousand, five hundred and thirty-nine articles in one hundred and thirty-three issues.
-          web4|Type a word, like patience. Every match is highlighted.
-          web4|Narrow it down by section or by year.
-          web4|Quran references work too. Type fifty-one, fifty-six to find every article that cites the verse.
-          web4|Over a thousand verses can be found this way.
-          web4|Tap a result, and it opens right at that article.
-          web5|Quotes holds one thousand, seven hundred and seventy-eight reflections from every issue.
-          web5|Spotlight shows one at a time. Use the arrows to move on.
-          web5|Gallery shows them all as cards.
-          web5|Find a word, filter by topic or year, or press Surprise me.
-          web5|Each quote can be heard, shared as a picture, sent on WhatsApp or copied.
-          web5|On Home, you'll find a Quote of the day. Press Another quote for a fresh one.
-          web6|Every issue ends with a short quiz.
-          web6|Press Begin the quiz, type your name, and press Let's Start.
-          web6|Ten questions, thirty seconds each.
-          web6|Choose an answer, and an explanation from the article follows.
-          web6|At the end, you get a scoreboard to share.
-          web6|You also earn gems as you read.
-          web6|Ten for finishing an article, five for each correct answer, and twenty more for seven or above.
-          web6|These values may still change. The leaderboard opens with free accounts.
-          web7|Want to come back to something? Press Save on any article or quote.
-          web7|Find everything under Saved, the bookmark at the top.
-          web7|Stopped listening halfway? Continue reading shows where you paused. Press Resume to carry on.
-          web7|On Home, Your reading will show your progress and suggestions.
-          web7|For now, all of this is kept in this browser.
-          web7|Accounts arrive with the Spirit of Islam app.
-          web8|Want to write to Spirit of Islam? Open Contact Us.
-          web8|Enter your name and email, choose a topic, and write your message.
-          web8|Press Send me a code. A six-digit code arrives in your inbox.
-          web8|Type it in, and press Send my message.
-          web8|The code simply shows the message is really from you. It works for fifteen minutes.
-          web8|A reply comes by email.
-          web8|You're all set.
+          fix1|Scroll on for the Quote of the day, topics to read by, and short guides.
+          fix1|Scroll on for the Quote of the day, topics to read by, and short guides. The app is coming soon.
+          fix2|Download saves the audio.
+          fix2|Follow the text and Play the next article are both on. Download saves the audio.
+          fix2|Download saves the audio. Scroll away, and the player waits at the bottom.
           EOF
           sed -i 's/^ *//' out/lines.txt
       - name: Record (voice Charon)
