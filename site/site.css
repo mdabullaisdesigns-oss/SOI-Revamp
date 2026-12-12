@@ -1251,6 +1251,8 @@ button.soi-guide-v:hover .soi-guide-play svg { background: var(--soi-crimson); f
 .soi-guide-v .soi-guide-ph em { position: absolute; left: 10px; bottom: 10px; padding: 3px 9px; border-radius: 99px; background: rgba(23, 58, 72, .8); color: #EEEEE5; font: 600 11.5px var(--soi-body, "Plus Jakarta Sans"), sans-serif; font-style: normal; }
 .soi-guide-v .soi-guide-txt { display: block; } .soi-guide-v .soi-guide-txt small i { display: none; font-style: normal; color: #6E7A2E; font-weight: 700; }
 .soi-guide-v.is-seen .soi-guide-txt small i { display: inline; }
+/* a button centres its content, so a short card in a taller row showed a gap above its picture */
+button.soi-guide-v { display: flex; flex-direction: column; justify-content: flex-start; }
 /* the tutorial thumbnails carry their own picture and title, so the play button sits in the corner, clear of them */
 .soi-guide-v .soi-guide-play { align-items: flex-end; justify-content: flex-end; padding: 10px; box-sizing: border-box; }
 .soi-guide-v .soi-guide-play svg { width: 42px; height: 42px; padding: 13px; box-shadow: 0 8px 18px -8px rgba(5, 20, 28, .7); }
