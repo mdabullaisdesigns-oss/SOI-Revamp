@@ -1166,7 +1166,7 @@ svg.soi-fi.soi-fi-st, .soi-menu-list svg.soi-fi-st, .soi-menu-ico svg.soi-fi-st,
   .soi-you-body { min-height: 0; }
   .soi-you-prog .soi-you-body, .soi-you-mix .soi-you-body { gap: 16px; }
   .soi-ring, .soi-donut { width: 112px; height: 112px; }
-  .soi-ring b { font-size: 1.55rem; } .soi-ring small { bottom: 30px; font-size: 10px; letter-spacing: -.01em; } .soi-donut b { font-size: 1.45rem; }
+  .soi-ring b { font-size: 1.55rem; margin-top: -12px; } .soi-ring small { bottom: 34px; font-size: 9.5px; letter-spacing: -.01em; } .soi-donut b { font-size: 1.45rem; }
   .soi-you-txt, .soi-legend { flex: 1 1 0; min-width: 0; }
 }
 /* very narrow phones: chart on top, words centred under it */

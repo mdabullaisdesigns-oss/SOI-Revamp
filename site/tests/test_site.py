@@ -69,7 +69,7 @@ async def main():
         YOU = """(()=>{const r=s=>{const e=document.querySelector(s);return e?e.getBoundingClientRect():null};const o={};
           for(const [k,c,t] of [['prog','.soi-you-prog .soi-ring','.soi-you-prog .soi-you-txt'],['mix','.soi-you-mix .soi-donut','.soi-you-mix .soi-legend']]){
             const a=r(c),b=r(t),card=document.querySelector(c).closest('.soi-you-card');const cb=card.getBoundingClientRect();
-            o[k]={side:a.right<=b.left,stack:a.bottom<=b.top,centred:Math.abs((a.left+a.right)/2-(cb.left+cb.right)/2)<3,inside:b.right<=cb.right-10&&a.left>=cb.left+10,over:card.scrollWidth>card.clientWidth+1,chart:Math.round(a.width),txt:Math.round(b.width),fit:[...document.querySelector(c).querySelectorAll('b,small')].every(x=>x.getBoundingClientRect().width<=.7*a.width)}}
+            o[k]={side:a.right<=b.left,stack:a.bottom<=b.top,centred:Math.abs((a.left+a.right)/2-(cb.left+cb.right)/2)<3,inside:b.right<=cb.right-10&&a.left>=cb.left+10,over:card.scrollWidth>card.clientWidth+1,chart:Math.round(a.width),txt:Math.round(b.width),fit:[...document.querySelector(c).querySelectorAll('b,small')].every(x=>x.getBoundingClientRect().width<=(x.tagName==='SMALL'?.6:.7)*a.width)}}
           return o})()"""
         PHONE = """[...document.querySelectorAll('.soi-phone')].map(p=>{const s=p.querySelector('.soi-phone-scr'),i=s.querySelector('img'),a=getComputedStyle(p,'::after');
           return {img:i.offsetTop-parseFloat(getComputedStyle(p).paddingTop),isl:Math.round(parseFloat(a.top)+parseFloat(a.height)-parseFloat(getComputedStyle(p).paddingTop)),w:s.offsetWidth,loaded:i.complete&&i.naturalWidth>0}})"""
