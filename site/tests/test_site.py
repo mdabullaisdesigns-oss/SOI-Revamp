@@ -72,7 +72,7 @@ async def main():
             o[k]={side:a.right<=b.left,stack:a.bottom<=b.top,centred:Math.abs((a.left+a.right)/2-(cb.left+cb.right)/2)<3,inside:b.right<=cb.right-10&&a.left>=cb.left+10,over:card.scrollWidth>card.clientWidth+1,chart:Math.round(a.width),txt:Math.round(b.width),fit:[...document.querySelector(c).querySelectorAll('b,small')].every(x=>x.getBoundingClientRect().width<=(x.tagName==='SMALL'?.6:.7)*a.width)}}
           return o})()"""
         PHONE = """[...document.querySelectorAll('.soi-phone')].map(p=>{const s=p.querySelector('.soi-phone-scr'),i=s.querySelector('img'),a=getComputedStyle(p,'::after');
-          return {img:i.offsetTop-parseFloat(getComputedStyle(p).paddingTop),isl:Math.round(parseFloat(a.top)+parseFloat(a.height)-parseFloat(getComputedStyle(p).paddingTop)),w:s.offsetWidth,loaded:i.complete&&i.naturalWidth>0}})"""
+          return {img:i.offsetTop-parseFloat(getComputedStyle(p).paddingTop),isl:Math.round(parseFloat(a.top)+parseFloat(a.height)-parseFloat(getComputedStyle(p).paddingTop)),w:s.offsetWidth,loaded:i.complete&&i.naturalWidth>0,fr:parseFloat(getComputedStyle(p).borderTopLeftRadius),pad:parseFloat(getComputedStyle(p).paddingTop),sr:parseFloat(getComputedStyle(s).borderTopLeftRadius)}})"""
         await m.goto(B + '/'); await m.wait_for_timeout(500)
         await m.evaluate("document.querySelector('#soi-you').scrollIntoView()"); await m.wait_for_timeout(600)
         lay = {}
@@ -86,6 +86,12 @@ async def main():
             await m.set_viewport_size({'width': w, 'height': 800}); await m.evaluate("document.querySelector('.soi-getapp-art').scrollIntoView()"); await m.wait_for_timeout(500); ph[w] = await m.evaluate(PHONE)
         print('   app mockups:', json.dumps(ph))
         ok('app mockups: the page picture starts below the camera, with a status bar above it', all(len(v) == 2 and all(x['img'] >= x['isl'] + 2 and x['img'] >= .12 * x['w'] for x in v) for v in ph.values()), json.dumps(ph))
+        ok('app mockups: the screen corners follow the frame (no gap or overlap at the corners)', all(abs(x['sr'] + x['pad'] - x['fr']) <= 1.5 for v in ph.values() for x in v), json.dumps(ph))
+        await m.set_viewport_size({'width': 390, 'height': 800}); await m.goto(B + '/'); await m.wait_for_timeout(400)
+        g = await m.evaluate("(()=>{const c=document.querySelector('.soi-welcome').getBoundingClientRect(),b=document.querySelector('.soi-menubar').getBoundingClientRect();return {card:Math.round(c.top),bar:Math.round(b.bottom),pad:parseFloat(getComputedStyle(document.querySelector('.soi-welcome')).paddingTop)}})()")
+        ok('phone: the welcome card starts just under the menu bar, with no empty strip', 0 <= g['card'] - g['bar'] <= 20 and g['pad'] <= 28, json.dumps(g))
+        lq = await m.evaluate("[...document.querySelectorAll('.soi-latest .soi-cover, .soi-covers .soi-cover')].map(c=>c.classList.contains('soi-cover-lq')&&/^url\\(data:image\\/webp/.test(c.style.getPropertyValue('--lq').trim()))")
+        ok('issue covers: a blurred preview of each cover is in the page, so it shows at once', len(lq) >= 7 and all(lq), json.dumps(lq))
         for w in (390, 1280):
             await m.set_viewport_size({'width': w, 'height': 800}); await m.goto(B + '/#soi-tutorials'); await m.wait_for_timeout(1500)
             g = await m.evaluate("(()=>{const h=document.querySelector('#soi-tutorials h2').getBoundingClientRect(),b=document.querySelector('.soi-menubar').getBoundingClientRect();return {h:Math.round(h.top),bar:Math.round(b.bottom),tour:!!document.querySelector('.soi-tour')}})()")

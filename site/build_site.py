@@ -191,14 +191,35 @@ def photo(key, cls=""):
     return f'<span class="soi-ph soi-ph-wait {cls}" aria-hidden="true"></span>'
 
 
+_LQ = {}
+def cover_lq(slug):
+    """A 12 x 17 px copy of the cover (about 150 bytes), shown blurred at once while the real picture loads."""
+    if slug not in _LQ:
+        _LQ[slug] = ""
+        try:
+            import base64, io
+            from PIL import Image
+            src = os.path.join(HERE, "covers", "t", slug + ".webp")
+            if not os.path.exists(src):
+                src = os.path.join(HERE, "covers", slug + ".webp")
+            im = Image.open(src).convert("RGB").resize((12, 17), Image.LANCZOS)
+            b = io.BytesIO(); im.save(b, "WEBP", quality=40)
+            _LQ[slug] = "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
+        except Exception:
+            pass
+    return _LQ[slug]
+
+
 def cover(i, big=False):
     f = f'{i["slug"]}{"@2x" if big else ""}.webp'
     if not big and os.path.exists(os.path.join(HERE, "covers", "t", f)):
         f = "t/" + f                                   # small 300 px cover for grids: about a third of the bytes
     eager = ' loading="lazy"'
-    img = (f'<img src="/assets/covers/{f}" alt=""{eager} decoding="async" width="600" height="850" onload="this.classList.add(\'is-in\')" onerror="this.remove()">'
+    img = (f'<img src="/assets/covers/{f}" alt=""{eager} decoding="async" width="600" height="850" onload="this.classList.add(\'is-in\')" onerror="this.parentNode.classList.remove(\'soi-cover-lq\');this.remove()">'
            if os.path.exists(os.path.join(HERE, "covers", f)) else "")
-    return (f'<span class="soi-cover"><span class="soi-cover-fb" aria-hidden="true"><img class="soi-cover-dove" src="/assets/brand/Peogen-logo.png" alt="" width="470" height="453"><b>Spirit of Islam</b><i>{esc(i["period"])}</i></span>{img}</span>')
+    lq = cover_lq(i["slug"]) if img else ""
+    lq = f' style="--lq:url({lq})"' if lq else ""
+    return (f'<span class="soi-cover{" soi-cover-lq" if lq else ""}"{lq}><span class="soi-cover-fb" aria-hidden="true"><img class="soi-cover-dove" src="/assets/brand/Peogen-logo.png" alt="" width="470" height="453"><b>Spirit of Islam</b><i>{esc(i["period"])}</i></span>{img}</span>')
 
 
 def page(title, body, desc="", cls="", head="", current=""):
@@ -673,7 +694,9 @@ def build():
     os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
     json.dump({"issues": {i["slug"]: [i["period"], i["number"], len(i["articles"])] for i in issues}, "a": idx},
               open(os.path.join(OUT, "assets", "articles.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    write("index.html", page("Spirit of Islam – A Magazine for the Journey of Life", home, cls="soi-home", current="home"))
+    hero_f = f't/{latest["slug"]}.webp' if os.path.exists(os.path.join(HERE, "covers", "t", latest["slug"] + ".webp")) else f'{latest["slug"]}.webp'
+    write("index.html", page("Spirit of Islam – A Magazine for the Journey of Life", home, cls="soi-home", current="home",
+                             head=f'<link rel="preload" as="image" href="/assets/covers/{hero_f}" fetchpriority="high">'))
 
     # ---- archive
     blocks = []
@@ -906,7 +929,8 @@ def build():
                          "pdf": pdf_href(i), "bytes": len(b), "v": hashlib.sha1(b).hexdigest()[:10]})
     write("issues.json", json.dumps({"issues": manifest}, ensure_ascii=False, separators=(",", ":")))
     write("_headers", "/issues/*\n  Access-Control-Allow-Origin: *\n/issues.json\n  Access-Control-Allow-Origin: *\n"
-                      "/assets/*\n  Access-Control-Allow-Origin: *\n")
+                      "/assets/*\n  Access-Control-Allow-Origin: *\n"
+                      "/assets/covers/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000\n")
     write("assets/quran.json", json.dumps({"v": quran_index(issues)}, ensure_ascii=False, separators=(",", ":")))
     asyncio.run(index(issues))
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(OUT) for f in fs)

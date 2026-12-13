@@ -227,7 +227,7 @@ body:not(.soi-home) .soi-menubar { background: #FBFAF6; }
 .soi-welcome-text ol { margin: 0 0 16px; padding-left: 22px; text-align: left; }
 .soi-welcome-join { font-weight: 700; margin-bottom: 0 !important; }
 .soi-welcome-sign { margin: 16px 0 0 !important; text-align: right; font-style: italic; font-weight: 600; }
-@media (max-width: 700px) { .soi-welcome { padding: 32px 24px; } .soi-welcome-text { text-align: left; } .soi-welcome-band { padding: 24px 14px 32px; } }
+@media (max-width: 700px) { .soi-welcome { padding: 26px 22px 32px; } .soi-welcome-text { text-align: left; } .soi-welcome-band { padding: 14px 14px 32px; } }
 .soi-home .soi-welcome-band + .soi-sec { margin-top: 56px; }
 
 /* home: latest issue + continue + quote */
@@ -636,6 +636,7 @@ body .soi-ev .ev-dc { color: var(--ev-primary); }
 
 /* clear space between the menu bar and what follows */
 main > .soi-sec:first-child, main > section:first-child { margin-top: 56px; }
+main > .soi-welcome-band:first-child { margin-top: 0; } /* 13 Dec: welcome card starts right under the menu bar, no empty strip */
 main > .soi-page-head:first-child { margin-top: 64px; }
 @media (max-width: 640px) { main > .soi-sec:first-child, main > section:first-child { margin-top: 36px; } main > .soi-page-head:first-child { margin-top: 40px; } }
 
@@ -804,7 +805,10 @@ svg.soi-fi-line { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-li
 
 /* 16 Nov: cover placeholder while the picture loads (slow connections) */
 .soi-cover > img:not(.is-in) { opacity: 0; }
-.soi-cover > img { transition: opacity .45s ease; }
+.soi-cover > img { transition: opacity .3s ease; }
+/* 13 Dec: a tiny blurred copy of the cover shows at once, then the real picture sharpens over it */
+.soi-cover-lq .soi-cover-fb { background: var(--lq) center / cover no-repeat; filter: blur(6px); transform: scale(1.12); }
+.soi-cover-lq .soi-cover-fb > *, .soi-cover-lq .soi-cover-fb::before, .soi-cover-lq .soi-cover-fb::after { display: none; }
 .soi-cover-fb { gap: 8px; overflow: hidden; }
 .soi-cover-fb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .12) 50%, transparent 70%); transform: translateX(-100%); animation: soiCoverShine 1.8s ease-in-out infinite; }
 .soi-cover-dove { position: static !important; width: 34% !important; height: auto !important; max-width: 64px; opacity: .85; }
@@ -1325,14 +1329,14 @@ html.soi-vid-open { overflow: hidden; }
 .soi-getapp-watch:hover > span, .soi-getapp-watch:focus-visible > span { background: var(--soi-crimson); } .soi-getapp-watch:hover svg { fill: #fff; }
 .soi-getapp-watch:focus-visible { outline: 2px solid var(--soi-gold); outline-offset: 4px; border-radius: 8px; }
 .soi-getapp-art { position: relative; align-self: end; height: 470px; }
-.soi-phone { position: absolute; bottom: -70px; width: 230px; aspect-ratio: 520 / 1125; padding: 9px; border-radius: 40px; background: #0B1F27; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6), inset 0 0 0 1.5px rgba(255, 255, 255, .14); }
+.soi-phone { --w: 230px; position: absolute; bottom: -70px; width: var(--w); aspect-ratio: 520 / 1125; padding: calc(var(--w) * .04); border-radius: calc(var(--w) * .17); background: #0B1F27; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6), inset 0 0 0 1.5px rgba(255, 255, 255, .14); }
 /* the screen: a status bar under the camera, then the app picture from its very top (13 Dec) */
 .soi-phone { container-type: inline-size; }
-.soi-phone-scr { height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 32px; border-radius: 14cqw; background: var(--sb, #1F5B74); color: var(--sbc, #fff); }
+.soi-phone-scr { height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: calc(var(--w) * .13); background: var(--sb, #1F5B74); color: var(--sbc, #fff); }
 .soi-phone-sb { flex: none; display: flex; align-items: center; justify-content: space-between; height: 30px; height: 14.5cqw; padding: 0 9% 0 11%; font: 600 11px/1 -apple-system, "SF Pro Text", "Plus Jakarta Sans", sans-serif; font-size: 5.6cqw; letter-spacing: -.01em; }
 .soi-phone-sb svg { width: 21%; height: auto; fill: currentColor; }
 .soi-phone-scr img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; object-position: top; display: block; }
-.soi-phone::after { content: ""; position: absolute; top: 15px; top: calc(9px + 4.2cqw); left: 50%; width: 64px; width: 30cqw; height: 18px; height: 8.4cqw; transform: translateX(-50%); border-radius: 12px; border-radius: 4.2cqw; background: #0B1F27; }
+.soi-phone::after { content: ""; position: absolute; top: calc(var(--w) * .04 + 4.2cqw); left: 50%; width: 64px; width: 30cqw; height: 18px; height: 8.4cqw; transform: translateX(-50%); border-radius: 12px; border-radius: 4.2cqw; background: #0B1F27; }
 .soi-phone-back { right: 4%; bottom: -40px; transform: rotate(6deg); opacity: .92; }
 .soi-phone-front { left: 6%; z-index: 1; transform: rotate(-4deg); }
 .soi-getapp-chip { position: absolute; z-index: 2; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, .95); color: #173A48; font-size: 12.5px; font-weight: 600; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .45); }
@@ -1342,9 +1346,9 @@ html.soi-vid-open { overflow: hidden; }
   .soi-getapp2 { grid-template-columns: 1fr; padding: 36px 24px 0; }
   .soi-getapp2 .soi-getapp-txt { padding-bottom: 0; }
   .soi-getapp-art { height: 380px; margin: 0 auto; width: 100%; max-width: 420px; }
-  .soi-phone { width: 190px; } .soi-chip-b { left: 0; } .soi-chip-a { top: 150px; } /* clear of the app's top bar */
+  .soi-phone { --w: 190px; } .soi-chip-b { left: 0; } .soi-chip-a { top: 150px; } /* clear of the app's top bar */
 }
-@media (max-width: 420px) { .soi-phone { width: 165px; } .soi-store { height: 48px; padding: 0 14px 0 12px; } .soi-store > span { font-size: 15px; } }
+@media (max-width: 420px) { .soi-phone { --w: 165px; } .soi-store { height: 48px; padding: 0 14px 0 12px; } .soi-store > span { font-size: 15px; } }
 
 /* ---- latest issue, option B (12 Dec): a gentle tilt, a 3 px paper edge, light only along the staple fold ---- */
 .soi-book { transform: rotateY(-16deg) rotateX(4deg); }
