@@ -69,18 +69,18 @@ async def main():
         YOU = """(()=>{const r=s=>{const e=document.querySelector(s);return e?e.getBoundingClientRect():null};const o={};
           for(const [k,c,t] of [['prog','.soi-you-prog .soi-ring','.soi-you-prog .soi-you-txt'],['mix','.soi-you-mix .soi-donut','.soi-you-mix .soi-legend']]){
             const a=r(c),b=r(t),card=document.querySelector(c).closest('.soi-you-card');const cb=card.getBoundingClientRect();
-            o[k]={side:a.right<=b.left,stack:a.bottom<=b.top,centred:Math.abs((a.left+a.right)/2-(cb.left+cb.right)/2)<3,inside:b.right<=cb.right-10&&a.left>=cb.left+10,over:card.scrollWidth>card.clientWidth+1,chart:Math.round(a.width),txt:Math.round(b.width)}}
+            o[k]={side:a.right<=b.left,stack:a.bottom<=b.top,centred:Math.abs((a.left+a.right)/2-(cb.left+cb.right)/2)<3,inside:b.right<=cb.right-10&&a.left>=cb.left+10,over:card.scrollWidth>card.clientWidth+1,chart:Math.round(a.width),txt:Math.round(b.width),fit:[...document.querySelector(c).querySelectorAll('b,small')].every(x=>x.getBoundingClientRect().width<=.7*a.width)}}
           return o})()"""
         PHONE = """[...document.querySelectorAll('.soi-phone')].map(p=>{const s=p.querySelector('.soi-phone-scr'),i=s.querySelector('img'),a=getComputedStyle(p,'::after');
-          return {img:i.offsetTop,isl:Math.round(parseFloat(a.top)+parseFloat(a.height)-parseFloat(getComputedStyle(p).paddingTop)),w:s.offsetWidth,loaded:i.complete&&i.naturalWidth>0}})"""
+          return {img:i.offsetTop-parseFloat(getComputedStyle(p).paddingTop),isl:Math.round(parseFloat(a.top)+parseFloat(a.height)-parseFloat(getComputedStyle(p).paddingTop)),w:s.offsetWidth,loaded:i.complete&&i.naturalWidth>0}})"""
         await m.goto(B + '/'); await m.wait_for_timeout(500)
         await m.evaluate("document.querySelector('#soi-you').scrollIntoView()"); await m.wait_for_timeout(600)
         lay = {}
         for w in (320, 360, 390, 430):
             await m.set_viewport_size({'width': w, 'height': 800}); await m.wait_for_timeout(250); lay[w] = await m.evaluate(YOU)
         print('   your reading layout:', json.dumps(lay))
-        ok('phone: Your reading charts beside their words at 360-430 px', all(lay[w][k]['side'] and lay[w][k]['inside'] and not lay[w][k]['over'] for w in (360, 390, 430) for k in ('prog', 'mix')), json.dumps(lay))
-        ok('phone: at 320 px the charts sit centred above their words', all(lay[320][k]['stack'] and lay[320][k]['centred'] and not lay[320][k]['over'] for k in ('prog', 'mix')), json.dumps(lay[320]))
+        ok('phone: Your reading charts beside their words at 360-430 px', all(lay[w][k]['side'] and lay[w][k]['fit'] and lay[w][k]['inside'] and not lay[w][k]['over'] for w in (360, 390, 430) for k in ('prog', 'mix')), json.dumps(lay))
+        ok('phone: at 320 px the charts sit centred above their words', all(lay[320][k]['stack'] and lay[320][k]['fit'] and lay[320][k]['centred'] and not lay[320][k]['over'] for k in ('prog', 'mix')), json.dumps(lay[320]))
         ph = {}
         for w in (360, 390, 430, 1280):
             await m.set_viewport_size({'width': w, 'height': 800}); await m.evaluate("document.querySelector('.soi-getapp-art').scrollIntoView()"); await m.wait_for_timeout(500); ph[w] = await m.evaluate(PHONE)
