@@ -156,8 +156,9 @@ body:not(.soi-home) .soi-menubar { background: #FBFAF6; }
 .soi-sub a:hover, .soi-sub a:focus-visible { background: var(--soi-cream); }
 .soi-has-sub.is-open > .soi-sub, .soi-has-sub.is-open > .soi-mega { display: block; }
 @media (min-width: 981px) and (hover: hover) {
-  .soi-has-sub:hover > .soi-sub, .soi-has-sub:focus-within > .soi-sub { display: block; }
-  .soi-has-mega:hover > .soi-mega, .soi-has-mega:focus-within > .soi-mega { display: flex; }
+  /* pointing opens a menu by script (it stays open until a click elsewhere); keyboard focus still opens it here */
+  .soi-has-sub:focus-within > .soi-sub { display: block; }
+  .soi-has-mega:focus-within > .soi-mega { display: flex; }
 }
 /* Archives menu: years on the left, that year's covers on the right */
 .soi-mega { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--soi-teal-dark); color: var(--soi-cream); border-radius: 0 0 14px 14px; padding: 32px 36px 34px; gap: 44px; box-shadow: 0 30px 50px -24px rgba(0, 0, 0, .6); z-index: 5; }

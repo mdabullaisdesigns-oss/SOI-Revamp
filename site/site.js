@@ -594,8 +594,9 @@ document.addEventListener('click', function (e) {
     function mark(n) { var o = seen(); o[n] = 1; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} paint(); }
     function len(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
     var X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    function say(m) { if (window.soi && window.soi.toast) window.soi.toast(m); }
     function play(list, k) {
-      if (navigator.onLine === false) { toast('Videos need an internet connection'); return; }
+      if (navigator.onLine === false) { say('Videos need an internet connection'); return; }
       document.querySelectorAll('audio').forEach(function (a) { try { a.pause(); } catch (e) {} });   /* the magazine audio waits */
       var ov = document.createElement('div'), timer = 0;
       ov.className = 'soi-vid'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
@@ -625,7 +626,7 @@ document.addEventListener('click', function (e) {
           nx.hidden = false;
         }
       });
-      v.addEventListener('error', function () { if (v.src) toast('This video could not load. Please try again later.'); });
+      v.addEventListener('error', function () { if (v.src) say('This video could not load. Please try again later.'); });
       ov.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         if (b.classList.contains('soi-vid-x')) return close();
