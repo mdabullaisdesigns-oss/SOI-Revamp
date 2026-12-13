@@ -65,6 +65,31 @@ async def main():
         m = await ctx.new_page(); await m.set_viewport_size({'width': 390, 'height': 800}); m.on('pageerror', lambda e: errs.append(str(e)))
         await m.goto(B + '/'); await m.click('.soi-menu-toggle'); await m.click('.soi-has-mega > .soi-menu-top'); await m.wait_for_selector('.soi-mega-years button')
         ok('phone: menu opens, Archives lists the years', await m.locator('.soi-mega-years button').count() >= 14 and await m.locator('.soi-menu-list').is_visible())
+        # phones: Your reading charts sit beside their words; app mockups show the page top below the camera; #soi-tutorials link
+        YOU = """(()=>{const r=s=>{const e=document.querySelector(s);return e?e.getBoundingClientRect():null};const o={};
+          for(const [k,c,t] of [['prog','.soi-you-prog .soi-ring','.soi-you-prog .soi-you-txt'],['mix','.soi-you-mix .soi-donut','.soi-you-mix .soi-legend']]){
+            const a=r(c),b=r(t),card=document.querySelector(c).closest('.soi-you-card');const cb=card.getBoundingClientRect();
+            o[k]={side:a.right<=b.left,stack:a.bottom<=b.top,centred:Math.abs((a.left+a.right)/2-(cb.left+cb.right)/2)<3,inside:b.right<=cb.right-10&&a.left>=cb.left+10,over:card.scrollWidth>card.clientWidth+1,chart:Math.round(a.width),txt:Math.round(b.width)}}
+          return o})()"""
+        PHONE = """[...document.querySelectorAll('.soi-phone')].map(p=>{const s=p.querySelector('.soi-phone-scr'),i=s.querySelector('img'),a=getComputedStyle(p,'::after');
+          return {img:i.offsetTop,isl:Math.round(parseFloat(a.top)+parseFloat(a.height)-parseFloat(getComputedStyle(p).paddingTop)),w:s.offsetWidth,loaded:i.complete&&i.naturalWidth>0}})"""
+        await m.goto(B + '/'); await m.wait_for_timeout(500)
+        await m.evaluate("document.querySelector('#soi-you').scrollIntoView()"); await m.wait_for_timeout(600)
+        lay = {}
+        for w in (320, 360, 390, 430):
+            await m.set_viewport_size({'width': w, 'height': 800}); await m.wait_for_timeout(250); lay[w] = await m.evaluate(YOU)
+        print('   your reading layout:', json.dumps(lay))
+        ok('phone: Your reading charts beside their words at 360-430 px', all(lay[w][k]['side'] and lay[w][k]['inside'] and not lay[w][k]['over'] for w in (360, 390, 430) for k in ('prog', 'mix')), json.dumps(lay))
+        ok('phone: at 320 px the charts sit centred above their words', all(lay[320][k]['stack'] and lay[320][k]['centred'] and not lay[320][k]['over'] for k in ('prog', 'mix')), json.dumps(lay[320]))
+        ph = {}
+        for w in (360, 390, 430, 1280):
+            await m.set_viewport_size({'width': w, 'height': 800}); await m.evaluate("document.querySelector('.soi-getapp-art').scrollIntoView()"); await m.wait_for_timeout(500); ph[w] = await m.evaluate(PHONE)
+        print('   app mockups:', json.dumps(ph))
+        ok('app mockups: the page picture starts below the camera, with a status bar above it', all(len(v) == 2 and all(x['img'] >= x['isl'] + 2 and x['img'] >= .12 * x['w'] for x in v) for v in ph.values()), json.dumps(ph))
+        for w in (390, 1280):
+            await m.set_viewport_size({'width': w, 'height': 800}); await m.goto(B + '/#soi-tutorials'); await m.wait_for_timeout(1500)
+            g = await m.evaluate("(()=>{const h=document.querySelector('#soi-tutorials h2').getBoundingClientRect(),b=document.querySelector('.soi-menubar').getBoundingClientRect();return {h:Math.round(h.top),bar:Math.round(b.bottom),tour:!!document.querySelector('.soi-tour')}})()")
+            ok(f'link /#soi-tutorials opens at the tutorial videos ({w} px)', g['bar'] <= g['h'] <= g['bar'] + 60 and not g['tour'], json.dumps(g))
         bad = []
         pages = ('/', '/archive/', '/issues/' + LATEST['slug'] + '/', '/issues/2013-01/', '/about/', '/quotes/', '/search/', '/saved/', '/contact/')
         for w in (320, 360, 390, 768, 981, 1100, 1280):

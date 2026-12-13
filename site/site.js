@@ -550,8 +550,11 @@ document.addEventListener('click', function (e) {
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-soi-tour]'); if (!a) return; e.preventDefault(); if (!document.body.classList.contains('soi-home')) { location.href = '/?tour=1'; return; } start(); });
   window.addEventListener('load', function () {
     var want = /[?&]tour=1\b/.test(location.search), done = false;
+    /* a link to one part of a page (e.g. /#soi-tutorials): land on it once pictures above have loaded, and don't cover it with the tour */
+    var to = null; try { to = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (to) setTimeout(function () { to.scrollIntoView({ block: 'start' }); }, 60);
     try { done = localStorage.getItem(KEY) === '1'; } catch (e) {}
-    if (document.body.classList.contains('soi-home') && (want || (!done && !navigator.webdriver))) setTimeout(start, 700);
+    if (document.body.classList.contains('soi-home') && (want || (!done && !navigator.webdriver && !to))) setTimeout(start, 700);
   });
   window.soiTour = start;
 

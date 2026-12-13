@@ -1160,8 +1160,23 @@ svg.soi-fi.soi-fi-st, .soi-menu-list svg.soi-fi-st, .soi-menu-ico svg.soi-fi-st,
 .soi-you-empty { margin: 0; font-size: 14px; color: #53656D; line-height: 1.6; }
 @media (max-width: 960px) { .soi-you-grid { grid-template-columns: 1fr; } }
 .soi-you-card { min-width: 0; }
-@media (max-width: 420px) { .soi-you-prog .soi-you-body, .soi-you-mix .soi-you-body { flex-direction: column; align-items: flex-start; } }
+/* phones: chart and its words side by side, so the card has no empty half (13 Dec) */
+@media (max-width: 520px) {
+  .soi-you-card { padding: 20px 18px; }
+  .soi-you-body { min-height: 0; }
+  .soi-you-prog .soi-you-body, .soi-you-mix .soi-you-body { gap: 16px; }
+  .soi-ring, .soi-donut { width: 104px; height: 104px; }
+  .soi-ring b { font-size: 1.5rem; } .soi-ring small { bottom: 27px; } .soi-donut b { font-size: 1.4rem; }
+  .soi-you-txt, .soi-legend { flex: 1 1 0; min-width: 0; }
+}
+/* very narrow phones: chart on top, words centred under it */
+@media (max-width: 359px) {
+  .soi-you-prog .soi-you-body, .soi-you-mix .soi-you-body { flex-direction: column; align-items: center; text-align: center; }
+  .soi-you-txt { align-items: center; flex: none; }
+  .soi-legend { flex: none; text-align: left; }
+}
 .soi-you > .soi-h-sub { text-align: center; }
+.soi-tut, .soi-you { scroll-margin-top: 84px; }
 /* contact: two steps, own topic menu, notes */
 .soi-field { display: grid; gap: 6px; }
 .soi-field-l { font-size: 14px; font-weight: 700; color: #173A48; }
@@ -1311,8 +1326,13 @@ html.soi-vid-open { overflow: hidden; }
 .soi-getapp-watch:focus-visible { outline: 2px solid var(--soi-gold); outline-offset: 4px; border-radius: 8px; }
 .soi-getapp-art { position: relative; align-self: end; height: 470px; }
 .soi-phone { position: absolute; bottom: -70px; width: 230px; aspect-ratio: 520 / 1125; padding: 9px; border-radius: 40px; background: #0B1F27; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6), inset 0 0 0 1.5px rgba(255, 255, 255, .14); }
-.soi-phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 32px; display: block; }
-.soi-phone::after { content: ""; position: absolute; top: 17px; left: 50%; width: 64px; height: 18px; margin-left: -32px; border-radius: 12px; background: #0B1F27; }
+/* the screen: a status bar under the camera, then the app picture from its very top (13 Dec) */
+.soi-phone { container-type: inline-size; }
+.soi-phone-scr { height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 32px; border-radius: 14cqw; background: var(--sb, #1F5B74); color: var(--sbc, #fff); }
+.soi-phone-sb { flex: none; display: flex; align-items: center; justify-content: space-between; height: 30px; height: 14.5cqw; padding: 0 9% 0 11%; font: 600 11px/1 -apple-system, "SF Pro Text", "Plus Jakarta Sans", sans-serif; font-size: 5.6cqw; letter-spacing: -.01em; }
+.soi-phone-sb svg { width: 21%; height: auto; fill: currentColor; }
+.soi-phone-scr img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; object-position: top; display: block; }
+.soi-phone::after { content: ""; position: absolute; top: 15px; top: calc(9px + 4.2cqw); left: 50%; width: 64px; width: 30cqw; height: 18px; height: 8.4cqw; transform: translateX(-50%); border-radius: 12px; border-radius: 4.2cqw; background: #0B1F27; }
 .soi-phone-back { right: 4%; bottom: -40px; transform: rotate(6deg); opacity: .92; }
 .soi-phone-front { left: 6%; z-index: 1; transform: rotate(-4deg); }
 .soi-getapp-chip { position: absolute; z-index: 2; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, .95); color: #173A48; font-size: 12.5px; font-weight: 600; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .45); }

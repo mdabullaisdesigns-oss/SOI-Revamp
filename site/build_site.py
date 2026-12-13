@@ -595,7 +595,7 @@ def build():
   <div class="soi-h-row"><h2 class="soi-h">Latest issues</h2><a href="/archive/">Browse all {len(issues)} issues →</a></div>
   <div class="soi-covers soi-covers-6">{"".join(card(i) for i in reversed(issues[-6:]))}</div>
 </section>
-<section class="soi-wide soi-sec">
+<section class="soi-wide soi-sec soi-tut" id="soi-tutorials">
   <h2 class="soi-h">New here? Start with these</h2>
   <p class="soi-h-sub">Eight short videos on finding your way around the website.</p>
   <div class="soi-guides">{guides}</div>
@@ -631,8 +631,8 @@ def build():
       <button type="button" class="soi-getapp-watch" data-soi-video="soi-intro"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span>Watch the 40-second tour</button>
     </div>
     <div class="soi-getapp-art" aria-hidden="true">
-      <div class="soi-phone soi-phone-back"><img src="/assets/photos/app/app-home.webp" alt="" width="520" height="1125" loading="lazy"></div>
-      <div class="soi-phone soi-phone-front"><img src="/assets/photos/app/app-read.webp" alt="" width="520" height="1125" loading="lazy"></div>
+      <div class="soi-phone soi-phone-back"><div class="soi-phone-scr" style="--sb:#1F5B74;--sbc:#fff"><span class="soi-phone-sb"><b>9:41</b><svg viewBox="0 0 68 12"><rect x="0" y="7.5" width="3" height="4" rx=".8"/><rect x="4.5" y="5.5" width="3" height="6" rx=".8"/><rect x="9" y="3" width="3" height="8.5" rx=".8"/><rect x="13.5" y=".5" width="3" height="11" rx=".8"/><circle cx="30" cy="10.2" r="1.4"/><path d="M26.6 7.4a4.8 4.8 0 0 1 6.8 0M23.9 4.7a8.6 8.6 0 0 1 12.2 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="42.5" y="1.5" width="21" height="9.5" rx="2.6" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="44.5" y="3.5" width="15" height="5.5" rx="1.3"/><rect x="64.6" y="4.6" width="1.6" height="3.4" rx=".8" fill-opacity=".45"/></svg></span><img src="/assets/photos/app/app-home.webp" alt="" width="520" height="1125" loading="lazy"></div></div>
+      <div class="soi-phone soi-phone-front"><div class="soi-phone-scr" style="--sb:#F3F1EB;--sbc:#173A48"><span class="soi-phone-sb"><b>9:41</b><svg viewBox="0 0 68 12"><rect x="0" y="7.5" width="3" height="4" rx=".8"/><rect x="4.5" y="5.5" width="3" height="6" rx=".8"/><rect x="9" y="3" width="3" height="8.5" rx=".8"/><rect x="13.5" y=".5" width="3" height="11" rx=".8"/><circle cx="30" cy="10.2" r="1.4"/><path d="M26.6 7.4a4.8 4.8 0 0 1 6.8 0M23.9 4.7a8.6 8.6 0 0 1 12.2 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="42.5" y="1.5" width="21" height="9.5" rx="2.6" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="44.5" y="3.5" width="15" height="5.5" rx="1.3"/><rect x="64.6" y="4.6" width="1.6" height="3.4" rx=".8" fill-opacity=".45"/></svg></span><img src="/assets/photos/app/app-read.webp" alt="" width="520" height="1125" loading="lazy"></div></div>
       <span class="soi-getapp-chip soi-chip-a"><b>{total_articles:,}</b> articles</span>
       <span class="soi-getapp-chip soi-chip-b"><b>{len(issues)}</b> issues since 2013</span>
     </div>
