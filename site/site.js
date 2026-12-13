@@ -138,7 +138,11 @@
         e.preventDefault(); var on = !li.classList.contains('is-open'); closeAll(li); li.classList.toggle('is-open', on); top.setAttribute('aria-expanded', on ? 'true' : 'false');
         if (on && li.classList.contains('soi-has-mega')) mega(li);
       });
-      li.addEventListener('mouseenter', function () { if (li.classList.contains('soi-has-mega')) mega(li); });
+      li.addEventListener('mouseenter', function () {
+        if (li.classList.contains('soi-has-mega')) mega(li);
+        /* desktop: a menu opened by pointing stays open until a click somewhere else (or Esc, or pointing at another menu) */
+        if (window.matchMedia('(min-width: 981px) and (hover: hover)').matches) { closeAll(li); li.classList.add('is-open'); top.setAttribute('aria-expanded', 'true'); }
+      });
       li.addEventListener('focusin', function () { if (li.classList.contains('soi-has-mega')) mega(li); });
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeAll(); if (document.activeElement && bar.contains(document.activeElement)) document.activeElement.blur(); } });

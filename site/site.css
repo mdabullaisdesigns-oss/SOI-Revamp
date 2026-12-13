@@ -216,7 +216,7 @@ body:not(.soi-home) .soi-menubar { background: #FBFAF6; }
 .soi-ph-wait::before { content: ""; position: absolute; inset: 18% -10% 40% -10%; background: #5F8796; clip-path: polygon(0 100%, 18% 35%, 30% 62%, 46% 10%, 62% 58%, 74% 30%, 100% 100%); }
 
 /* home: welcome note */
-.soi-welcome-band { background: var(--soi-cream); padding: 40px 20px 48px; }
+.soi-welcome-band { background: var(--soi-cream); padding: 72px 20px 48px; } /* 13 Dec: clear space under the menu bar */
 .soi-welcome { max-width: 1000px; margin: 0 auto; background: #fff; padding: 56px 64px; color: var(--soi-teal-dark); }
 .soi-welcome h1 { margin: 0; text-align: center; font-family: var(--soi-display); font-size: clamp(1.6rem, 4vw, 2.125rem); font-weight: 700; }
 .soi-welcome-sub { margin: 6px 0 0; text-align: center; font-size: clamp(1rem, 2.6vw, 1.25rem); font-weight: 500; }
@@ -227,7 +227,7 @@ body:not(.soi-home) .soi-menubar { background: #FBFAF6; }
 .soi-welcome-text ol { margin: 0 0 16px; padding-left: 22px; text-align: left; }
 .soi-welcome-join { font-weight: 700; margin-bottom: 0 !important; }
 .soi-welcome-sign { margin: 16px 0 0 !important; text-align: right; font-style: italic; font-weight: 600; }
-@media (max-width: 700px) { .soi-welcome { padding: 26px 22px 32px; } .soi-welcome-text { text-align: left; } .soi-welcome-band { padding: 14px 14px 32px; } }
+@media (max-width: 700px) { .soi-welcome { padding: 26px 22px 32px; } .soi-welcome-text { text-align: left; } .soi-welcome-band { padding: 40px 14px 32px; } }
 .soi-home .soi-welcome-band + .soi-sec { margin-top: 56px; }
 
 /* home: latest issue + continue + quote */
@@ -1323,11 +1323,26 @@ html.soi-vid-open { overflow: hidden; }
 .soi-store svg { width: 24px; height: 24px; fill: #fff; }
 .soi-store > span { display: flex; flex-direction: column; font-size: 17px; font-weight: 700; line-height: 1.05; letter-spacing: -.01em; }
 .soi-store small { font-size: 10.5px; font-weight: 500; letter-spacing: .02em; color: rgba(255, 255, 255, .7); margin-bottom: 2px; }
-.soi-getapp-watch { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 14.5px; font-weight: 700; color: #fff; }
-.soi-getapp-watch > span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--soi-gold); transition: background .2s; }
-.soi-getapp-watch svg { width: 15px; height: 15px; fill: #173A48; margin-left: 2px; }
-.soi-getapp-watch:hover > span, .soi-getapp-watch:focus-visible > span { background: var(--soi-crimson); } .soi-getapp-watch:hover svg { fill: #fff; }
-.soi-getapp-watch:focus-visible { outline: 2px solid var(--soi-gold); outline-offset: 4px; border-radius: 8px; }
+/* 13 Dec: the tour is a clear video button: picture, play mark, title and "Video" */
+.soi-getapp-watch { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 14px; margin-top: 24px; padding: 8px 18px 8px 8px; border-radius: 18px; background: linear-gradient(135deg, #E3DC8A, var(--soi-gold)); color: #173A48; box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .45); transition: transform .2s, box-shadow .2s, background .2s; -webkit-tap-highlight-color: transparent; }
+.soi-getapp-watch:hover { transform: translateY(-2px); box-shadow: 0 20px 38px -14px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .5); background: linear-gradient(135deg, #EDE79F, #DCD47E); }
+.soi-getapp-watch:active { transform: translateY(0) scale(.98); }
+.soi-getapp-watch:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.soi-gw-thumb { position: relative; flex: none; width: 58px; height: 58px; border-radius: 12px; overflow: hidden; background: #173A48; box-shadow: 0 0 0 2px rgba(23, 58, 72, .25); }
+.soi-gw-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; opacity: .75; }
+.soi-gw-play { position: absolute; inset: 0; display: grid; place-items: center; }
+.soi-gw-play::before { content: ""; position: absolute; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .5); animation: soiTourPulse 2s ease-out infinite; }
+.soi-gw-play svg { position: relative; width: 30px; height: 30px; padding: 8px 7px 8px 9px; box-sizing: border-box; border-radius: 50%; background: #fff; fill: #173A48; box-shadow: 0 4px 10px rgba(0, 0, 0, .3); }
+@keyframes soiTourPulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .soi-gw-play::before { animation: none; } }
+.soi-gw-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.soi-gw-txt b { font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+.soi-gw-txt small { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: rgba(23, 58, 72, .75); }
+.soi-gw-txt small svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.soi-gw-go { flex: none; margin-left: 6px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #173A48; transition: transform .2s; }
+.soi-gw-go svg { width: 16px; height: 16px; fill: none; stroke: var(--soi-gold); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.soi-getapp-watch:hover .soi-gw-go { transform: translateX(3px); }
+@media (max-width: 520px) { .soi-getapp-watch { display: flex; width: 100%; max-width: 380px; } .soi-gw-go { margin-left: auto; } }
 .soi-getapp-art { position: relative; align-self: end; height: 470px; }
 .soi-phone { --w: 230px; position: absolute; bottom: -70px; width: var(--w); aspect-ratio: 520 / 1125; padding: calc(var(--w) * .04); border-radius: calc(var(--w) * .17); background: #0B1F27; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6), inset 0 0 0 1.5px rgba(255, 255, 255, .14); }
 /* the screen: a status bar under the camera, then the app picture from its very top (13 Dec) */
