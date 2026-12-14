@@ -640,7 +640,7 @@
       var imgs = { articles: [PH49[3], PH49[8], PH49[14]].map(function (n) { return '/assets/photos/n/' + n + '-s.webp'; }), issues: D.i.slice(-3).map(function (x) { return '/assets/covers/' + x.slug + '.webp'; }),
         quran: [PH49[20], PH49[26], PH49[31]].map(function (n) { return '/assets/photos/n/' + n + '-s.webp'; }), quotes: [PH49[40], PH49[44], PH49[47]].map(function (n) { return '/assets/photos/n/' + n + '-s.webp'; }) };
       body.innerHTML = '<p class="soi-s-lbl">Showing all</p>' + COL.map(function (k) {
-        return '<button type="button" class="soi-s-col" data-s="' + k[0] + '"><span class="soi-s-ch"><b>' + k[1] + '</b><small>' + k[2] + '</small></span><span class="soi-s-cn">' + c[k[0]].toLocaleString() + '</span>' + fan(imgs[k[0]]) + '</button>';
+        return '<button type="button" class="soi-s-col" data-s="' + k[0] + '"><span class="soi-s-ch"><b>' + k[1] + '</b><small>' + k[2] + '</small></span><span class="soi-s-cn">' + (k[0] === 'issues' ? '' : c[k[0]].toLocaleString()) + '</span>' + fan(imgs[k[0]]) + '</button>';
       }).join('') + '<p class="soi-s-lbl">Try</p><div class="soi-s-try">' + ['patience', 'gratitude', '41:34', 'peace of mind', last.period, 'hereafter'].map(function (t) { return '<button type="button" data-try="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
     }
     function words(s) { return s.toLowerCase().split(/\s+/).filter(Boolean); }

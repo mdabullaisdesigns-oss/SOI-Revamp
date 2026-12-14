@@ -77,7 +77,7 @@ PAGE = r"""
 <section class="soi-wrap soi-sec soi-page-head soi-q2-head">
   <p class="soi-kicker">Quotes</p>
   <h1>Words to carry with you</h1>
-  <p>__N__ reflections from __ISSUES__ issues: the thought that closes each article, and the In Focus words of Maulana Wahiduddin Khan. Listen to them, share them as a picture, or open the article they come from.</p>
+  <p>__N__ reflections from all the issues: the thought that closes each article, and the In Focus words of Maulana Wahiduddin Khan. Listen to them, share them as a picture, or open the article they come from.</p>
 </section>
 <section class="soi-wrap soi-q2">
   <div class="soi-q2-tools">
@@ -252,7 +252,7 @@ def build(root, out_dir, issues, page, write):
     photos = ["/assets/photos/" + f for f in sorted(os.listdir(os.path.join(root, "site", "photos"))) if f.endswith(".webp")]
     json.dump({"topics": [t[0] for t in TOPICS], "photos": photos, "quotes": quotes}, open(os.path.join(out_dir, "assets", "quotes.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
-    body = PAGE.replace("__N__", f"{len(quotes):,}").replace("__ISSUES__", str(len({q['s'] for q in quotes})))
+    body = PAGE.replace("__N__", f"{len(quotes):,}")
     write("quotes/index.html", page("Quotes – Spirit of Islam", body, cls="soi-quotes", current="quotes",
                                     desc="Reflections from every issue of Spirit of Islam: the closing thought of each article and the In Focus words of Maulana Wahiduddin Khan."))
     return len(quotes), dropped

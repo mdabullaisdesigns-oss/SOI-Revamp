@@ -203,7 +203,7 @@ window.soiScreens = function () {
         var down = mine.filter(function (i) { return offline(i.slug, have); }).length;
         var missing = all.filter(function (i) { return !offline(i.slug, have); }), size = missing.reduce(function (a, i) { return a + (i.bytes || 0); }, 0);
         pane.innerHTML = '<div class="soi-app-savedhead"><span>' + mine.length + ' issues · ' + down + ' downloaded for offline</span>' +
-          (missing.length ? '<button type="button" id="soi-app-all">Save all (' + mb(size) + ')</button>' : '<span>All ' + all.length + ' issues are on this phone</span>') + '</div>' +
+          (missing.length ? '<button type="button" id="soi-app-all">Save all (' + mb(size) + ')</button>' : '<span>All the issues are on this phone</span>') + '</div>' +
           '<div class="soi-app-grid">' + mine.map(function (i) {
             var n = readCount(i), tot = i.articles || 1, pct = Math.min(100, Math.round(n / tot * 100)), off = offline(i.slug, have), packed = CFG.bundled.indexOf(i.slug) >= 0;
             return '<div class="soi-app-si"><a href="/issues/' + i.slug + '/">' + cover(i) + '<span class="soi-app-badge' + (off ? '' : ' is-online') + '">' + (off ? 'Offline' : 'Online') + '</span></a>' +
