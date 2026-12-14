@@ -74,6 +74,7 @@ jobs:
       - name: Pick the simulators (newest iPhone Pro and iPad Pro)
         run: python3 ios_app/tool/simulators.py >> "$GITHUB_ENV"
       - name: Build
+        id: build
         working-directory: ios_app
         run: |
           set -o pipefail
@@ -88,7 +89,7 @@ jobs:
             -destination "id=$IPHONE" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/iphone.xcresult" \
             | grep -E "Test (Case|Suite)|✔|✘|error|passed|failed" | tail -80
       - name: iPad screenshots
-        if: success() || failure()
+        if: (success() || failure()) && steps.build.outcome == 'success'
         working-directory: ios_app
         run: |
           set -o pipefail
