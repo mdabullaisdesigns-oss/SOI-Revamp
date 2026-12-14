@@ -1,0 +1,300 @@
+CoreData: error:   component is writeable
+2026-12-14 15:35:53.194492+0000 SOI[3622:16968] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator
+2026-12-14 15:35:53.194557+0000 SOI[3622:16968] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-14 15:35:53.194612+0000 SOI[3622:16968] [error] CoreData: error:   Device ID: 		16777226
+CoreData: error:   Device ID: 		16777226
+2026-12-14 15:35:53.195338+0000 SOI[3622:16968] [error] CoreData: error:   File Size: 		160 bytes
+CoreData: error:   File Size: 		160 bytes
+2026-12-14 15:35:53.195529+0000 SOI[3622:16968] [error] CoreData: error:   File inode: 		2376664
+CoreData: error:   File inode: 		2376664
+2026-12-14 15:35:53.195609+0000 SOI[3622:16968] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-14 15:35:53.195666+0000 SOI[3622:16968] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-14 15:35:53.195717+0000 SOI[3622:16968] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-14 15:35:53.195771+0000 SOI[3622:16968] [error] CoreData: error: d
+CoreData: error: d
+2026-12-14 15:35:53.195823+0000 SOI[3622:16968] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-14 15:35:53.195946+0000 SOI[3622:16968] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-14 15:35:53.196597+0000 SOI[3622:16968] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-14 15:35:53.196775+0000 SOI[3622:16968] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-14 15:35:53.196866+0000 SOI[3622:16968] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices
+2026-12-14 15:35:53.196967+0000 SOI[3622:16968] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-14 15:35:53.197029+0000 SOI[3622:16968] [error] CoreData: error:   Device ID: 		16777226
+CoreData: error:   Device ID: 		16777226
+2026-12-14 15:35:53.197105+0000 SOI[3622:16968] [error] CoreData: error:   File Size: 		2080 bytes
+CoreData: error:   File Size: 		2080 bytes
+2026-12-14 15:35:53.197162+0000 SOI[3622:16968] [error] CoreData: error:   File inode: 		2376687
+CoreData: error:   File inode: 		2376687
+2026-12-14 15:35:53.197631+0000 SOI[3622:16968] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-14 15:35:53.197701+0000 SOI[3622:16968] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-14 15:35:53.197749+0000 SOI[3622:16968] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-14 15:35:53.197838+0000 SOI[3622:16968] [error] CoreData: error: d
+CoreData: error: d
+2026-12-14 15:35:53.197893+0000 SOI[3622:16968] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-14 15:35:53.197948+0000 SOI[3622:16968] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-14 15:35:53.198030+0000 SOI[3622:16968] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-14 15:35:53.198098+0000 SOI[3622:16968] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-14 15:35:53.198660+0000 SOI[3622:16968] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A
+2026-12-14 15:35:53.198892+0000 SOI[3622:16968] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-14 15:35:53.199074+0000 SOI[3622:16968] [error] CoreData: error:   Device ID: 		16777226
+CoreData: error:   Device ID: 		16777226
+2026-12-14 15:35:53.199180+0000 SOI[3622:16968] [error] CoreData: error:   File Size: 		128 bytes
+CoreData: error:   File Size: 		128 bytes
+2026-12-14 15:35:53.199237+0000 SOI[3622:16968] [error] CoreData: error:   File inode: 		3116257
+CoreData: error:   File inode: 		3116257
+2026-12-14 15:35:53.199288+0000 SOI[3622:16968] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-14 15:35:53.200021+0000 SOI[3622:16968] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-14 15:35:53.200147+0000 SOI[3622:16968] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-14 15:35:53.200248+0000 SOI[3622:16968] [error] CoreData: error: d
+CoreData: error: d
+2026-12-14 15:35:53.200310+0000 SOI[3622:16968] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-14 15:35:53.200365+0000 SOI[3622:16968] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-14 15:35:53.200465+0000 SOI[3622:16968] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-14 15:35:53.200535+0000 SOI[3622:16968] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-14 15:35:53.200752+0000 SOI[3622:16968] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data
+2026-12-14 15:35:53.201637+0000 SOI[3622:16968] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-14 15:35:53.201759+0000 SOI[3622:16968] [error] CoreData: error:   Device ID: 		16777226
+CoreData: error:   Device ID: 		16777226
+2026-12-14 15:35:53.201824+0000 SOI[3622:16968] [error] CoreData: error:   File Size: 		384 bytes
+CoreData: error:   File Size: 		384 bytes
+2026-12-14 15:35:53.201874+0000 SOI[3622:16968] [error] CoreData: error:   File inode: 		3116258
+CoreData: error:   File inode: 		3116258
+2026-12-14 15:35:53.201932+0000 SOI[3622:16968] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-14 15:35:53.201990+0000 SOI[3622:16968] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-14 15:35:53.202303+0000 SOI[3622:16968] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-14 15:35:53.202360+0000 SOI[3622:16968] [error] CoreData: error: d
+CoreData: error: d
+2026-12-14 15:35:53.202411+0000 SOI[3622:16968] [error] CoreData: error:   775
+CoreData: error:   775
+2026-12-14 15:35:53.202467+0000 SOI[3622:16968] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-14 15:35:53.202623+0000 SOI[3622:16968] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-14 15:35:53.202692+0000 SOI[3622:16968] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-14 15:35:53.202771+0000 SOI[3622:16968] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers
+2026-12-14 15:35:53.203007+0000 SOI[3622:16968] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-14 15:35:53.203064+0000 SOI[3622:16968] [error] CoreData: error:   Device ID: 		16777226
+CoreData: error:   Device ID: 		16777226
+2026-12-14 15:35:53.203120+0000 SOI[3622:16968] [error] CoreData: error:   File Size: 		224 bytes
+CoreData: error:   File Size: 		224 bytes
+2026-12-14 15:35:53.203167+0000 SOI[3622:16968] [error] CoreData: error:   File inode: 		3118572
+CoreData: error:   File inode: 		3118572
+2026-12-14 15:35:53.203229+0000 SOI[3622:16968] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-14 15:35:53.203283+0000 SOI[3622:16968] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-14 15:35:53.203332+0000 SOI[3622:16968] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-14 15:35:53.203649+0000 SOI[3622:16968] [error] CoreData: error: d
+CoreData: error: d
+2026-12-14 15:35:53.203748+0000 SOI[3622:16968] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-14 15:35:53.203800+0000 SOI[3622:16968] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-14 15:35:53.203874+0000 SOI[3622:16968] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-14 15:35:53.203943+0000 SOI[3622:16968] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-14 15:35:53.204010+0000 SOI[3622:16968] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data
+2026-12-14 15:35:53.204068+0000 SOI[3622:16968] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-14 15:35:53.204335+0000 SOI[3622:16968] [error] CoreData: error:   Device ID: 		16777226
+CoreData: error:   Device ID: 		16777226
+2026-12-14 15:35:53.204397+0000 SOI[3622:16968] [error] CoreData: error:   File Size: 		192 bytes
+CoreData: error:   File Size: 		192 bytes
+2026-12-14 15:35:53.204461+0000 SOI[3622:16968] [error] CoreData: error:   File inode: 		3118592
+CoreData: error:   File inode: 		3118592
+2026-12-14 15:35:53.204509+0000 SOI[3622:16968] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-14 15:35:53.204558+0000 SOI[3622:16968] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-14 15:35:53.204610+0000 SOI[3622:16968] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-14 15:35:53.204659+0000 SOI[3622:16968] [error] CoreData: error: d
+CoreData: error: d
+2026-12-14 15:35:53.205208+0000 SOI[3622:16968] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-14 15:35:53.205277+0000 SOI[3622:16968] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-14 15:35:53.205371+0000 SOI[3622:16968] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-14 15:35:53.205448+0000 SOI[3622:16968] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-14 15:35:53.205519+0000 SOI[3622:16968] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data/Application
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data/Application
+2026-12-14 15:35:53.205666+0000 SOI[3622:16968] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-14 15:35:53.206005+0000 SOI[3622:16968] [error] CoreData: error:   Device ID: 		16777226
+CoreData: error:   Device ID: 		16777226
+2026-12-14 15:35:53.206079+0000 SOI[3622:16968] [error] CoreData: error:   File Size: 		4768 bytes
+CoreData: error:   File Size: 		4768 bytes
+2026-12-14 15:35:53.206138+0000 SOI[3622:16968] [error] CoreData: error:   File inode: 		3118754
+CoreData: error:   File inode: 		3118754
+2026-12-14 15:35:53.206201+0000 SOI[3622:16968] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-14 15:35:53.206264+0000 SOI[3622:16968] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-14 15:35:53.206324+0000 SOI[3622:16968] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-14 15:35:53.206371+0000 SOI[3622:16968] [error] CoreData: error: d
+CoreData: error: d
+2026-12-14 15:35:53.206421+0000 SOI[3622:16968] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-14 15:35:53.206941+0000 SOI[3622:16968] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-14 15:35:53.207048+0000 SOI[3622:16968] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-14 15:35:53.207120+0000 SOI[3622:16968] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-14 15:35:53.207189+0000 SOI[3622:16968] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data/Application/5C515D68-E4DA-4764-894A-3639BCEC650A
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data/Application/5C515D68-E4DA-4764-894A-3639BCEC650A
+2026-12-14 15:35:53.207246+0000 SOI[3622:16968] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-14 15:35:53.207378+0000 SOI[3622:16968] [error] CoreData: error:   Device ID: 		16777226
+CoreData: error:   Device ID: 		16777226
+2026-12-14 15:35:53.207517+0000 SOI[3622:16968] [error] CoreData: error:   File Size: 		224 bytes
+CoreData: error:   File Size: 		224 bytes
+2026-12-14 15:35:53.207571+0000 SOI[3622:16968] [error] CoreData: error:   File inode: 		3129850
+CoreData: error:   File inode: 		3129850
+2026-12-14 15:35:53.207741+0000 SOI[3622:16968] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-14 15:35:53.208015+0000 SOI[3622:16968] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-14 15:35:53.208096+0000 SOI[3622:16968] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-14 15:35:53.208146+0000 SOI[3622:16968] [error] CoreData: error: d
+CoreData: error: d
+2026-12-14 15:35:53.208198+0000 SOI[3622:16968] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-14 15:35:53.208251+0000 SOI[3622:16968] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-14 15:35:53.208465+0000 SOI[3622:16968] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-14 15:35:53.208548+0000 SOI[3622:16968] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-14 15:35:53.208624+0000 SOI[3622:16968] [error] CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data/Application/5C515D68-E4DA-4764-894A-3639BCEC650A/Library
+CoreData: error: Information for /Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data/Application/5C515D68-E4DA-4764-894A-3639BCEC650A/Library
+2026-12-14 15:35:53.208687+0000 SOI[3622:16968] [error] CoreData: error:   File Device ID: 	0
+CoreData: error:   File Device ID: 	0
+2026-12-14 15:35:53.208735+0000 SOI[3622:16968] [error] CoreData: error:   Device ID: 		16777226
+CoreData: error:   Device ID: 		16777226
+2026-12-14 15:35:53.209258+0000 SOI[3622:16968] [error] CoreData: error:   File Size: 		128 bytes
+CoreData: error:   File Size: 		128 bytes
+2026-12-14 15:35:53.209324+0000 SOI[3622:16968] [error] CoreData: error:   File inode: 		3129852
+CoreData: error:   File inode: 		3129852
+2026-12-14 15:35:53.209376+0000 SOI[3622:16968] [error] CoreData: error:   File user ID: 		501
+CoreData: error:   File user ID: 		501
+2026-12-14 15:35:53.209422+0000 SOI[3622:16968] [error] CoreData: error:   File group ID: 		20
+CoreData: error:   File group ID: 		20
+2026-12-14 15:35:53.209475+0000 SOI[3622:16968] [error] CoreData: error:   File Permissions:
+CoreData: error:   File Permissions: 	
+2026-12-14 15:35:53.209524+0000 SOI[3622:16968] [error] CoreData: error: d
+CoreData: error: d
+2026-12-14 15:35:53.209576+0000 SOI[3622:16968] [error] CoreData: error:   755
+CoreData: error:   755
+2026-12-14 15:35:53.209626+0000 SOI[3622:16968] [error] CoreData: error:   component is not a symbolic link
+CoreData: error:   component is not a symbolic link
+2026-12-14 15:35:53.210208+0000 SOI[3622:16968] [error] CoreData: error:   component is readable
+CoreData: error:   component is readable
+2026-12-14 15:35:53.210288+0000 SOI[3622:16968] [error] CoreData: error:   component is writeable
+CoreData: error:   component is writeable
+2026-12-14 15:35:53.210370+0000 SOI[3622:16968] [error] CoreData: error: Failed to stat path '/Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data/Application/5C515D68-E4DA-4764-894A-3639BCEC650A/Library/Application Support', errno 2 / No such file or directory.
+CoreData: error: Failed to stat path '/Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data/Application/5C515D68-E4DA-4764-894A-3639BCEC650A/Library/Application Support', errno 2 / No such file or directory.
+2026-12-14 15:35:53.210441+0000 SOI[3622:16968] [error] CoreData: error:   Sandbox access to file-write-create denied
+CoreData: error:   Sandbox access to file-write-create denied
+2026-12-14 15:35:53.211187+0000 SOI[3622:16968] [error] CoreData: error: addPersistentStoreWithType:configuration:URL:options:error: returned error NSCocoaErrorDomain (512)
+CoreData: error: addPersistentStoreWithType:configuration:URL:options:error: returned error NSCocoaErrorDomain (512)
+2026-12-14 15:35:53.211295+0000 SOI[3622:16968] [error] CoreData: error: userInfo:
+CoreData: error: userInfo:
+2026-12-14 15:35:53.211358+0000 SOI[3622:16968] [error] CoreData: error: 	reason : Failed to create file; code = 2
+CoreData: error: 	reason : Failed to create file; code = 2
+2026-12-14 15:35:53.211409+0000 SOI[3622:16968] [error] CoreData: error: storeType: SQLite
+CoreData: error: storeType: SQLite
+2026-12-14 15:35:53.211494+0000 SOI[3622:16968] [error] CoreData: error: configuration: default
+CoreData: error: configuration: default
+2026-12-14 15:35:53.211583+0000 SOI[3622:16968] [error] CoreData: error: URL: file:///Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data/Application/5C515D68-E4DA-4764-894A-3639BCEC650A/Library/Application%20Support/default.store
+CoreData: error: URL: file:///Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data/Application/5C515D68-E4DA-4764-894A-3639BCEC650A/Library/Application%20Support/default.store
+2026-12-14 15:35:53.213644+0000 SOI[3622:16968] [error] CoreData: error: <NSPersistentStoreCoordinator: 0x107ddc580>: Attempting recovery from error encountered during addPersistentStore: 0x107c74f60 Error Domain=NSCocoaErrorDomain Code=512 "The file couldn’t be saved." UserInfo={reason=Failed to create file; code = 2}
+CoreData: error: <NSPersistentStoreCoordinator: 0x107ddc580>: Attempting recovery from error encountered during addPersistentStore: 0x107c74f60 Error Domain=NSCocoaErrorDomain Code=512 "The file couldn’t be saved." UserInfo={reason=Failed to create file; code = 2}
+2026-12-14 15:35:53.213930+0000 SOI[3622:16968] [error] CoreData: error: During recovery, parent directory path reported as missing
+CoreData: error: During recovery, parent directory path reported as missing
+2026-12-14 15:35:53.233150+0000 SOI[3622:16968] [error] CoreData: error: Recovery attempt while adding <NSPersistentStoreDescription: 0x107c74f60> (type: SQLite, url: file:///Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data/Application/5C515D68-E4DA-4764-894A-3639BCEC650A/Library/Application%20Support/default.store) was successful!
+CoreData: error: Recovery attempt while adding <NSPersistentStoreDescription: 0x107c74f60> (type: SQLite, url: file:///Users/runner/Library/Developer/CoreSimulator/Devices/18687C5D-B8D2-480E-B677-4989A5C9331A/data/Containers/Data/Application/5C515D68-E4DA-4764-894A-3639BCEC650A/Library/Application%20Support/default.store) was successful!
+Test Suite 'All tests' passed at 2026-12-14 15:36:00.723.
+✔ Test hashMatchesTheWebsite() passed after 0.001 seconds.
+✔ Test photoPickerGivesEachPlaceItsOwnPhoto() passed after 0.001 seconds.
+✔ Test shortPeriods() passed after 0.001 seconds.
+✔ Test bundledContentLoads() passed after 0.069 seconds.
+✔ Test readingSampleShowsUntilFiveArticles() passed after 0.092 seconds.
+✔ Suite SOITests passed after 0.167 seconds.
+✔ Test run with 5 tests in 1 suite passed after 0.168 seconds.
+Test Case '-[SOIUITests.ScreenshotTests testArchive]' started.
+Test Case '-[SOIUITests.ScreenshotTests testArchive]' passed (27.063 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testArticleReadAlong]' started.
+Test Case '-[SOIUITests.ScreenshotTests testArticleReadAlong]' passed (21.351 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testHomeEveningAndNight]' started.
+Test Case '-[SOIUITests.ScreenshotTests testHomeEveningAndNight]' passed (34.581 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testHomeMorning]' started.
+Test Case '-[SOIUITests.ScreenshotTests testHomeMorning]' passed (98.545 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testIssuePage]' started.
+Test Case '-[SOIUITests.ScreenshotTests testIssuePage]' passed (27.616 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testLargeText]' started.
+Test Case '-[SOIUITests.ScreenshotTests testLargeText]' passed (12.354 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testListeningBarAndDark]' started.
+Test Case '-[SOIUITests.ScreenshotTests testListeningBarAndDark]' passed (81.068 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testMenu]' started.
+Test Case '-[SOIUITests.ScreenshotTests testMenu]' passed (21.137 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testPlayer]' started.
+Test Case '-[SOIUITests.ScreenshotTests testPlayer]' passed (19.431 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testProfile]' started.
+Test Case '-[SOIUITests.ScreenshotTests testProfile]' passed (71.232 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testQuiz]' started.
+Test Case '-[SOIUITests.ScreenshotTests testQuiz]' passed (46.887 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testQuotes]' started.
+Test Case '-[SOIUITests.ScreenshotTests testQuotes]' passed (23.051 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testSavedAndDownloads]' started.
+Test Case '-[SOIUITests.ScreenshotTests testSavedAndDownloads]' passed (43.575 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testSavedDark]' started.
+Test Case '-[SOIUITests.ScreenshotTests testSavedDark]' passed (13.100 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testSearch]' started.
+Test Case '-[SOIUITests.ScreenshotTests testSearch]' passed (27.957 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testTopics]' started.
+Test Case '-[SOIUITests.ScreenshotTests testTopics]' passed (29.555 seconds).
+Test Suite 'ScreenshotTests' passed at 2026-12-14 15:46:13.540.
+Test Suite 'SOIUITests.xctest' passed at 2026-12-14 15:46:13.542.
+Test Suite 'All tests' passed at 2026-12-14 15:46:13.542.
