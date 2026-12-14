@@ -1,0 +1,8 @@
+   0.0  Want to write to Spirit of Islam?
+   5.0  Open Contact Us. Enter your name and email.
+  10.0  Choose a topic and write your message.
+  13.0  Press Send Me a Code. A six-digit code arrives in your inbox.
+  18.0  Type it in and press Send My Message.
+  22.0  The code simply shows the message is really from you.
+  26.0  It works for 15 minutes. A reply comes by email.
+  31.0  You're all set.

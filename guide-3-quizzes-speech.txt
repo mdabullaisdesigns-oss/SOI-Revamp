@@ -1,0 +1,7 @@
+   0.0  Here's how to earn gems with quizzes.
+   5.9  Open any issue and tap Quiz.
+   9.7  Answer each question before the timer runs out.
+  13.4  Every right answer earns 10 gems.
+  16.7  Get three in a row and you earn a bonus.
+  19.6  At the end, see your score and share it with friends.
+  24.0  Next, learn how to share an article.

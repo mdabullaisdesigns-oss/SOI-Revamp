@@ -1,0 +1,11 @@
+   0.0  Open an issue to see every article in it.
+   6.5  Tap a title to open one.
+   8.4  Press play.
+   9.4  The sentence being read glows gold and the page follows along.
+  15.5  Tap any sentence to listen from there.
+  18.2  Go back or forward 10 seconds at a time.
+  22.1  Speed lets you listen from three-quarter speed up to double.
+  26.4  Follow the text and play the next article are both on.
+  30.0  Download saves the audio.
+  32.4  Scroll away and the player waits at the bottom.
+  36.5  Save and share sit beside the author's name.

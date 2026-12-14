@@ -1,0 +1,9 @@
+   0.0  Here's how to listen with Read Along.
+   5.0  Open any issue and tap an article.
+   8.2  Press play.
+   9.8  The sentence being read lights up and the page follows the voice.
+  15.5  Tap any sentence to listen from there.
+  18.9  Skip back or ahead 15 seconds or change the speed.
+  23.3  Keep listening anywhere in the app, from the listening bar.
+  28.1  Tap it to open the full player, with the words right above.
+  32.8  Next, learn how to save issues for offline.

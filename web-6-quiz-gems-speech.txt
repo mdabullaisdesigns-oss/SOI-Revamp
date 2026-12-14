@@ -1,0 +1,5 @@
+   0.0  Every issue ends with a short quiz. Press Begin the Quiz. Type your name and press Let's Start.
+  12.0  Ten questions, thirty seconds each. Choose an answer and an explanation from the article follows.
+  20.0  At the end, you get a scoreboard to share. You also earn gems as you read.
+  26.0  Ten for finishing an article, five for each correct answer, and twenty more for seven or above.
+  33.0  These values may still change. The leaderboard opens with free accounts.

@@ -1,0 +1,10 @@
+   0.0  Looking for something?
+   4.0  Press the search icon.
+   6.0  Search covers every article in all the issues.
+  10.0  Type a word, like patience.
+  13.0  Every match is highlighted.
+  15.0  Narrow it down by section or by year.
+  19.0  Quran references work too.
+  21.0  Type 51-56 to find every article that cites the verse.
+  26.0  Over a thousand verses can be found this way.
+  29.0  Tap a result, and it opens right at that article.

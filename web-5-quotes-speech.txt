@@ -1,0 +1,8 @@
+   0.0  Quotes holds 1,778 reflections from every issue.
+   9.0  Spotlight shows one at a time.
+  12.0  Use the arrows to move on.
+  14.0  Gallery shows them all as cards.
+  17.0  Find a word, filter by topic or year, or press Surprise Me.
+  22.0  Each quote can be heard, shared as a picture, sent on WhatsApp, or copied.
+  28.0  On Home, you'll find a quote of the day.
+  31.0  Press another quote for a fresh one.

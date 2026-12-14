@@ -1,0 +1,10 @@
+   0.0  Every issue since January 2013 is in the archive.
+   7.0  Point to Archives in the menu.
+  10.0  Choose a year and its covers appear.
+  13.0  Or open the archive page itself.
+  16.0  Tap a year to jump to it.
+  18.0  A switch between Grid and List, whichever suits you.
+  22.0  As you scroll, the year stays at the top.
+  26.0  Under each cover, choose Read & Listen
+  29.0  or open the PDF.
+  31.0  And on every issue page, browse full archive brings you back.

@@ -1,0 +1,7 @@
+   0.0  Here's how to save issues for offline.
+   5.6  Every issue that comes with the app already works without internet.
+  11.4  When a new issue comes out, open it and tap Save at the top.
+  16.8  In a moment, it's saved on your phone.
+  20.6  Find your issues in Saved, each marked Offline.
+  25.7  Now read anywhere, even with no connection.
+  29.2  Next, learn how to earn gems with quizzes.
