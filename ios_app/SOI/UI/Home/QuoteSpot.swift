@@ -28,7 +28,7 @@ struct QuoteSpot: View {
     var body: some View {
         if let q = shown ?? quoteOfDay(content.quotes, now: now) {
             VStack(spacing: 0) {
-                SectionHeader("Quote of the day", link: "All quotes") { router.go(.quotes) }
+                SectionHeader("Quote of the day", link: "All quotes") { router.go(.quotes()) }
                 card(q)
                     .id(q.key)
                     .transition(.opacity)

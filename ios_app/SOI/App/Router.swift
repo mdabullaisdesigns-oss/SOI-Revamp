@@ -4,7 +4,7 @@ import Observation
 /// Every place the app can open. Screens push these onto the current tab, so Back always works.
 enum Route: Hashable {
     case issue(slug: String, article: String? = nil, at: Double? = nil, tab: String? = nil)
-    case quotes
+    case quotes(String? = nil)
     case gems
     case quiz(String)
     case topics(String? = nil)

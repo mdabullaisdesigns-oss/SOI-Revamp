@@ -13,7 +13,7 @@ struct QuickCircles: View {
 
     private let items: [Item] = [
         Item(label: "Archive", symbol: "books.vertical") { $0.show(.archive) },
-        Item(label: "Quotes", symbol: "quote.opening") { $0.go(.quotes) },
+        Item(label: "Quotes", symbol: "quote.opening") { $0.go(.quotes()) },
         Item(label: "Saved", symbol: "bookmark") { $0.show(.saved) },
         Item(label: "Gems", symbol: "diamond") { $0.go(.gems) },
         Item(label: "Topics", symbol: "square.grid.2x2") { $0.go(.topics()) },
@@ -300,7 +300,7 @@ struct DayPath: View {
         let p = store.progress
         let a0 = issue.arts.first
         let steps = [
-            Step(state: store.quoteDay == dk ? "done" : "", small: "Quote of the day", title: "Reflect on one thought", note: "1 min", route: .quotes),
+            Step(state: store.quoteDay == dk ? "done" : "", small: "Quote of the day", title: "Reflect on one thought", note: "1 min", route: .quotes()),
             Step(state: store.readToday ? "done" : (p != nil ? "now" : ""), small: "Listen",
                  title: p?.title ?? a0?.title ?? "The first article",
                  note: p != nil ? "Continue listening" : "\(a0?.minutes ?? 3) min · listen or read",

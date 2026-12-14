@@ -66,11 +66,11 @@ extension View {
         navigationDestination(for: Route.self) { r in
             switch r {
             case let .issue(slug, article, at, tab): IssueView(slug: slug, article: article, at: at, tab: tab).id(slug)
-            case .quotes: Upcoming(title: "Quotes")
+            case .quotes(let start): QuotesView(start: start)
             case .gems: Upcoming(title: "Gems")
             case .quiz: Upcoming(title: "Quiz", note: "The quiz and its gems come in a later test build.")
-            case .topics(let t): Upcoming(title: t ?? "Topics")
-            case .search: Upcoming(title: "Search")
+            case .topics(let t): if let t { TopicView(topic: t) } else { TopicsView() }
+            case .search: SearchView()
             case .about(let part): Upcoming(title: part == "founder" ? "Our founder" : part == "team" ? "The SOI team" : "About Spirit of Islam")
             case .contact: Upcoming(title: "Contact us")
             case .signIn: Upcoming(title: "Sign in", note: "Sign in with Apple comes in a later test build.")

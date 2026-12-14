@@ -73,7 +73,7 @@ struct MenuView: View {
                     group("Read", [
                         ("Latest issue", { if let l = content.latest { go(.issue(slug: l.slug)) } else { tab(.archive) } }),
                         ("Archive · every issue", { tab(.archive) }),
-                        ("Quotes", { go(.quotes) }),
+                        ("Quotes", { go(.quotes()) }),
                         ("Search", { go(.search) }),
                     ])
                     group("You", [
