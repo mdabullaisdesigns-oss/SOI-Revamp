@@ -147,21 +147,31 @@ jobs:
       - name: Older voice takes (app guides)
         uses: actions/download-artifact@v4
         with: { name: video-vo, path: vo/old, run-id: 46050028367, github-token: "${{ github.token }}" }
-      - name: Stills, streams and sound
+      - name: Stills (every frame of the parts to change) and word times
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
+          python3 -m pip install -q faster-whisper
           mkdir -p vids prev
-          ls vo/old | tee prev/old-voice-files.txt
           for b in soi-intro guide-2-offline; do
             aws s3 cp "s3://$R2_BUCKET/SOI Tutotial-videos/$b.mp4" "vids/$b.mp4" --endpoint-url "$R2_ENDPOINT" --only-show-errors
-            ffprobe -v error -show_streams -show_format "vids/$b.mp4" > "prev/$b-probe.txt"
-            mkdir -p "prev/$b"
-            ffmpeg -v error -i "vids/$b.mp4" -vf fps=2 -q:v 2 "prev/$b/%03d.jpg"
-            ffmpeg -nostats -i "vids/$b.mp4" -af "silencedetect=n=-38dB:d=0.25" -f null - 2>&1 | grep silence_ > "prev/$b-silence.txt" || true
-            ffmpeg -v error -i "vids/$b.mp4" -ac 1 -ar 100 -f s16le - | python3 -c "import sys,array;a=array.array('h',sys.stdin.buffer.read());print('\n'.join('%.2f %d'%(i/100,abs(v)) for i,v in enumerate(a)))" > /dev/null || true
-            ffmpeg -nostats -i "vids/$b.mp4" -af "astats=metadata=1:reset=5,ametadata=print:key=lavfi.astats.Overall.RMS_level" -f null - 2>&1 | grep -E "pts_time|RMS_level" | paste - - | awk '{print $3, $NF}' | sed 's/pts_time://;s/lavfi.astats.Overall.RMS_level=//' > "prev/$b-rms.txt" || true
           done
-          ls prev | head; du -sh prev
+          ff() { mkdir -p "prev/$1-$2"; ffmpeg -v error -ss $2 -i "vids/$1.mp4" -t $3 -q:v 2 -start_number 0 "prev/$1-$2/%04d.jpg"; }
+          ff soi-intro 4 11
+          ff guide-2-offline 3.5 8
+          ff guide-2-offline 18.5 12.5
+          python3 - <<'PY'
+          import subprocess, numpy as np
+          from faster_whisper import WhisperModel
+          m = WhisperModel("small.en", device="cpu", compute_type="int8")
+          for b in ["soi-intro", "guide-2-offline"]:
+              pcm = subprocess.run(["ffmpeg","-v","error","-i",f"vids/{b}.mp4","-ac","1","-ar","16000","-f","s16le","-"],capture_output=True,check=True).stdout
+              a = np.frombuffer(pcm, np.int16).astype(np.float32)/32768
+              segs,_ = m.transcribe(a, language="en", beam_size=5, word_timestamps=True)
+              with open(f"prev/{b}-words.txt","w") as f:
+                  for s in segs:
+                      for w in s.words: f.write(f"{w.start:.2f} {w.end:.2f} {w.word.strip()}\n")
+          PY
+          du -sh prev
       - uses: actions/upload-artifact@v4
         with: { name: previews-frames, path: prev }
 
