@@ -81,6 +81,7 @@ enum UITest {
             engine.preview(issue, a, at: a.dur * 0.38)
         }
         if d.bool(forKey: "SOI_SEED") { await seedSaved(issue, content: content, store: store, saved: saved) }
+        if d.bool(forKey: "SOI_ACCOUNT") { seedAccount(slug, store: store) }
         switch d.string(forKey: "SOI_OPEN") {
         case "issue": router.go(.issue(slug: slug))
         case "article": if let a { router.go(.issue(slug: slug, article: a.id)) }
@@ -93,6 +94,10 @@ enum UITest {
         case "saved": router.show(.saved)
         case "downloads": router.show(.saved); router.go(.downloads)
         case "audio": router.go(.issue(slug: slug, tab: "audio"))
+        case "quiz": router.go(.issue(slug: slug)); router.go(.quiz(slug))
+        case "profile": router.show(.profile)
+        case "gems": router.show(.profile); router.go(.gems)
+        case "signin": router.show(.profile); router.go(.signIn)
         default: break
         }
     }
@@ -112,6 +117,18 @@ enum UITest {
         var busy: [String: Double] = [:]
         if rec.count > 3, let u = rec[3].audio { busy[u.absoluteString] = 0.42 }
         Downloads.shared.pretend(list, busy: busy)
+    }
+
+    /// `-SOI_ACCOUNT YES`: a sample reader, signed in, with a quiz taken and twelve days of reading
+    @MainActor static func seedAccount(_ slug: String, store: Store) {
+        let cal = Calendar.current
+        let since = cal.date(from: DateComponents(year: 2026, month: 11, day: 3)) ?? Clock.now
+        store.setAccount(Account(name: "Aisha Rahman", email: "aisha@example.com", photo: nil, since: since, appleID: nil))
+        if store.quizBest(slug) == nil { store.finishQuiz(slug, score: 8, gems: 90) }
+        for i in 0..<14 where i != 11 {
+            let day = cal.date(byAdding: .day, value: -i, to: Clock.now) ?? Clock.now
+            store.pretendRead("sample-reading", "day-\(i)", at: day)
+        }
     }
 
     /// `-SOI_SEED YES`: a reader halfway through the second article of the latest issue

@@ -29,7 +29,7 @@ struct RootView: View {
                 }
                 Tab("Profile", systemImage: "person.crop.circle", value: AppTab.profile) {
                     NavigationStack(path: router.path(.profile)) {
-                        Upcoming(title: "Profile", note: "Your reading, gems and settings. It comes in a later test build.").withRoutes()
+                        ProfileView().withRoutes()
                     }
                 }
             }
@@ -67,14 +67,14 @@ extension View {
             switch r {
             case let .issue(slug, article, at, tab): IssueView(slug: slug, article: article, at: at, tab: tab).id(slug)
             case .quotes(let start): QuotesView(start: start)
-            case .gems: Upcoming(title: "Gems")
-            case .quiz: Upcoming(title: "Quiz", note: "The quiz and its gems come in a later test build.")
+            case .gems: GemsView()
+            case .quiz(let slug): QuizView(slug: slug)
             case .topics(let t): if let t { TopicView(topic: t) } else { TopicsView() }
             case .search: SearchView()
             case .downloads: DownloadsView()
             case .about(let part): Upcoming(title: part == "founder" ? "Our founder" : part == "team" ? "The SOI team" : "About Spirit of Islam")
             case .contact: Upcoming(title: "Contact us")
-            case .signIn: Upcoming(title: "Sign in", note: "Sign in with Apple comes in a later test build.")
+            case .signIn: SignInSheet()
             case .welcome: Upcoming(title: "Welcome tour")
             case .video: Upcoming(title: "How to use SOI")
             case .designer: Upcoming(title: "Md Abullais")

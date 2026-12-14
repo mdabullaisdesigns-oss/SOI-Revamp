@@ -27,6 +27,7 @@ struct ArticleCard: View {
                     byline
                     if article.hasAudio { ListenCard(issue: issue, article: article) }
                     Reader(article: article, lit: lit, tappable: tappable, onSentence: onSentence)
+                        .environment(\.readerScale, store.readerSize)
                     EndBox(issue: issue, article: article, onNext: onNext, onAll: onAll)
                         .onAppear { store.markRead(issue.slug, article.id) }
                 }

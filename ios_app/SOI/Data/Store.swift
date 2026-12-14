@@ -16,6 +16,7 @@ final class Store {
     private(set) var quoteDay = ""
     private(set) var quizDay = ""
     private(set) var gems = 0
+    private(set) var quizBests: [String: Int] = [:]
     private(set) var savedQuoteTexts: [[String: String]] = []
     private(set) var videosWatched: Set<String> = []
     private(set) var offlineIssues: Set<String> = []
@@ -25,6 +26,8 @@ final class Store {
     private(set) var artFrac: [String: [String: Double]] = [:]
     /// what is playing, or was playing last
     private(set) var now: NowPlaying?
+    /// Article text size: 0.9, 1, 1.15 or 1.3
+    var readerSize: Double = 1 { didSet { defaults.set(readerSize, forKey: "soiReaderSize") } }
     var rate: Double = 1 { didSet { defaults.set(rate, forKey: "soiRate") } }
     var autoplay = true { didSet { defaults.set(autoplay ? 1 : 0, forKey: "soiAutoplay") } }
     /// false after "Sleep: end of this article", so the next article does not start
@@ -45,6 +48,7 @@ final class Store {
         quoteDay = defaults.string(forKey: "soiQuoteDay") ?? ""
         quizDay = defaults.string(forKey: "soiQuizDay") ?? ""
         gems = decode(Int.self, "soiGems") ?? 0
+        quizBests = decode([String: Int].self, "soiQuizBest") ?? [:]
         savedQuoteTexts = decode([[String: String]].self, "soiSavedQuotes") ?? []
         videosWatched = Set(decode([String].self, "soiVideosSeen") ?? [])
         offlineIssues = Set(decode([String].self, "soiOffline") ?? [])
@@ -53,6 +57,7 @@ final class Store {
         artFrac = decode([String: [String: Double]].self, "soiArtFrac") ?? [:]
         now = decode(NowPlaying.self, "soiNow")
         rate = defaults.object(forKey: "soiRate") == nil ? 1 : defaults.double(forKey: "soiRate")
+        readerSize = defaults.object(forKey: "soiReaderSize") == nil ? 1 : defaults.double(forKey: "soiReaderSize")
         autoplay = defaults.object(forKey: "soiAutoplay") == nil ? true : defaults.integer(forKey: "soiAutoplay") != 0
         autoNext = defaults.object(forKey: "soiAutoNext") == nil ? true : defaults.integer(forKey: "soiAutoNext") != 0
         readAlong = defaults.string(forKey: "soiAudioFollow") != "0"
@@ -136,6 +141,20 @@ final class Store {
         defaults.set(quoteDay, forKey: "soiQuoteDay")
     }
 
+    // MARK: quiz
+
+    /// the best score per issue
+    func quizBest(_ slug: String) -> Int? { quizBests[slug] }
+
+    func finishQuiz(_ slug: String, score: Int, gems won: Int) {
+        quizBests[slug] = max(quizBests[slug] ?? 0, score)
+        encode(quizBests, "soiQuizBest")
+        gems += won
+        encode(gems, "soiGems")
+        quizDay = Store.dayKey()
+        defaults.set(quizDay, forKey: "soiQuizDay")
+    }
+
     // MARK: small marks
 
     /// which greeting line to show; moves on each time Home opens
@@ -156,6 +175,47 @@ final class Store {
     }
 
     var signedIn: Bool { account != nil }
+
+    func setAccount(_ a: Account?) {
+        account = a
+        encode(a, "soiAccount")
+    }
+
+    // MARK: reading figures for Profile, worked out from what was read on this phone
+
+    /// the days (as "2026-12-12") on which something was read
+    var readDays: Set<String> {
+        Set(read.values.flatMap(\.values).map { Store.dayKey(Date(timeIntervalSince1970: Double($0) / 1000)) })
+    }
+
+    /// days in a row, up to today (or yesterday, when today has nothing yet)
+    var streak: Int {
+        let days = readDays
+        let cal = Calendar.current
+        var d = Clock.now
+        if !days.contains(Store.dayKey(d)) { d = cal.date(byAdding: .day, value: -1, to: d) ?? d }
+        var n = 0
+        while days.contains(Store.dayKey(d)) {
+            n += 1
+            d = cal.date(byAdding: .day, value: -1, to: d) ?? d
+        }
+        return n
+    }
+
+    /// the last 14 days, oldest first: true where something was read
+    var lastTwoWeeks: [Bool] {
+        let days = readDays
+        let cal = Calendar.current
+        return (0..<14).reversed().map { i in days.contains(Store.dayKey(cal.date(byAdding: .day, value: -i, to: Clock.now) ?? Clock.now)) }
+    }
+
+    var finishedCount: Int { read.values.reduce(0) { $0 + $1.count } }
+
+    /// for the UI tests: something read on a given day
+    func pretendRead(_ slug: String, _ id: String, at d: Date) {
+        read[slug, default: [:]][id] = Int(d.timeIntervalSince1970 * 1000)
+        encode(read, "soiRead")
+    }
 }
 
 /// what is playing or was playing last
@@ -173,6 +233,8 @@ struct Account: Codable, Hashable, Sendable {
     var email: String
     var photo: String?
     var since: Date?
+    /// the Sign in with Apple user, to check it is still allowed
+    var appleID: String?
 }
 
 /// The time the app goes by. UI tests fix it (`-SOI_NOW 2026-12-12T08:30:00`), so screenshots show the morning sky.

@@ -60,6 +60,11 @@ struct ReaderStyle: Hashable {
     }
 }
 
+extension EnvironmentValues {
+    /// Article text size, on top of the phone's own text size: 0.9, 1, 1.15 or 1.3
+    @Entry var readerScale: CGFloat = 1
+}
+
 private let litInk = Color(hex: 0x12323E)
 
 /// One block: a paragraph, or a box (quote, thought, verse, note…) with blocks inside.
@@ -218,13 +223,21 @@ struct SentenceText: View {
     let ctx: ReaderContext
     var dropCap = false
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.readerScale) private var scale
+
+    /// the style with the reader's chosen text size (Profile › Article text size)
+    private var sized: ReaderStyle {
+        var x = style
+        x.size *= scale
+        return x
+    }
 
     var body: some View {
         Text(attributed)
-            .lineSpacing(style.size * style.spacing * 0.62)
-            .multilineTextAlignment(style.align)
-            .tint(style.color)
-            .frame(maxWidth: .infinity, alignment: style.align == .center ? .center : style.align == .trailing ? .trailing : .leading)
+            .lineSpacing(sized.size * sized.spacing * 0.62)
+            .multilineTextAlignment(sized.align)
+            .tint(sized.color)
+            .frame(maxWidth: .infinity, alignment: sized.align == .center ? .center : sized.align == .trailing ? .trailing : .leading)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -236,7 +249,7 @@ struct SentenceText: View {
             if !capDone, let first = text.firstIndex(where: { !$0.isWhitespace }), text[first].isLetter {
                 // the first letter, large, in teal Cita, as the website's drop cap
                 var cap = AttributedString(String(text[first]))
-                cap.font = .cita(style.size * 2.9, bold: true, relativeTo: .largeTitle)
+                cap.font = .cita(sized.size * 2.9, bold: true, relativeTo: .largeTitle)
                 cap.foregroundColor = .soiAccent
                 cap.baselineOffset = -2
                 out += cap
@@ -244,8 +257,8 @@ struct SentenceText: View {
                 capDone = true
             }
             var a = AttributedString(text)
-            a.font = r.ref ? style.font(bold: true, size: style.size * 0.82) : style.font(bold: r.bold || style.bold, italic: r.italic || style.italic)
-            a.foregroundColor = r.ref ? .soiAccent : style.color
+            a.font = r.ref ? sized.font(bold: true, size: sized.size * 0.82) : sized.font(bold: r.bold || sized.bold, italic: r.italic || sized.italic)
+            a.foregroundColor = r.ref ? .soiAccent : sized.color
             if r.link, !r.href.isEmpty, let u = URL(string: SOIConfig.abs(r.href)) {
                 a.link = u
                 a.underlineStyle = Text.LineStyle(pattern: .solid, color: .soiGold)

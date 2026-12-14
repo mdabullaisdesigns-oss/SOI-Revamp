@@ -178,4 +178,32 @@ final class ScreenshotTests: XCTestCase {
         _ = launch("2026-12-12T22:30:00", dark: true, extra: ["-SOI_OPEN", "saved"], waitFor: bar("Saved"))
         shot("\(idiom)-p3-13-saved-dark")
     }
+
+    // MARK: phase 4
+
+    @MainActor func testQuiz() {
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "quiz"], waitFor: { $0.buttons["Begin the quiz"].firstMatch })
+        shot("\(idiom)-p4-01-quiz-intro")
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "quiz", "-SOI_QUIZ", "answered"], waitFor: { $0.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Read it in the article")).firstMatch })
+        shot("\(idiom)-p4-02-quiz-answered")
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "quiz", "-SOI_QUIZ", "result"], waitFor: { $0.buttons["Try again"].firstMatch })
+        shot("\(idiom)-p4-03-quiz-result")
+    }
+
+    @MainActor func testProfile() {
+        let app = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "profile", "-SOI_ACCOUNT", "YES"], waitFor: { $0.staticTexts["My reading"].firstMatch })
+        shot("\(idiom)-p4-04-profile")
+        app.scrollViews.firstMatch.swipeUp(velocity: .slow)
+        sleep(1)
+        shot("\(idiom)-p4-05-profile-scroll")
+        app.buttons["Article text size"].firstMatch.tap()
+        sleep(2)
+        shot("\(idiom)-p4-06-text-size")
+        _ = launch("2026-12-12T09:00:00", seed: false, extra: ["-SOI_OPEN", "profile"], waitFor: { $0.buttons["Sign in"].firstMatch })
+        shot("\(idiom)-p4-07-profile-signed-out")
+        _ = launch("2026-12-12T09:00:00", seed: false, extra: ["-SOI_OPEN", "signin"], waitFor: { $0.staticTexts["Keep your reading safe"].firstMatch })
+        shot("\(idiom)-p4-08-sign-in")
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "gems", "-SOI_ACCOUNT", "YES"], waitFor: { $0.staticTexts["SOI Gems"].firstMatch })
+        shot("\(idiom)-p4-09-gems")
+    }
 }
