@@ -3,6 +3,7 @@
 of issues, plus the still frames of those hits, to the output folder.
 Usage: python3 check.py <videos folder> <output folder>"""
 import os, re, subprocess, sys, glob, shutil
+import numpy as np
 from faster_whisper import WhisperModel
 
 src, out = sys.argv[1], sys.argv[2]
@@ -12,7 +13,9 @@ pat = re.compile(r"\b1\s?3\s?3\b|\d[\d,]*\s+(issues|editions)|(hundred|thirty)[-
 hits = []
 for f in sorted(glob.glob(os.path.join(src, "*.mp4"))):
     name = os.path.basename(f)[:-4]
-    segs, _ = model.transcribe(f, language="en", beam_size=5)
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    audio = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0
+    segs, _ = model.transcribe(audio, language="en", beam_size=5)
     speech = [f"{s.start:6.1f}  {s.text.strip()}" for s in segs]
     open(os.path.join(out, f"{name}-speech.txt"), "w").write("\n".join(speech) + "\n")
     hits += [f"{name} speech {l}" for l in speech if pat.search(l)]
