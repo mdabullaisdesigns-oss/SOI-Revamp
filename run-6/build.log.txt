@@ -1,0 +1,1 @@
+/Users/runner/work/SOI-Revamp/SOI-Revamp/ios_app/SOI/Audio/AudioEngine.swift:372:26: error: type 'AVPlayer.TimeControlStatus' has no member 'waitingToPlayAndPlay'
