@@ -118,4 +118,64 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         shot("\(idiom)-p2-10-player-dark")
     }
+
+    // MARK: phase 3: archive, search, quotes, topics, saved and downloads
+
+    private func bar(_ title: String) -> (XCUIApplication) -> XCUIElement { { $0.navigationBars[title].firstMatch } }
+
+    @MainActor func testArchive() {
+        let app = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "archive"], waitFor: bar("Archive"))
+        shot("\(idiom)-p3-01-archive")
+        app.scrollViews.firstMatch.swipeUp(velocity: .slow)
+        sleep(1)
+        shot("\(idiom)-p3-02-archive-years")
+    }
+
+    @MainActor func testSearch() {
+        let app = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "search"], waitFor: bar("Search"))
+        shot("\(idiom)-p3-03-search")
+        let field = app.searchFields.firstMatch
+        if field.waitForExistence(timeout: 5) {
+            field.tap()
+            field.typeText("patience")
+            sleep(2)
+            shot("\(idiom)-p3-04-search-results")
+        }
+    }
+
+    @MainActor func testQuotes() {
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "quotes"], waitFor: bar("Quotes"))
+        sleep(1)
+        shot("\(idiom)-p3-05-quotes")
+    }
+
+    @MainActor func testTopics() {
+        let app = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "topics"], waitFor: bar("Topics"))
+        shot("\(idiom)-p3-06-topics")
+        _ = app
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "topic"], waitFor: { $0.buttons["Back"].firstMatch })
+        sleep(1)
+        shot("\(idiom)-p3-07-topic")
+    }
+
+    @MainActor func testSavedAndDownloads() {
+        let app = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "saved"], waitFor: bar("Saved"))
+        shot("\(idiom)-p3-08-saved-issues")
+        app.buttons["Articles"].firstMatch.tap()
+        sleep(1)
+        shot("\(idiom)-p3-09-saved-articles")
+        app.buttons["Quotes"].firstMatch.tap()
+        sleep(1)
+        shot("\(idiom)-p3-10-saved-quotes")
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "downloads"], waitFor: bar("Downloads"))
+        shot("\(idiom)-p3-11-downloads")
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "audio"], waitFor: issueTabs)
+        sleep(1)
+        shot("\(idiom)-p3-12-issue-download-all")
+    }
+
+    @MainActor func testSavedDark() {
+        _ = launch("2026-12-12T22:30:00", dark: true, extra: ["-SOI_OPEN", "saved"], waitFor: bar("Saved"))
+        shot("\(idiom)-p3-13-saved-dark")
+    }
 }

@@ -24,7 +24,7 @@ struct RootView: View {
                 }
                 Tab("Saved", systemImage: "bookmark", value: AppTab.saved) {
                     NavigationStack(path: router.path(.saved)) {
-                        Upcoming(title: "Saved", note: "Your saved issues, articles and quotes. It comes in the next test build.").withRoutes()
+                        SavedView().withRoutes()
                     }
                 }
                 Tab("Profile", systemImage: "person.crop.circle", value: AppTab.profile) {
@@ -71,6 +71,7 @@ extension View {
             case .quiz: Upcoming(title: "Quiz", note: "The quiz and its gems come in a later test build.")
             case .topics(let t): if let t { TopicView(topic: t) } else { TopicsView() }
             case .search: SearchView()
+            case .downloads: DownloadsView()
             case .about(let part): Upcoming(title: part == "founder" ? "Our founder" : part == "team" ? "The SOI team" : "About Spirit of Islam")
             case .contact: Upcoming(title: "Contact us")
             case .signIn: Upcoming(title: "Sign in", note: "Sign in with Apple comes in a later test build.")

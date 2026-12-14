@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// One article of an issue: its number, kicker and title, how far you got, and when opened the listen card,
 /// the text and the box at the end.
@@ -73,9 +74,54 @@ struct ArticleCard: View {
 
     private var byline: some View {
         let parts = [article.author, article.readMin].filter { !$0.isEmpty }
-        return Text(parts.joined(separator: " · "))
-            .font(.jakarta(13, .medium, relativeTo: .footnote))
-            .foregroundStyle(Color.soiMuted)
+        return HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(parts.joined(separator: " · "))
+                .font(.jakarta(13, .medium, relativeTo: .footnote))
+                .foregroundStyle(Color.soiMuted)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            SaveArticleButton(issue: issue, article: article)
+        }
+    }
+}
+
+/// "Save" under an article's title: keeps it on the Saved tab.
+struct SaveArticleButton: View {
+    let issue: IssueData
+    let article: Article
+    @Environment(\.modelContext) private var context
+    @Environment(Router.self) private var router
+    @Query private var match: [SavedArticle]
+
+    init(issue: IssueData, article: Article) {
+        self.issue = issue
+        self.article = article
+        let slug = issue.slug, id = article.id
+        _match = Query(filter: #Predicate<SavedArticle> { $0.slug == slug && $0.article == id })
+    }
+
+    var body: some View {
+        let saved = !match.isEmpty
+        Button {
+            if saved {
+                for m in match { context.delete(m) }
+                router.say("Removed from Saved")
+            } else {
+                context.insert(SavedArticle(issue, article))
+                router.say("Saved. Find it on the Saved tab")
+            }
+            try? context.save()
+        } label: {
+            Label(saved ? "Saved" : "Save", systemImage: saved ? "bookmark.fill" : "bookmark")
+                .font(.jakarta(13, .bold, relativeTo: .footnote))
+                .foregroundStyle(Color.soiAccent)
+                .contentTransition(.symbolEffect(.replace))
+                .padding(.horizontal, 12).frame(minHeight: 32)
+                .background(Color.soiTrack, in: .capsule)
+        }
+        .buttonStyle(.press)
+        .accessibilityLabel(saved ? "Saved" : "Save this article")
+        .accessibilityAddTraits(saved ? .isSelected : [])
+        .sensoryFeedback(.selection, trigger: saved)
     }
 }
 
@@ -156,6 +202,7 @@ struct ListenCard: View {
                 .contentTransition(.numericText())
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
+                    DownloadChip(issue: issue, article: article)
                     chip(store.readAlong ? "Read along: on" : "Read along: off", icon: "text.line.first.and.arrowtriangle.forward", on: store.readAlong) {
                         store.readAlong.toggle()
                         router.say(store.readAlong ? "The words light up as they are spoken" : "Read along is off")
@@ -331,7 +378,10 @@ struct AudioRow: View {
                         .font(.cita(16.5, bold: true, relativeTo: .headline))
                         .foregroundStyle(Color.soiInk)
                         .multilineTextAlignment(.leading)
-                    ArticleLine(slug: issue.slug, article: article)
+                    HStack(spacing: 8) {
+                        ArticleLine(slug: issue.slug, article: article)
+                        SavedMark(url: article.audio)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

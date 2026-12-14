@@ -171,6 +171,7 @@ struct IssueView: View {
     private func list(_ issue: IssueData, proxy: ScrollViewProxy) -> some View {
         VStack(spacing: 10) {
             if selected == .audio {
+                DownloadAllCard(issue: issue)
                 ForEach(issue.withAudio) { a in
                     AudioRow(issue: issue, article: a) {
                         if !engine.isCurrent(issue.slug, a.id) { engine.play(issue, a) }

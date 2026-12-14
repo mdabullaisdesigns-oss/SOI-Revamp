@@ -9,6 +9,7 @@ enum Route: Hashable {
     case quiz(String)
     case topics(String? = nil)
     case search
+    case downloads
     case about(String? = nil)
     case contact
     case signIn

@@ -206,7 +206,7 @@ final class AudioEngine {
     private func load(from: Double) {
         guard let t = track, !previewOnly else { return }
         try? AVAudioSession.sharedInstance().setActive(true)
-        let item = AVPlayerItem(url: t.url)
+        let item = AVPlayerItem(url: Downloads.shared.localFile(t.url) ?? t.url)
         item.audioTimePitchAlgorithm = .timeDomain
         let p = player ?? makePlayer()
         p.replaceCurrentItem(with: item)
