@@ -124,6 +124,7 @@ jobs:
           for b in $(awk '{print $4}' prev/list.txt | grep '\.mp4$' | grep -v -- '-1080p\.mp4$'); do
             aws s3 cp "s3://$R2_BUCKET/SOI Tutotial-videos/$b" "vids/$b" --endpoint-url "$R2_ENDPOINT" --only-show-errors
           done
+          for f in vids/*.mp4; do echo "LEN $(basename $f) $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f") $(stat -c %s "$f")"; done
           python3 scripts/tutorials/check.py vids prev
       - uses: actions/upload-artifact@v4
         with: { name: previews-check, path: prev }
