@@ -1,0 +1,11 @@
+Test Case '-[SOIUITests.AppStoreShots testAppStoreSet]' started.
+Test Case '-[SOIUITests.AppStoreShots testAppStoreSet]' passed (179.670 seconds).
+Test Suite 'AppStoreShots' passed at 2026-12-14 17:28:04.632.
+Test Suite 'SOIUITests.xctest' passed at 2026-12-14 17:28:04.633.
+Test Suite 'Selected tests' passed at 2026-12-14 17:28:04.633.
+Test Case '-[SOIUITests.AppStoreShots testAppStoreSet]' started.
+/Users/runner/work/SOI-Revamp/SOI-Revamp/ios_app/SOIUITests/AppStoreShots.swift:30: error: -[SOIUITests.AppStoreShots testAppStoreSet] : Failed to get matching snapshots: Timed out while evaluating UI query.
+Test Case '-[SOIUITests.AppStoreShots testAppStoreSet]' failed (471.639 seconds).
+Test Suite 'AppStoreShots' failed at 2026-12-14 17:39:56.973.
+Test Suite 'SOIUITests.xctest' failed at 2026-12-14 17:39:56.975.
+Test Suite 'Selected tests' failed at 2026-12-14 17:39:56.990.

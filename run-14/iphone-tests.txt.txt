@@ -1,0 +1,62 @@
+2026-12-14 16:44:21.365559+0000 SOI[5221:23549] [General] Failed to connect to linkd to request update AppShortcut parameters, error: Couldn’t communicate with a helper application.
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-14 16:44:22.409941+0000 SOI[5221:20881] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-14 16:44:22.931481+0000 SOI[5221:20881] fopen failed for data file: errno = 2 (No such file or directory)
+Test Suite 'All tests' passed at 2026-12-14 16:44:24.563.
+✔ Test hashMatchesTheWebsite() passed after 0.001 seconds.
+✔ Test photoPickerGivesEachPlaceItsOwnPhoto() passed after 0.001 seconds.
+✔ Test shortPeriods() passed after 0.001 seconds.
+✔ Test bundledContentLoads() passed after 0.242 seconds.
+✔ Test readingSampleShowsUntilFiveArticles() passed after 0.371 seconds.
+✔ Suite SOITests passed after 0.618 seconds.
+✔ Test run with 5 tests in 1 suite passed after 0.618 seconds.
+Test Case '-[SOIUITests.AppStoreShots testAppStoreSet]' started.
+Test Case '-[SOIUITests.AppStoreShots testAppStoreSet]' skipped (14.401 seconds).
+Test Suite 'AppStoreShots' passed at 2026-12-14 16:45:13.244.
+Test Case '-[SOIUITests.ScreenshotTests testAboutContactVideo]' started.
+Test Case '-[SOIUITests.ScreenshotTests testAboutContactVideo]' passed (119.247 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testArchive]' started.
+Test Case '-[SOIUITests.ScreenshotTests testArchive]' passed (16.408 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testArticleReadAlong]' started.
+Test Case '-[SOIUITests.ScreenshotTests testArticleReadAlong]' passed (18.414 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testHomeEveningAndNight]' started.
+Test Case '-[SOIUITests.ScreenshotTests testHomeEveningAndNight]' passed (156.378 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testHomeMorning]' started.
+Test Case '-[SOIUITests.ScreenshotTests testHomeMorning]' passed (120.061 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testIssuePage]' started.
+Test Case '-[SOIUITests.ScreenshotTests testIssuePage]' passed (41.652 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testLargestText]' started.
+Test Case '-[SOIUITests.ScreenshotTests testLargestText]' passed (36.473 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testLargeText]' started.
+Test Case '-[SOIUITests.ScreenshotTests testLargeText]' passed (14.712 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testListeningBarAndDark]' started.
+Test Case '-[SOIUITests.ScreenshotTests testListeningBarAndDark]' passed (41.335 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testMenu]' started.
+Test Case '-[SOIUITests.ScreenshotTests testMenu]' passed (16.700 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testPlayer]' started.
+Test Case '-[SOIUITests.ScreenshotTests testPlayer]' passed (17.413 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testProfile]' started.
+Test Case '-[SOIUITests.ScreenshotTests testProfile]' passed (51.169 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testQuiz]' started.
+Test Case '-[SOIUITests.ScreenshotTests testQuiz]' passed (39.880 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testQuotes]' started.
+Test Case '-[SOIUITests.ScreenshotTests testQuotes]' passed (14.372 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testSavedAndDownloads]' started.
+Test Case '-[SOIUITests.ScreenshotTests testSavedAndDownloads]' passed (44.857 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testSavedDark]' started.
+Test Case '-[SOIUITests.ScreenshotTests testSavedDark]' passed (11.247 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testSearch]' started.
+Test Case '-[SOIUITests.ScreenshotTests testSearch]' passed (20.968 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testSplitView]' started.
+Test Case '-[SOIUITests.ScreenshotTests testSplitView]' skipped (0.155 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testTopics]' started.
+Test Case '-[SOIUITests.ScreenshotTests testTopics]' passed (24.907 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testWallpaper]' started.
+Test Case '-[SOIUITests.ScreenshotTests testWallpaper]' passed (17.233 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testWelcomeTour]' started.
+Test Case '-[SOIUITests.ScreenshotTests testWelcomeTour]' passed (77.130 seconds).
+Test Case '-[SOIUITests.ScreenshotTests testWidgetsPage]' started.
+Test Case '-[SOIUITests.ScreenshotTests testWidgetsPage]' passed (36.038 seconds).
+Test Suite 'ScreenshotTests' passed at 2026-12-14 17:00:50.025.
+Test Suite 'SOIUITests.xctest' passed at 2026-12-14 17:00:50.026.
+Test Suite 'All tests' passed at 2026-12-14 17:00:50.026.
