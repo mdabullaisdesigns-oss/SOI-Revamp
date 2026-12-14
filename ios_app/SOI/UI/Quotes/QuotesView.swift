@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import TipKit
 
 private func clean(_ t: String) -> String {
     t.replacingOccurrences(of: #"^\s*["“”']+|["“”']+\s*$"#, with: "", options: .regularExpression)
@@ -26,6 +27,7 @@ struct QuotesView: View {
     @State private var drag: CGFloat = 0
     @State private var leaving = 0
     @State private var spin = 0
+    @State private var wallpaper: Quote?
 
     var body: some View {
         let cur = list.isEmpty ? nil : list[min(at, list.count - 1)]
@@ -236,6 +238,11 @@ struct QuotesView: View {
                 }
             }
             act("square.and.arrow.up", "Share") { shareQuote(q, photo: photo(q)) }
+            act("photo.on.rectangle", "Wallpaper") {
+                WallpaperTip().invalidate(reason: .actionPerformed)
+                wallpaper = q
+            }
+            .popoverTip(WallpaperTip(), arrowEdge: .bottom)
             act(saved ? "bookmark.fill" : "bookmark", saved ? "Saved" : "Save", on: saved) {
                 let s = store.toggleQuote(q)
                 router.say(s ? "Quote saved" : "Removed from saved")
@@ -246,6 +253,9 @@ struct QuotesView: View {
             }
         }
         .padding(.horizontal, 16)
+        .sheet(item: $wallpaper) { q in
+            WallpaperSheet(quote: q, photo: photo(q))
+        }
     }
 
     private func act(_ icon: String, _ label: String, on: Bool = false, action: @escaping () -> Void) -> some View {

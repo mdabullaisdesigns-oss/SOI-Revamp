@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 /// Lines under "Assalamu alaikum"; the heading already says good morning or evening.
 private let greetLines: [TimeOfDay: [String]] = [
@@ -55,6 +56,10 @@ struct HomeView: View {
                             DayPath(issue: latest)
                             YourReading()
                             QuoteSpot(now: now)
+                            TipView(WidgetTip())
+                                .tipBackground(Color.soiCard)
+                                .padding(.horizontal, 14)
+                                .padding(.top, 12)
                             GuideRow()
                         }
                     }

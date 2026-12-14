@@ -231,4 +231,38 @@ final class ScreenshotTests: XCTestCase {
         _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "video"], waitFor: { $0.buttons["Close video"].firstMatch })
         shot("\(idiom)-p4-25-video")
     }
+
+    // MARK: phase 5
+
+    @MainActor func testWidgetsPage() {
+        let app = launch("2026-12-12T09:00:00", extra: ["-SOI_PLAYING", "YES", "-SOI_ACCOUNT", "YES", "-SOI_OPEN", "widgets"],
+                         waitFor: { $0.staticTexts["On your Home Screen, Lock Screen and with Siri"].firstMatch })
+        sleep(2)
+        shot("\(idiom)-p5-01-widgets")
+        app.swipeUp(velocity: .slow)
+        sleep(1)
+        shot("\(idiom)-p5-02-widgets-medium")
+        app.swipeUp(velocity: .slow)
+        sleep(1)
+        shot("\(idiom)-p5-03-widgets-large")
+        app.swipeUp(velocity: .slow)
+        sleep(1)
+        shot("\(idiom)-p5-04-lock-screen")
+        app.swipeUp(velocity: .slow)
+        sleep(1)
+        shot("\(idiom)-p5-05-siri")
+        app.swipeUp(velocity: .slow)
+        sleep(1)
+        shot("\(idiom)-p5-06-wallpaper-alerts")
+    }
+
+    @MainActor func testWallpaper() {
+        let app = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "quotes"], waitFor: { $0.buttons["Wallpaper"].firstMatch })
+        shot("\(idiom)-p5-07-quotes-wallpaper-button")
+        app.buttons["Wallpaper"].firstMatch.tap()
+        _ = app.buttons["Save to Photos"].firstMatch.waitForExistence(timeout: 10)
+        sleep(2)
+        shot("\(idiom)-p5-08-wallpaper")
+    }
+
 }

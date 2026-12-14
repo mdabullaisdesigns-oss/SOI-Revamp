@@ -28,6 +28,9 @@ targets:
       - path: SOI/Content
         type: folder
         buildPhase: resources
+      - path: Shared
+    dependencies:
+      - target: SOIWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: in.co.spiritofislam.app
@@ -66,7 +69,12 @@ targets:
           - PlusJakartaSans-BoldItalic.ttf
           - PlusJakartaSans-ExtraBold.ttf
           - PlusJakartaSans-ExtraBoldItalic.ttf
-        UIBackgroundModes: [audio]
+        UIBackgroundModes: [audio, fetch]
+        BGTaskSchedulerPermittedIdentifiers: [in.co.spiritofislam.app.refresh]
+        NSPhotoLibraryAddUsageDescription: Spirit of Islam saves the quote pictures you make, such as wallpapers, to your photos.
+        CFBundleURLTypes:
+          - CFBundleURLName: in.co.spiritofislam.app
+            CFBundleURLSchemes: [soi]
         LSApplicationCategoryType: public.app-category.books
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: true
@@ -76,6 +84,31 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+  SOIWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SOIWidgets
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: in.co.spiritofislam.app.widgets
+        PRODUCT_NAME: SOIWidgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SOI_WIDGET"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+    entitlements:
+      path: Generated/SOIWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.in.co.spiritofislam.app]
+    info:
+      path: Generated/SOIWidgets-Info.plist
+      properties:
+        CFBundleDisplayName: Spirit of Islam
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
   SOITests:
     type: bundle.unit-test
     platform: iOS

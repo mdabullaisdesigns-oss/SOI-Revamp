@@ -17,6 +17,7 @@ enum Route: Hashable {
     case video(String)
     case designer
     case pdf(url: String, title: String)
+    case widgets
 }
 
 enum AppTab: Hashable, CaseIterable {

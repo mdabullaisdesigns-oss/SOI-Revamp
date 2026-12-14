@@ -2,31 +2,43 @@ import SwiftUI
 import SwiftData
 import CoreSpotlight
 import AVFoundation
+import AppIntents
 
 @main
 struct SOIApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var content = ContentStore()
+    @State private var content: ContentStore
     @State private var store: Store
-    @State private var router = Router()
+    @State private var router: Router
     @State private var clips = ClipPlayer()
     @State private var engine: AudioEngine
+    @Environment(\.scenePhase) private var phase
     private let saved: ModelContainer
 
     init() {
         // UI tests start from a clean slate in their own store, so screenshots never show this phone's reading
+        let st: Store
         if UITest.on {
             let name = "soi.uitest"
             let d = UserDefaults(suiteName: name) ?? .standard
             d.removePersistentDomain(forName: name)
-            let st = Store(defaults: d)
-            _store = State(initialValue: st)
-            _engine = State(initialValue: AudioEngine(store: st))
+            st = Store(defaults: d)
         } else {
-            let st = Store()
-            _store = State(initialValue: st)
-            _engine = State(initialValue: AudioEngine(store: st))
+            st = Store()
         }
+        let eng = AudioEngine(store: st)
+        let cs = ContentStore()
+        let rt = Router()
+        _store = State(initialValue: st)
+        _engine = State(initialValue: eng)
+        _content = State(initialValue: cs)
+        _router = State(initialValue: rt)
+        // Siri, the widgets' buttons, the control and links reach the same player and screens
+        AppHub.store = st
+        AppHub.engine = eng
+        AppHub.content = cs
+        AppHub.router = rt
+        SOITips.start()
         // saved articles; the UI tests keep theirs in memory so every run starts empty
         let config = ModelConfiguration(isStoredInMemoryOnly: UITest.on)
         saved = (try? ModelContainer(for: SavedArticle.self, configurations: config))
@@ -50,6 +62,7 @@ struct SOIApp: App {
                     router.show(.home)
                     router.home = [r]
                 }
+                .onOpenURL { url in Task { await AppHub.open(url) } }
                 .preferredColorScheme(UITest.dark ? .dark : nil)
                 .task {
                     await content.load()
@@ -59,8 +72,19 @@ struct SOIApp: App {
                     } else {
                         await engine.restore()
                         Spotlight.index(content)
+                        NewIssues.start(latest: content.latest?.slug)
+                        SOIShortcuts.updateAppShortcutParameters()
                     }
+                    await WidgetBridge.update()
                 }
+                .onChange(of: engine.playing) { Task { await WidgetBridge.update() } }
+                .onChange(of: engine.track?.id) { Task { await WidgetBridge.update() } }
+                .onChange(of: phase) { _, p in
+                    if p == .background { Task { await WidgetBridge.update() } }
+                }
+        }
+        .backgroundTask(.appRefresh(NewIssues.taskID)) {
+            await NewIssues.check()
         }
     }
 }
@@ -104,6 +128,8 @@ enum UITest {
         case "contact": router.go(.contact())
         case "designer": router.go(.designer)
         case "video": router.go(.video("guide-1-read-along"))
+        case "widgets": router.show(.profile); router.go(.widgets)
+        case "wallpaper": router.go(.quotes())
         default: break
         }
     }

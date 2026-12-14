@@ -21,7 +21,13 @@ App Store Connect secrets are set (listed at the top of the workflow), it also u
 
 ## Layout
 
-- `SOI/App`: the app, theme (colours, fonts, motion) and navigation
+- `SOI/App`: the app, navigation, the hub that Siri, widgets and links reach, the widget bridge and the tips
+- `SOI/Intents`: Siri and Shortcuts (App Intents and App Shortcuts)
+- `Shared`: built into both the app and the widgets: the theme (colours, fonts, motion), the widget snapshot,
+  the widget faces and the play/pause intents
+- `SOIWidgets`: the widget extension (quote of the day, continue listening, latest issue, reading streak,
+  and the Play Spirit of Islam control). It reads what the app writes into the App Group
+  `group.in.co.spiritofislam.app`; both App IDs need that App Group.
 - `SOI/Data`: the bundled content, what the app remembers, and helpers shared with the website
 - `SOI/UI`: the screens (Home, menu, and the rest phase by phase)
 - `SOI/Resources`: app icon, the pigeon logo and the SOI mark from `site/brand`, Plus Jakarta Sans (OFL)

@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 enum IssueTab: String, Hashable {
     case read, audio
@@ -171,6 +172,7 @@ struct IssueView: View {
     private func list(_ issue: IssueData, proxy: ScrollViewProxy) -> some View {
         VStack(spacing: 10) {
             if selected == .audio {
+                TipView(ListenTip()).tipBackground(Color.soiCard)
                 DownloadAllCard(issue: issue)
                 ForEach(issue.withAudio) { a in
                     AudioRow(issue: issue, article: a) {

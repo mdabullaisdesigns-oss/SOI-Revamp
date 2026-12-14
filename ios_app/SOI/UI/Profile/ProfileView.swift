@@ -27,6 +27,7 @@ struct ProfileView: View {
                     SettingsGroup(title: "Reading") {
                         Row(icon: "textformat.size", title: "Article text size") { textSize = true }
                         Row(icon: "internaldrive", title: "Downloads & storage") { router.go(.downloads) }
+                        Row(icon: "square.grid.2x2", title: "Widgets, Siri & alerts") { router.go(.widgets) }
                     }
                     SettingsGroup(title: "Spirit of Islam") {
                         Row(icon: "info.circle", title: "About Spirit of Islam") { router.go(.about()) }

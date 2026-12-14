@@ -84,6 +84,7 @@ extension View {
             case .video(let name): VideoView(name: name)
             case .designer: DesignerView()
             case let .pdf(url, title): PDFReader(url: url, title: title)
+            case .widgets: WidgetsPage()
             }
         }
     }
