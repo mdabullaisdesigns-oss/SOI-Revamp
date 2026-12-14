@@ -92,9 +92,6 @@
       var k = Math.floor(Date.now() / 864e5) % short.length;
       $('.soi-w-qt1', w).textContent = short[k].t; $('.soi-w-qt2', w).textContent = short[(k + 7) % short.length].t;
     }).catch(function () {});
-    fetch('/issues.json').then(function (r) { return r.json(); }).then(function (j) {          /* the real number of issues */
-      var c = (j.issues || []).length; if (c > 20) $('.soi-x-slide:nth-child(2) h2', w).textContent = c + ' issues since 2013, in your pocket';
-    }).catch(function () {});
     function done() { LSset('soiWelcomed', 1); clearTimeout(timer); w.classList.add('is-out'); document.documentElement.classList.remove('soi-x-lock'); setTimeout(function () { w.remove(); }, 500); }
     function show(k) {
       at = Math.max(0, Math.min(n, k)); clearTimeout(timer);
