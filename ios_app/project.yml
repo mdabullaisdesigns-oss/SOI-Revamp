@@ -1,0 +1,109 @@
+# The Xcode project is made from this file by XcodeGen (`xcodegen generate` in ios_app/),
+# so no .xcodeproj is kept in git. See README.md.
+name: SOI
+options:
+  bundleIdPrefix: in.co.spiritofislam
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+targets:
+  SOI:
+    type: application
+    platform: iOS
+    sources:
+      - path: SOI
+        excludes:
+          - "Content/**"
+      - path: SOI/Content
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: in.co.spiritofislam.app
+        PRODUCT_NAME: Spirit of Islam
+        PRODUCT_MODULE_NAME: SOI
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: Spirit of Islam
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchPigeon
+        UIAppFonts:
+          - CitaPro-Regular.otf
+          - CitaPro-Italic.otf
+          - CitaPro-Bold.otf
+          - CitaPro-BoldItalic.otf
+          - PlusJakartaSans-Regular.ttf
+          - PlusJakartaSans-Italic.ttf
+          - PlusJakartaSans-Medium.ttf
+          - PlusJakartaSans-MediumItalic.ttf
+          - PlusJakartaSans-SemiBold.ttf
+          - PlusJakartaSans-SemiBoldItalic.ttf
+          - PlusJakartaSans-Bold.ttf
+          - PlusJakartaSans-BoldItalic.ttf
+          - PlusJakartaSans-ExtraBold.ttf
+          - PlusJakartaSans-ExtraBoldItalic.ttf
+        UIBackgroundModes: [audio]
+        LSApplicationCategoryType: public.app-category.books
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+  SOITests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [SOITests]
+    dependencies:
+      - target: SOI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: in.co.spiritofislam.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+  SOIUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [SOIUITests]
+    dependencies:
+      - target: SOI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: in.co.spiritofislam.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+        TEST_TARGET_NAME: SOI
+schemes:
+  SOI:
+    build:
+      targets:
+        SOI: all
+        SOITests: [test]
+        SOIUITests: [test]
+    test:
+      targets:
+        - SOITests
+        - SOIUITests
+      gatherCoverageData: false
+    archive:
+      config: Release

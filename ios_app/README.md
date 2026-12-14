@@ -1,0 +1,28 @@
+# Spirit of Islam for iPhone and iPad
+
+The native Swift and SwiftUI app (iOS 26). The Flutter app in `flutter_app/` is the reference for every
+screen, colour and wording; this app follows it with Apple's own components.
+
+## Build it on a Mac
+
+```sh
+python3 site/build_site.py            # the website build: the app reads its content from it
+python3 ios_app/tool/sync_content.py  # copies the content and Cita Pro into ios_app/SOI (not kept in git)
+brew install xcodegen
+cd ios_app && xcodegen generate       # makes SOI.xcodeproj from project.yml
+open SOI.xcodeproj
+```
+
+## On GitHub
+
+`.github/workflows/soi-ios.yml` builds it on a Mac runner for every push to `ios` or `main`, runs the tests,
+and keeps screenshots of the iPhone and iPad screens as the artifact `soi-ios-screenshots`. When the four
+App Store Connect secrets are set (listed at the top of the workflow), it also uploads each build to TestFlight.
+
+## Layout
+
+- `SOI/App`: the app, theme (colours, fonts, motion) and navigation
+- `SOI/Data`: the bundled content, what the app remembers, and helpers shared with the website
+- `SOI/UI`: the screens (Home, menu, and the rest phase by phase)
+- `SOI/Resources`: app icon, the pigeon logo and the SOI mark from `site/brand`, Plus Jakarta Sans (OFL)
+- `SOITests`, `SOIUITests`: unit tests and the screenshot tests

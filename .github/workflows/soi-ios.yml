@@ -1,15 +1,152 @@
-name: Build SOI iOS app
+name: Build SOI iOS app (iPhone and iPad)
+
+# The native Swift/SwiftUI app in ios_app/. It reads its content from the website build, the same way as the
+# Flutter app, so the first job builds the website on Linux (cached until site/ or issues/ change) and hands
+# the content to the Mac.
+#
+# The Mac job makes the Xcode project from ios_app/project.yml (XcodeGen), runs the unit tests and the
+# screenshot tests on an iPhone and an iPad simulator, and keeps the pictures as the run artifact
+# "soi-ios-screenshots".
+#
+# TestFlight: when these four repository secrets exist, it also signs the app and uploads it to App Store
+# Connect, where it appears in TestFlight. Without them that step is skipped and the run still passes.
+#   APP_STORE_CONNECT_ISSUER_ID   Issuer ID shown above the keys list (Users and Access > Integrations)
+#   APP_STORE_CONNECT_KEY_ID      Key ID of the App Store Connect API key (Admin access)
+#   APP_STORE_CONNECT_KEY_P8      the whole text of the downloaded AuthKey_XXXXXXXXXX.p8 file
+#   APPLE_TEAM_ID                 the 10-character Team ID (developer.apple.com > Membership details)
 on:
   workflow_dispatch:
   push:
-    branches: [ios]
-    paths: ["ios_app/**", ".github/workflows/soi-ios.yml"]
+    branches: [ios, main]
+    paths: ["ios_app/**", "site/app_data.py", ".github/workflows/soi-ios.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: soi-ios-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  probe:
-    strategy: {matrix: {os: [macos-latest, macos-15, macos-26]}}
-    runs-on: ${{ matrix.os }}
+  content:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - run: |
-          sw_vers; ls /Applications | grep -i xcode; xcodebuild -version
-          xcrun simctl list runtimes; xcrun simctl list devicetypes | grep -E "iPhone|iPad" | tail -25
-          which xcodegen || brew info xcodegen | head -3
+      - uses: actions/checkout@v4
+      - name: Reuse the content while the website is unchanged
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: soi-ios-content.tar.gz
+          key: soi-ios-content-v1-${{ hashFiles('site/**', 'issues/**', 'reference/**', 'inventory/**', 'sources/pages/**', 'ios_app/tool/sync_content.py') }}
+      - uses: actions/setup-python@v5
+        if: steps.cache.outputs.cache-hit != 'true'
+        with: { python-version: "3.12" }
+      - name: Build the website and copy its content into the app
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          pip install "pagefind[bin]"
+          python3 site/build_site.py
+          python3 ios_app/tool/sync_content.py
+          tar -czf soi-ios-content.tar.gz ios_app/SOI/Content ios_app/SOI/Resources/Fonts/CitaPro-*.otf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soi-ios-content
+          path: soi-ios-content.tar.gz
+          retention-days: 3
+
+  ios:
+    needs: content
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: soi-ios-content }
+      - name: Unpack the content
+        run: tar -xzf soi-ios-content.tar.gz && rm soi-ios-content.tar.gz && du -sh ios_app/SOI/Content
+      - name: Make the Xcode project
+        working-directory: ios_app
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -version
+      - name: Pick the simulators (newest iPhone Pro and iPad Pro)
+        run: python3 ios_app/tool/simulators.py >> "$GITHUB_ENV"
+      - name: Build
+        working-directory: ios_app
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project SOI.xcodeproj -scheme SOI -destination "id=$IPHONE" \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: .*(SOI|ios_app)|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "TEST BUILD SUCCEEDED\|BUILD SUCCEEDED" "$RUNNER_TEMP/build.log"
+      - name: Unit tests and iPhone screenshots
+        working-directory: ios_app
+        run: |
+          set -o pipefail
+          TEST_RUNNER_SHOTS="$RUNNER_TEMP/shots" xcodebuild test-without-building -project SOI.xcodeproj -scheme SOI \
+            -destination "id=$IPHONE" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/iphone.xcresult" \
+            | grep -E "Test (Case|Suite)|✔|✘|error|passed|failed" | tail -80
+      - name: iPad screenshots
+        if: success() || failure()
+        working-directory: ios_app
+        run: |
+          set -o pipefail
+          TEST_RUNNER_SHOTS="$RUNNER_TEMP/shots" xcodebuild test-without-building -project SOI.xcodeproj -scheme SOI \
+            -destination "id=$IPAD" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/ipad.xcresult" \
+            -only-testing:SOIUITests | grep -E "Test (Case|Suite)|error|passed|failed" | tail -60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soi-ios-screenshots
+          path: ${{ runner.temp }}/shots
+          retention-days: 14
+      - name: Keep the test results when something fails
+        if: failure()
+        run: cd "$RUNNER_TEMP" && zip -qr results.zip iphone.xcresult ipad.xcresult build.log 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: soi-ios-test-results
+          path: ${{ runner.temp }}/results.zip
+          retention-days: 7
+
+      - name: Upload to TestFlight (only when the App Store Connect secrets exist)
+        if: github.event_name != 'pull_request'
+        working-directory: ios_app
+        env:
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          BUILD: ${{ github.run_number }}
+        run: |
+          if [ -z "$ISSUER" ] || [ -z "$KEY_ID" ] || [ -z "$KEY_P8" ] || [ -z "$TEAM" ]; then
+            echo "::notice::TestFlight upload skipped: add APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_KEY_P8 and APPLE_TEAM_ID to the repository secrets"
+            echo "TestFlight upload skipped (no App Store Connect secrets yet)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          set -o pipefail
+          KEY="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
+          printf '%s\n' "$KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild archive -project SOI.xcodeproj -scheme SOI -configuration Release -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/SOI.xcarchive" "${AUTH[@]}" DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$BUILD" | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)"
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>testFlightInternalTestingOnly</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/SOI.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}" | grep -E "error:|EXPORT (SUCCEEDED|FAILED)|Upload"
+          rm -f "$KEY"
+          echo "Uploaded build $BUILD to App Store Connect. It shows in TestFlight once Apple has processed it (usually 10 to 30 minutes)." >> "$GITHUB_STEP_SUMMARY"
