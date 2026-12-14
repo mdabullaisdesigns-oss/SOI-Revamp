@@ -70,7 +70,7 @@ class SavedScreenState extends State<SavedScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${all.length} issues · ${all.length} downloaded for offline', style: jakarta(13, c: SoiColors.muted)),
+                Text('Every issue is on this phone, ready to read offline', style: jakarta(13, c: SoiColors.muted)),
                 const SizedBox(height: 14),
                 const _RecordingsRow(),
               ],

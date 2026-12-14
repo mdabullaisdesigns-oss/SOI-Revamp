@@ -294,7 +294,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
       );
     } else if (k > 0) {
       final h = _heads[k];
-      final title = k == 1 && content.issues.length > 20 ? '${content.issues.length} issues since 2013, in your pocket' : h.$2;
+      // never a fixed issue count: it goes out of date with every new issue
+      final title = h.$2;
       txt = Column(
         children: [
           _rise(0, Text(h.$1.toUpperCase(), style: kicker(11, c: SoiColors.gold, em: .16))),

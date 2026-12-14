@@ -173,7 +173,7 @@ class _SearchScreenState extends State<SearchScreen> {
         Kind.quotes: [40, 44, 47].map((n) => natureAsset('n${(n + 1).toString().padLeft(2, '0')}', small: true)).toList(),
       };
       for (final k in Kind.values) {
-        body.add(_Collection(name: _names[k]!, line: _lines[k]!, count: _count(c, k), images: fans[k]!, onTap: () => _setScope(k)));
+        body.add(_Collection(name: _names[k]!, line: _lines[k]!, count: k == Kind.issues ? null : _count(c, k), images: fans[k]!, onTap: () => _setScope(k)));
       }
       body.add(_label('Try'));
       final last = c.latest;
@@ -381,7 +381,9 @@ class _SearchScreenState extends State<SearchScreen> {
 class _Collection extends StatelessWidget {
   const _Collection({required this.name, required this.line, required this.count, required this.images, required this.onTap});
   final String name, line;
-  final int count;
+
+  /// left out for the issues: a total number of issues goes out of date with every new issue
+  final int? count;
   final List<String> images;
   final VoidCallback onTap;
 
@@ -392,7 +394,7 @@ class _Collection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Pressable(
-        label: '$name, ${fmtInt(count)}',
+        label: count == null ? name : '$name, ${fmtInt(count!)}',
         onTap: onTap,
         child: Container(
           height: 150,
@@ -453,7 +455,7 @@ class _Collection extends StatelessWidget {
                 left: 16,
                 bottom: 14,
                 child: Text(
-                  fmtInt(count),
+                  count == null ? 'Every issue' : fmtInt(count!),
                   style: jakarta(12, w: FontWeight.w800, c: SoiColors.olive),
                 ),
               ),

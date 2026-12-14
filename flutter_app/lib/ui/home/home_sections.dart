@@ -266,8 +266,8 @@ class LatestIssue extends StatelessWidget {
                       top: 12,
                       right: 12,
                       child: Pressable(
-                        label: offline ? 'Saved on this phone' : 'Save on this phone',
-                        onTap: () => toast(context, offline ? 'Already on this phone' : 'Saving issues for offline comes in phase 5'),
+                        label: offline ? 'Saved on this phone' : 'Save the recordings on this phone',
+                        onTap: () => offline ? toast(context, 'Already on this phone') : Nav.issue(context, i.slug, tab: 'audio'),
                         child: Container(
                           width: 42,
                           height: 42,
