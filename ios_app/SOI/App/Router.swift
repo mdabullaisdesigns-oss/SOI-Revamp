@@ -6,6 +6,7 @@ enum Route: Hashable {
     case issue(slug: String, article: String? = nil, at: Double? = nil, tab: String? = nil)
     case quotes
     case gems
+    case quiz(String)
     case topics(String? = nil)
     case search
     case about(String? = nil)
@@ -59,6 +60,13 @@ final class Router {
     func go(_ r: Route) {
         menuOpen = false
         setStack(tab, stack(tab) + [r])
+    }
+
+    /// swap the screen on top for another (moving between issues of the same year)
+    func replaceTop(_ r: Route) {
+        var s = stack(tab)
+        if s.isEmpty { s = [r] } else { s[s.count - 1] = r }
+        setStack(tab, s)
     }
 
     func show(_ t: AppTab) {

@@ -281,8 +281,8 @@ struct Stars: View {
     private static let at: [(CGFloat, CGFloat)] = [(12, 18), (28, 9), (46, 22), (62, 12), (74, 34), (88, 48), (8, 40), (54, 4), (36, 36)]
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 20, paused: reduceMotion)) { tl in
-            let t = reduceMotion ? 0.25 : tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 4) / 4
+        TimelineView(.animation(minimumInterval: 1 / 20, paused: reduceMotion || UITest.on)) { tl in
+            let t = reduceMotion || UITest.on ? 0.25 : tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 4) / 4
             Canvas { ctx, size in
                 for (i, p) in Self.at.enumerated() {
                     let a = 0.35 + 0.65 * (0.5 + 0.5 * sin((t + Double(i) * 0.37) * 2 * .pi))

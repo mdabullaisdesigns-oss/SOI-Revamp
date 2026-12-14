@@ -5,7 +5,9 @@ import SwiftUI
 struct RootView: View {
     @Environment(Router.self) private var router
     @Environment(ContentStore.self) private var content
+    @Environment(AudioEngine.self) private var engine
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var playerZoom
 
     var body: some View {
         ZStack {
@@ -33,6 +35,11 @@ struct RootView: View {
             }
             .tint(Color.soiAccent)
             .tabBarMinimizeBehavior(.onScrollDown)
+            .modifier(ListeningAccessory(zoom: playerZoom))
+            .fullScreenCover(isPresented: Binding(get: { engine.playerOpen }, set: { engine.playerOpen = $0 })) {
+                FullPlayer()
+                    .navigationTransition(.zoom(sourceID: "player", in: playerZoom))
+            }
 
             if router.menuOpen {
                 MenuView()
@@ -58,9 +65,10 @@ extension View {
     func withRoutes() -> some View {
         navigationDestination(for: Route.self) { r in
             switch r {
-            case .issue: Upcoming(title: "Issue", note: "The issue page, the reader with read-along audio and the player come in the next test build.")
+            case let .issue(slug, article, at, tab): IssueView(slug: slug, article: article, at: at, tab: tab).id(slug)
             case .quotes: Upcoming(title: "Quotes")
             case .gems: Upcoming(title: "Gems")
+            case .quiz: Upcoming(title: "Quiz", note: "The quiz and its gems come in a later test build.")
             case .topics(let t): Upcoming(title: t ?? "Topics")
             case .search: Upcoming(title: "Search")
             case .about(let part): Upcoming(title: part == "founder" ? "Our founder" : part == "team" ? "The SOI team" : "About Spirit of Islam")

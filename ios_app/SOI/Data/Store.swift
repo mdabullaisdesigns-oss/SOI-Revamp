@@ -21,6 +21,18 @@ final class Store {
     private(set) var offlineIssues: Set<String> = []
     private(set) var welcomed = false
     private(set) var account: Account?
+    /// how far each article was read or heard: {slug: {id: 0...1}}
+    private(set) var artFrac: [String: [String: Double]] = [:]
+    /// what is playing, or was playing last
+    private(set) var now: NowPlaying?
+    var rate: Double = 1 { didSet { defaults.set(rate, forKey: "soiRate") } }
+    var autoplay = true { didSet { defaults.set(autoplay ? 1 : 0, forKey: "soiAutoplay") } }
+    /// false after "Sleep: end of this article", so the next article does not start
+    var autoNext = true { didSet { defaults.set(autoNext ? 1 : 0, forKey: "soiAutoNext") } }
+    /// read along: the page follows the voice and the sentence being read is marked
+    var readAlong = true { didSet { defaults.set(readAlong ? "1" : "0", forKey: "soiAudioFollow") } }
+    /// the full player shows the words instead of the cards
+    var playerWords = false { didSet { defaults.set(playerWords ? 1 : 0, forKey: "soiReadAlong") } }
 
     init(defaults: UserDefaults? = nil) {
         self.defaults = defaults ?? UserDefaults(suiteName: Store.appGroup) ?? .standard
@@ -38,6 +50,13 @@ final class Store {
         offlineIssues = Set(decode([String].self, "soiOffline") ?? [])
         welcomed = defaults.bool(forKey: "soiWelcomed")
         account = decode(Account.self, "soiAccount")
+        artFrac = decode([String: [String: Double]].self, "soiArtFrac") ?? [:]
+        now = decode(NowPlaying.self, "soiNow")
+        rate = defaults.object(forKey: "soiRate") == nil ? 1 : defaults.double(forKey: "soiRate")
+        autoplay = defaults.object(forKey: "soiAutoplay") == nil ? true : defaults.integer(forKey: "soiAutoplay") != 0
+        autoNext = defaults.object(forKey: "soiAutoNext") == nil ? true : defaults.integer(forKey: "soiAutoNext") != 0
+        readAlong = defaults.string(forKey: "soiAudioFollow") != "0"
+        playerWords = defaults.integer(forKey: "soiReadAlong") != 0
     }
 
     private func decode<T: Decodable>(_ t: T.Type, _ key: String) -> T? {
@@ -74,6 +93,21 @@ final class Store {
         guard read[slug]?[id] == nil else { return }
         read[slug, default: [:]][id] = Int(Clock.now.timeIntervalSince1970 * 1000)
         encode(read, "soiRead")
+    }
+
+    func frac(_ slug: String, _ id: String) -> Double { artFrac[slug]?[id] ?? 0 }
+
+    /// keeps the furthest point reached
+    func setFrac(_ slug: String, _ id: String, _ f: Double) {
+        let v = (f * 100).rounded() / 100
+        guard v > frac(slug, id) else { return }
+        artFrac[slug, default: [:]][id] = v
+        encode(artFrac, "soiArtFrac")
+    }
+
+    func setNow(_ n: NowPlaying?) {
+        now = n
+        encode(n, "soiNow")
     }
 
     var readToday: Bool {
@@ -122,6 +156,16 @@ final class Store {
     }
 
     var signedIn: Bool { account != nil }
+}
+
+/// what is playing or was playing last
+struct NowPlaying: Codable, Hashable, Sendable {
+    var slug: String
+    var id: String
+    var title: String
+    var label: String
+    var t: Double
+    var dur: Double
 }
 
 struct Account: Codable, Hashable, Sendable {

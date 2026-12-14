@@ -14,11 +14,12 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
-    private func launch(_ time: String, dark: Bool = false, seed: Bool = true, extra: [String] = []) -> XCUIApplication {
+    private func launch(_ time: String, dark: Bool = false, seed: Bool = true, extra: [String] = [], waitFor: ((XCUIApplication) -> XCUIElement)? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-SOI_UITEST", "YES", "-SOI_NOW", time, "-SOI_SEED", seed ? "YES" : "NO", "-SOI_DARK", dark ? "YES" : "NO"] + extra
         app.launch()
-        XCTAssertTrue(app.staticTexts["Assalamu alaikum"].waitForExistence(timeout: 20))
+        let mark = waitFor?(app) ?? app.staticTexts["Assalamu alaikum"]
+        XCTAssertTrue(mark.waitForExistence(timeout: 25))
         sleep(2) // let the photos fade in
         return app
     }
@@ -66,5 +67,55 @@ final class ScreenshotTests: XCTestCase {
     @MainActor func testLargeText() {
         _ = launch("2026-12-12T08:30:00", extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
         shot("\(idiom)-12-home-large-text")
+    }
+
+    // MARK: phase 2: the issue, the reader and the player
+
+    private func issueTabs(_ app: XCUIApplication) -> XCUIElement { app.buttons["Read & Listen"].firstMatch }
+
+    @MainActor func testIssuePage() {
+        let app = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "issue"], waitFor: issueTabs)
+        shot("\(idiom)-p2-01-issue")
+        app.scrollViews.firstMatch.swipeUp(velocity: .slow)
+        sleep(1)
+        shot("\(idiom)-p2-02-issue-articles")
+        let audio = app.buttons["Audio only"].firstMatch
+        if audio.exists {
+            audio.tap()
+            sleep(1)
+            shot("\(idiom)-p2-03-issue-audio-only")
+        }
+    }
+
+    @MainActor func testArticleReadAlong() {
+        let app = launch("2026-12-12T09:00:00", extra: ["-SOI_PLAYING", "YES", "-SOI_OPEN", "article"], waitFor: issueTabs)
+        sleep(1)
+        shot("\(idiom)-p2-04-article-read-along")
+        app.scrollViews.firstMatch.swipeDown(velocity: .slow)
+        sleep(1)
+        shot("\(idiom)-p2-05-article-listen-card")
+    }
+
+    @MainActor func testPlayer() {
+        let app = launch("2026-12-12T09:00:00", extra: ["-SOI_PLAYING", "YES", "-SOI_OPEN", "player"], waitFor: { $0.buttons["Close the player"].firstMatch })
+        sleep(1)
+        shot("\(idiom)-p2-06-player")
+        let words = app.buttons["See the words as they are spoken"].firstMatch
+        if words.exists {
+            words.tap()
+            sleep(1)
+            shot("\(idiom)-p2-07-player-words")
+        }
+    }
+
+    @MainActor func testListeningBarAndDark() {
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_PLAYING", "YES"])
+        shot("\(idiom)-p2-08-home-listening-bar")
+        _ = launch("2026-12-12T22:30:00", dark: true, extra: ["-SOI_PLAYING", "YES", "-SOI_OPEN", "article"], waitFor: issueTabs)
+        sleep(1)
+        shot("\(idiom)-p2-09-article-dark")
+        _ = launch("2026-12-12T22:30:00", dark: true, extra: ["-SOI_PLAYING", "YES", "-SOI_OPEN", "player"], waitFor: { $0.buttons["Close the player"].firstMatch })
+        sleep(1)
+        shot("\(idiom)-p2-10-player-dark")
     }
 }
