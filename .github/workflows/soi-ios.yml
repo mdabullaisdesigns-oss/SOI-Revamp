@@ -106,13 +106,19 @@ jobs:
           set -o pipefail
           : > "$RUNNER_TEMP/appstore-tests.txt"
           for D in "$IPHONE_MAX" "$IPAD"; do
+            # one simulator at a time, so the second one is still found after the first
+            xcrun simctl shutdown all 2>/dev/null || true
             xcrun simctl boot "$D" 2>/dev/null || true
             xcrun simctl bootstatus "$D" -b >/dev/null
             xcrun simctl status_bar "$D" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
               --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
             TEST_RUNNER_SHOTS="$RUNNER_TEMP/appstore" TEST_RUNNER_APPSTORE=1 xcodebuild test-without-building -project SOI.xcodeproj -scheme SOI \
               -destination "id=$D" -derivedDataPath "$RUNNER_TEMP/dd" -only-testing:SOIUITests/AppStoreShots \
-              | grep -E "Test (Case|Suite)|error|passed|failed" | tee -a "$RUNNER_TEMP/appstore-tests.txt" | tail -30
+              | grep -E "Test (Case|Suite)|error|passed|failed" | tee -a "$RUNNER_TEMP/appstore-tests.txt" | tail -30 \
+              || { echo "Trying $D once more"; sleep 20; xcrun simctl boot "$D" 2>/dev/null || true; xcrun simctl bootstatus "$D" -b >/dev/null;
+                   TEST_RUNNER_SHOTS="$RUNNER_TEMP/appstore" TEST_RUNNER_APPSTORE=1 xcodebuild test-without-building -project SOI.xcodeproj -scheme SOI \
+                     -destination "id=$D" -derivedDataPath "$RUNNER_TEMP/dd" -only-testing:SOIUITests/AppStoreShots \
+                     | grep -E "Test (Case|Suite)|error|passed|failed" | tee -a "$RUNNER_TEMP/appstore-tests.txt" | tail -30; }
           done
       - uses: actions/upload-artifact@v4
         if: always()
