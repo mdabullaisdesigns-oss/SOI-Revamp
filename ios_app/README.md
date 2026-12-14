@@ -41,3 +41,15 @@ On iPad (and any wide window) the four sections and every place to read sit in a
 (`UI/Root/SplitRoot.swift`); narrow windows get the iPhone tab bar. With a keyboard: ⌘1 to ⌘4 for the
 sections, ⌘F search, ⇧⌘L the latest issue, ⇧⌘Q quotes, ⇧⌘T topics, ⌥⌘P play or pause, ⌥⌘← and ⌥⌘→
 fifteen seconds back or on, ⇧⌥⌘→ the next article, ⌥⌘O the player. Hold ⌘ to see them all.
+
+## Google and email sign-in (Firebase)
+
+Sign in with Apple works in every build. Google and email sign-in use the same Firebase project as the Android app:
+
+1. In the Firebase console, add an iOS app with the bundle ID `in.co.spiritofislam.app`.
+2. Download its `GoogleService-Info.plist`.
+3. In the GitHub repo, add a secret named `GOOGLE_SERVICE_INFO_PLIST` and paste the whole text of that file.
+
+The workflow writes the file into the app at build time; it is never kept in git. Without it, the Google and email
+buttons say that sign-in is not set up in this build yet. The app talks to Firebase's sign-in service directly
+(`SOI/Data/Auth.swift`), so it needs no extra libraries.

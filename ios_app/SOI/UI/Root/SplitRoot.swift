@@ -110,7 +110,7 @@ private struct Sidebar: View {
             }
 
             Section("You") {
-                place("Gems & quiz", "diamond") { router.jump(.gems) }
+                place("Gems & quiz", "soi.gem") { router.jump(.gems) }
                 place("Widgets, Siri & alerts", "apps.iphone") { router.jump(.widgets) }
                 place("Welcome tour", "hand.wave") { router.jump(.welcome) }
             }
@@ -140,7 +140,7 @@ private struct Sidebar: View {
 
     private func place(_ title: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: icon)
+            Label { Text(title) } icon: { SOIGlyph(icon) }
         }
         .foregroundStyle(Color.soiInk)
         .accessibilityIdentifier("sidebar-\(title)")

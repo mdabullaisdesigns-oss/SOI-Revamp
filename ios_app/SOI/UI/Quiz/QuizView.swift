@@ -128,7 +128,7 @@ struct QuizView: View {
     private var stats: some View {
         HStack(spacing: 8) {
             chip("flame.fill", Color(hex: 0xE8772E), "\(streak)").accessibilityLabel("Streak \(streak)")
-            chip("diamond.fill", Color(hex: 0x3B82C4), "\(gems)").accessibilityLabel("\(gems) gems")
+            chip("soi.gem.fill", Color(hex: 0x3B82C4), "\(gems)").accessibilityLabel("\(gems) gems")
             Spacer()
             if clockRuns && !locked {
                 TimelineView(.periodic(from: started, by: 0.2)) { ctx in
@@ -166,7 +166,7 @@ struct QuizView: View {
 
     private func chip(_ icon: String, _ tint: Color, _ text: String) -> some View {
         HStack(spacing: 5) {
-            Image(systemName: icon).font(.system(size: 13, weight: .bold)).foregroundStyle(tint)
+            SOIGlyph(icon).font(.system(size: 13, weight: .bold)).foregroundStyle(tint)
             Text(text).font(.jakarta(12.5, .heavy, relativeTo: .caption).monospacedDigit()).foregroundStyle(Color.soiInk)
                 .contentTransition(.numericText())
         }
@@ -222,7 +222,7 @@ struct QuizView: View {
                             HStack(spacing: 4) {
                                 Text(ok ? "\(["Masha’Allah, right!", "Well done!", "Correct!"][at % 3]) +\(won)" : chosen! < 0 ? "Time is up." : "Not quite.")
                                     .font(.jakarta(14.5, .heavy, relativeTo: .body))
-                                if ok { Image(systemName: "diamond.fill").font(.system(size: 13)).foregroundStyle(Color(hex: 0x3B82C4)).accessibilityLabel("gems") }
+                                if ok { SOIGlyph("soi.gem.fill").font(.system(size: 13)).foregroundStyle(Color(hex: 0x3B82C4)).accessibilityLabel("gems") }
                             }
                             if !reply.isEmpty { Text(reply).font(.jakarta(13.5, relativeTo: .subheadline)) }
                             if !q.link.isEmpty {

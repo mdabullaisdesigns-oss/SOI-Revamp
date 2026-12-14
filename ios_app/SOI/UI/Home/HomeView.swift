@@ -132,7 +132,7 @@ struct HomeTopBar: View {
             iconButton("line.3.horizontal", label: "Menu") { router.menuOpen = true }
             SOILogo(height: logo).padding(.leading, 2)
             Spacer(minLength: 8)
-            iconButton("diamond", label: "Gems", color: .soiGold) { router.go(.gems) }
+            iconButton("soi.gem", label: "Gems", color: .soiGold) { router.go(.gems) }
             if let acc = store.account {
                 Button { router.show(.profile) } label: {
                     Circle().fill(Color.soiGold).frame(width: 36, height: 36)
@@ -159,7 +159,7 @@ struct HomeTopBar: View {
 
     private func iconButton(_ symbol: String, label: String, color: Color = .soiCream, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
+            SOIGlyph(symbol)
                 .font(.system(size: 21, weight: .medium))
                 .foregroundStyle(color)
                 .frame(width: 44, height: 44)

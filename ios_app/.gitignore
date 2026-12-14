@@ -7,3 +7,5 @@ Generated/
 build/
 DerivedData/
 *.xcresult
+# Firebase settings, written in CI from the GOOGLE_SERVICE_INFO_PLIST secret (never in git)
+SOI/Resources/GoogleService-Info.plist

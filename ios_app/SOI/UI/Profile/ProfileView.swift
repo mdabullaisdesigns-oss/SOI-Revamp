@@ -64,7 +64,7 @@ struct ProfileView: View {
         .sheet(isPresented: $textSize) { TextSizeSheet().presentationDetents([.height(360)]) }
         .confirmationDialog("Log out?", isPresented: $askLogOut, titleVisibility: .visible) {
             Button("Log out", role: .destructive) {
-                store.setAccount(nil)
+                SOIAuth.signOut(store: store)
                 router.say("You are logged out")
             }
         } message: {
@@ -72,8 +72,10 @@ struct ProfileView: View {
         }
         .confirmationDialog("Delete your account?", isPresented: $askDelete, titleVisibility: .visible) {
             Button("Delete account", role: .destructive) {
-                store.setAccount(nil)
-                router.say("Your account has been deleted")
+                Task {
+                    if let msg = await SOIAuth.deleteAccount(store: store) { router.say(msg) }
+                    else { router.say("Your account has been deleted") }
+                }
             }
         } message: {
             Text("Your account, name and email are removed for good. What you read stays on this phone. This cannot be undone.")
@@ -157,7 +159,7 @@ private struct RankCard: View {
             : AnyLayout(HStackLayout(spacing: 12))
         Button { router.go(.gems) } label: {
             row {
-                Image(systemName: "diamond")
+                SOIGlyph("soi.gem")
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(Color.soiGold)
                     .frame(width: 42, height: 42)
@@ -190,7 +192,7 @@ private struct Tiles: View {
             tile("Saved", "bookmark") { router.show(.saved) }
             tile("Downloads", "arrow.down.circle") { router.go(.downloads) }
             tile("Quotes", "quote.opening") { router.go(.quotes()) }
-            tile("Gems", "diamond") { router.go(.gems) }
+            tile("Gems", "soi.gem") { router.go(.gems) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -198,7 +200,7 @@ private struct Tiles: View {
     private func tile(_ t: String, _ icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 7) {
-                Image(systemName: icon)
+                SOIGlyph(icon)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Color.soiInk)
                     .frame(width: 36, height: 36)
@@ -377,49 +379,38 @@ struct TextSizeSheet: View {
     }
 }
 
-/// The sign-in sheet: Sign in with Apple.
+/// The sign-in sheet: Apple, Google or email.
 struct SignInSheet: View {
-    @Environment(Store.self) private var store
-    @Environment(Router.self) private var router
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        VStack(spacing: 14) {
-            Image("Pigeon").resizable().scaledToFit().frame(height: 54).padding(.top, 30)
-                .accessibilityHidden(true)
-            Text("Keep your reading safe")
-                .font(.cita(26, relativeTo: .title))
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-            Text("Sign in to keep your progress, saved articles and gems with your Apple Account.")
-                .font(.jakarta(14, relativeTo: .subheadline))
-                .foregroundStyle(Color.soiCream.opacity(0.85))
-                .multilineTextAlignment(.center)
-            SignInWithAppleButton(.continue) { req in
-                req.requestedScopes = [.fullName, .email]
-            } onCompletion: { result in
-                finish(result)
+        ScrollView {
+            VStack(spacing: 14) {
+                Image("Pigeon").resizable().scaledToFit().frame(height: 54).padding(.top, 30)
+                    .accessibilityHidden(true)
+                Text("Keep your reading safe")
+                    .font(.cita(26, relativeTo: .title))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                Text("Sign in to keep your progress, saved articles and gems safe on every device.")
+                    .font(.jakarta(14, relativeTo: .subheadline))
+                    .foregroundStyle(Color.soiCream.opacity(0.85))
+                    .multilineTextAlignment(.center)
+                SignInButtons { dismiss() }
+                    .padding(.top, 10)
+                Text("We only use your name and email to keep your reading safe. You can delete your account at any time in Profile.")
+                    .font(.jakarta(12.5, relativeTo: .caption))
+                    .foregroundStyle(Color.soiCream.opacity(0.6))
+                    .multilineTextAlignment(.center)
             }
-            .signInWithAppleButtonStyle(.white)
-            .frame(height: 50)
-            .clipShape(.capsule)
-            .padding(.top, 10)
-            Text("We only use your name and email to keep your reading safe. You can delete your account at any time in Profile.")
-                .font(.jakarta(12.5, relativeTo: .caption))
-                .foregroundStyle(Color.soiCream.opacity(0.6))
-                .multilineTextAlignment(.center)
-            Spacer(minLength: 0)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+            .frame(maxWidth: 480)
+            .frame(maxWidth: .infinity)
         }
-        .padding(.horizontal, 24)
-        .frame(maxWidth: 480)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .scrollBounceBehavior(.basedOnSize)
         .background(Color.soiTealDark)
-        .presentationDetents([.medium])
+        .presentationDetents([.height(560), .large])
         .presentationDragIndicator(.visible)
-    }
-
-    private func finish(_ result: Result<ASAuthorization, any Error>) {
-        if AppleSignIn.finish(result, store: store, router: router) { dismiss() }
     }
 }

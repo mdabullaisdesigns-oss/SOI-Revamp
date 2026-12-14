@@ -467,7 +467,7 @@ struct StreakWidgetView: View {
             }
             .padding(.top, 4)
             Spacer(minLength: 0)
-            Label("\(gems) gems", systemImage: "diamond.fill")
+            Label { Text("\(gems) gems") } icon: { SOIGlyph("soi.gem.fill") }
                 .font(.jakarta(10.5, .semibold, relativeTo: .caption))
                 .foregroundStyle(.white.opacity(0.75))
         }

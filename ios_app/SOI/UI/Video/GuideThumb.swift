@@ -118,7 +118,7 @@ struct GuideThumb: View {
         }
         .overlay(alignment: .topTrailing) {
             HStack(spacing: 4) {
-                Image(systemName: "diamond.fill").font(.system(size: 10, weight: .bold))
+                SOIGlyph("soi.gem.fill").font(.system(size: 10, weight: .bold))
                 Text("+10").font(.jakarta(11, .heavy))
             }
             .foregroundStyle(Color.soiTeal)

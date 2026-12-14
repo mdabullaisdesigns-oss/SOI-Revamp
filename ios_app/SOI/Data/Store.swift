@@ -235,6 +235,10 @@ struct Account: Codable, Hashable, Sendable {
     var since: Date?
     /// the Sign in with Apple user, to check it is still allowed
     var appleID: String?
+    /// the Firebase account (Google or email sign-in), shared with the Android app and the website
+    var uid: String? = nil
+    /// how the reader signed in: apple, google or email
+    var provider: String? = nil
 }
 
 /// The time the app goes by. UI tests fix it (`-SOI_NOW 2026-12-12T08:30:00`), so screenshots show the morning sky.

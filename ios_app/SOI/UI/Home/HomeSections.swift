@@ -15,7 +15,7 @@ struct QuickCircles: View {
         Item(label: "Archive", symbol: "books.vertical") { $0.show(.archive) },
         Item(label: "Quotes", symbol: "quote.opening") { $0.go(.quotes()) },
         Item(label: "Saved", symbol: "bookmark") { $0.show(.saved) },
-        Item(label: "Gems", symbol: "diamond") { $0.go(.gems) },
+        Item(label: "Gems", symbol: "soi.gem") { $0.go(.gems) },
         Item(label: "Topics", symbol: "square.grid.2x2") { $0.go(.topics()) },
         Item(label: "Search", symbol: "magnifyingglass") { $0.go(.search) },
         Item(label: "About", symbol: "info.circle") { $0.go(.about()) },
@@ -28,7 +28,7 @@ struct QuickCircles: View {
                 ForEach(items) { it in
                     Button { it.action(router) } label: {
                         VStack(spacing: 7) {
-                            Image(systemName: it.symbol)
+                            SOIGlyph(it.symbol)
                                 .font(.system(size: 22, weight: .regular))
                                 .foregroundStyle(Color.soiAccent)
                                 .frame(width: 58, height: 58)

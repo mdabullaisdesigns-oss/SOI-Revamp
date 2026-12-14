@@ -245,18 +245,13 @@ struct WelcomeView: View {
                             .accessibilityAddTraits(.isHeader)
                     }
                     rise(ms, 150) {
-                        Text("Sign in to keep your progress, saved articles and gems safe with your Apple Account.")
+                        Text("Sign in to keep your progress, saved articles and gems safe on every device.")
                             .font(.jakarta(14.5, relativeTo: .subheadline)).foregroundStyle(.white.opacity(0.8))
                             .multilineTextAlignment(.center).lineSpacing(3)
                     }
                     rise(ms, 300) {
                         VStack(spacing: 14) {
-                            SignInWithAppleButton(.continue) { $0.requestedScopes = [.fullName, .email] } onCompletion: { r in
-                                if AppleSignIn.finish(r, store: store, router: router) { done() }
-                            }
-                            .signInWithAppleButtonStyle(.white)
-                            .frame(height: 50)
-                            .clipShape(.capsule)
+                            SignInButtons { done() }
                             Button("Not now – just read") { done() }
                                 .font(.jakarta(14, .semibold, relativeTo: .body))
                                 .foregroundStyle(.white.opacity(0.75))
@@ -411,7 +406,7 @@ struct WelcomeView: View {
             .padding(14)
             .frame(width: 170, height: 170)
             HStack(spacing: 8) {
-                Image(systemName: "diamond").font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.soiGold)
+                SOIGlyph("soi.gem").font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.soiGold)
                 Text("+40 gems this week").font(.jakarta(13, .bold)).foregroundStyle(.white)
             }
             .padding(.horizontal, 16).padding(.vertical, 9)
@@ -459,7 +454,8 @@ enum AppleSignIn {
                                      email: c.email ?? old?.email ?? "",
                                      photo: nil,
                                      since: old?.since ?? Clock.now,
-                                     appleID: c.user))
+                                     appleID: c.user,
+                                     provider: "apple"))
             let first = store.account?.name.split(separator: " ").first.map(String.init) ?? ""
             router.say(first.isEmpty ? "Signed in. Welcome" : "Signed in. Welcome, \(first)")
             return true

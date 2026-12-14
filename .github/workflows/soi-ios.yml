@@ -67,6 +67,17 @@ jobs:
         with: { name: soi-ios-content }
       - name: Unpack the content
         run: tar -xzf soi-ios-content.tar.gz && rm soi-ios-content.tar.gz && du -sh ios_app/SOI/Content
+      - name: Firebase settings for Google and email sign-in (from a secret, never kept in git)
+        env:
+          PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+        run: |
+          if [ -n "$PLIST" ]; then
+            printf '%s' "$PLIST" > ios_app/SOI/Resources/GoogleService-Info.plist
+            plutil -lint ios_app/SOI/Resources/GoogleService-Info.plist
+            echo "### Sign-in: Firebase settings added" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Sign-in: no GOOGLE_SERVICE_INFO_PLIST secret yet, so Google and email sign-in say they are not set up" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Make the Xcode project
         working-directory: ios_app
         run: |

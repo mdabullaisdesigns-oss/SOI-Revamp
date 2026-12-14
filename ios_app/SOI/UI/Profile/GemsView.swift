@@ -44,7 +44,7 @@ struct GemsView: View {
                 }
 
                 HStack(spacing: 14) {
-                    Image(systemName: "diamond.fill")
+                    SOIGlyph("soi.gem.fill")
                         .font(.system(size: 24))
                         .foregroundStyle(Color.soiGold)
                         .frame(width: 56, height: 56)
