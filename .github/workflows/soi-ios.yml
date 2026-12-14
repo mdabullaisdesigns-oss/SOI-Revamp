@@ -58,6 +58,8 @@ jobs:
   ios:
     needs: content
     runs-on: macos-26
+    permissions:
+      contents: write
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -80,6 +82,7 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project SOI.xcodeproj -scheme SOI -destination "id=$IPHONE" \
             -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: .*(SOI|ios_app)|BUILD (SUCCEEDED|FAILED)" || true
+          grep -E "error:" "$RUNNER_TEMP/build.log" | sort -u | head -40 | sed 's/^/::error::/' || true
           grep -q "TEST BUILD SUCCEEDED\|BUILD SUCCEEDED" "$RUNNER_TEMP/build.log"
       - name: Unit tests and iPhone screenshots
         working-directory: ios_app
@@ -87,7 +90,7 @@ jobs:
           set -o pipefail
           TEST_RUNNER_SHOTS="$RUNNER_TEMP/shots" xcodebuild test-without-building -project SOI.xcodeproj -scheme SOI \
             -destination "id=$IPHONE" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/iphone.xcresult" \
-            | grep -E "Test (Case|Suite)|✔|✘|error|passed|failed" | tail -80
+            | grep -E "Test (Case|Suite)|✔|✘|error|passed|failed" | tee "$RUNNER_TEMP/iphone-tests.txt" | tail -80
       - name: iPad screenshots
         if: (success() || failure()) && steps.build.outcome == 'success'
         working-directory: ios_app
@@ -95,13 +98,41 @@ jobs:
           set -o pipefail
           TEST_RUNNER_SHOTS="$RUNNER_TEMP/shots" xcodebuild test-without-building -project SOI.xcodeproj -scheme SOI \
             -destination "id=$IPAD" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/ipad.xcresult" \
-            -only-testing:SOIUITests | grep -E "Test (Case|Suite)|error|passed|failed" | tail -60
+            -only-testing:SOIUITests | grep -E "Test (Case|Suite)|error|passed|failed" | tee "$RUNNER_TEMP/ipad-tests.txt" | tail -60
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: soi-ios-screenshots
           path: ${{ runner.temp }}/shots
           retention-days: 14
+      - name: Keep the screenshots and test notes on the ios-screenshots branch
+        if: always() && github.event_name != 'pull_request'
+        env:
+          TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_number }}
+        run: |
+          OUT="$RUNNER_TEMP/pub/run-$RUN"
+          mkdir -p "$OUT"
+          if [ -d "$RUNNER_TEMP/shots" ]; then
+            for f in "$RUNNER_TEMP"/shots/*.png; do
+              [ -e "$f" ] || continue
+              n=$(basename "$f" .png)
+              sips -Z 1400 -s format jpeg -s formatOptions 80 "$f" --out "$OUT/$n.jpg" >/dev/null
+            done
+          fi
+          for t in build.log iphone-tests.txt ipad-tests.txt; do
+            [ -f "$RUNNER_TEMP/$t" ] && grep -E "error:|warning: .*SOI|Test Case|passed|failed|SUCCEEDED|FAILED" "$RUNNER_TEMP/$t" | tail -300 > "$OUT/$t.txt" || true
+          done
+          echo "${GITHUB_SHA}" > "$OUT/commit.txt"
+          cd "$RUNNER_TEMP/pub"
+          git init -q && git checkout -q -b ios-screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin ios-screenshots 2>/dev/null; then git update-ref HEAD FETCH_HEAD && git read-tree HEAD; fi
+          git add "run-$RUN"
+          git commit -q -m "iOS screenshots, run $RUN (${GITHUB_SHA::7})"
+          for i in 1 2 3; do git push -q origin ios-screenshots && break; git fetch -q --depth 1 origin ios-screenshots && git rebase -q FETCH_HEAD; done
       - name: Keep the test results when something fails
         if: failure()
         run: cd "$RUNNER_TEMP" && zip -qr results.zip iphone.xcresult ipad.xcresult build.log 2>/dev/null || true
