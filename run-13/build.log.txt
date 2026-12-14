@@ -1,0 +1,1 @@
+/Users/runner/work/SOI-Revamp/SOI-Revamp/ios_app/SOI/UI/Welcome/WelcomeView.swift:427:16: error: invalid redeclaration of 'Wave'
