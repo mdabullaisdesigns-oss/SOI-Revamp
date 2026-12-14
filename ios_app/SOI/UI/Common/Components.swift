@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// Buttons dip slightly when pressed, as on the website, with a light tap you can feel.
+/// Buttons dip slightly when pressed, as on the website, with a light tap you can feel. On iPad the
+/// pointer highlights them as it passes.
 struct PressStyle: ButtonStyle {
     var scale: CGFloat = 0.97
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .contentShape(.rect)
+            .hoverEffect(.automatic)
             .scaleEffect(configuration.isPressed ? scale : 1)
             .animation(.soiSnappy, value: configuration.isPressed)
     }

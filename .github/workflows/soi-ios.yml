@@ -99,6 +99,28 @@ jobs:
           TEST_RUNNER_SHOTS="$RUNNER_TEMP/shots" xcodebuild test-without-building -project SOI.xcodeproj -scheme SOI \
             -destination "id=$IPAD" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/ipad.xcresult" \
             -only-testing:SOIUITests | grep -E "Test (Case|Suite)|error|passed|failed" | tee "$RUNNER_TEMP/ipad-tests.txt" | tail -60
+      - name: App Store screenshots (iPhone 6.9-inch and iPad 13-inch, clean status bar)
+        if: (success() || failure()) && steps.build.outcome == 'success'
+        working-directory: ios_app
+        run: |
+          set -o pipefail
+          : > "$RUNNER_TEMP/appstore-tests.txt"
+          for D in "$IPHONE_MAX" "$IPAD"; do
+            xcrun simctl boot "$D" 2>/dev/null || true
+            xcrun simctl bootstatus "$D" -b >/dev/null
+            xcrun simctl status_bar "$D" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+              --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+            TEST_RUNNER_SHOTS="$RUNNER_TEMP/appstore" TEST_RUNNER_APPSTORE=1 xcodebuild test-without-building -project SOI.xcodeproj -scheme SOI \
+              -destination "id=$D" -derivedDataPath "$RUNNER_TEMP/dd" -only-testing:SOIUITests/AppStoreShots \
+              | grep -E "Test (Case|Suite)|error|passed|failed" | tee -a "$RUNNER_TEMP/appstore-tests.txt" | tail -30
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soi-app-store-screenshots
+          path: ${{ runner.temp }}/appstore
+          if-no-files-found: ignore
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -120,7 +142,14 @@ jobs:
               sips -Z 1400 -s format jpeg -s formatOptions 80 "$f" --out "$OUT/$n.jpg" >/dev/null
             done
           fi
-          for t in build.log iphone-tests.txt ipad-tests.txt; do
+          if [ -d "$RUNNER_TEMP/appstore" ]; then
+            mkdir -p "$OUT/appstore"
+            for f in "$RUNNER_TEMP"/appstore/*.png; do
+              [ -e "$f" ] || continue
+              sips -s format jpeg -s formatOptions 92 "$f" --out "$OUT/appstore/$(basename "$f" .png).jpg" >/dev/null
+            done
+          fi
+          for t in build.log iphone-tests.txt ipad-tests.txt appstore-tests.txt; do
             [ -f "$RUNNER_TEMP/$t" ] && grep -E "error:|warning: .*SOI|Test Case|passed|failed|SUCCEEDED|FAILED" "$RUNNER_TEMP/$t" | tail -300 > "$OUT/$t.txt" || true
           done
           echo "${GITHUB_SHA}" > "$OUT/commit.txt"

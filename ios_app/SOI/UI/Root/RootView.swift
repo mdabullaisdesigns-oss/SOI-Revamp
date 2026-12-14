@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The four tabs (Home · Archive · Saved · Profile) in Apple's own tab bar, the menu that slides in from
+/// The four sections (Home · Archive · Saved · Profile): Apple's tab bar on iPhone, a sidebar on iPad; the menu that slides in from
 /// the left, and the short messages at the bottom.
 struct RootView: View {
     @Environment(Router.self) private var router
@@ -8,35 +8,34 @@ struct RootView: View {
     @Environment(AudioEngine.self) private var engine
     @Environment(Store.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var size
     @Namespace private var playerZoom
 
-    var body: some View {
-        ZStack {
-            TabView(selection: Binding(get: { router.tab }, set: { router.show($0) })) {
-                Tab("Home", systemImage: "house", value: AppTab.home) {
-                    NavigationStack(path: router.path(.home)) {
-                        HomeView().withRoutes()
-                    }
-                }
-                Tab("Archive", systemImage: "books.vertical", value: AppTab.archive) {
-                    NavigationStack(path: router.path(.archive)) {
-                        ArchiveView().withRoutes()
-                    }
-                }
-                Tab("Saved", systemImage: "bookmark", value: AppTab.saved) {
-                    NavigationStack(path: router.path(.saved)) {
-                        SavedView().withRoutes()
-                    }
-                }
-                Tab("Profile", systemImage: "person.crop.circle", value: AppTab.profile) {
-                    NavigationStack(path: router.path(.profile)) {
-                        ProfileView().withRoutes()
+    /// iPhone, and narrow iPad windows: Apple's tab bar with the listening bar above it
+    private var tabs: some View {
+        TabView(selection: Binding(get: { router.tab }, set: { router.show($0) })) {
+            ForEach(AppTab.allCases, id: \.self) { t in
+                Tab(t.title, systemImage: t.icon, value: t) {
+                    NavigationStack(path: router.path(t)) {
+                        TabRoot(tab: t).withRoutes()
                     }
                 }
             }
-            .tint(Color.soiAccent)
-            .tabBarMinimizeBehavior(.onScrollDown)
-            .modifier(ListeningAccessory(zoom: playerZoom))
+        }
+        .tint(Color.soiAccent)
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .modifier(ListeningAccessory(zoom: playerZoom))
+    }
+
+    var body: some View {
+        ZStack {
+            Group {
+                if size == .regular {
+                    SplitRoot(zoom: playerZoom)
+                } else {
+                    tabs
+                }
+            }
             .fullScreenCover(isPresented: Binding(get: { engine.playerOpen }, set: { engine.playerOpen = $0 })) {
                 FullPlayer()
                     .navigationTransition(.zoom(sourceID: "player", in: playerZoom))

@@ -265,4 +265,39 @@ final class ScreenshotTests: XCTestCase {
         shot("\(idiom)-p5-08-wallpaper")
     }
 
+    // MARK: phase 6: iPad, keyboard and accessibility
+
+    @MainActor func testSplitView() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the sidebar is for iPad")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launch("2026-12-12T08:30:00", extra: ["-SOI_PLAYING", "YES"], waitFor: { $0.staticTexts["Assalamu alaikum"].firstMatch })
+        shot("\(idiom)-p6-01-split-home-landscape")
+        let archive = app.descendants(matching: .any)["sidebar-Archive"].firstMatch
+        if archive.waitForExistence(timeout: 5) {
+            archive.tap()
+            sleep(2)
+            shot("\(idiom)-p6-02-split-archive")
+        }
+        let quotes = app.buttons["Quotes"].firstMatch
+        if quotes.exists {
+            quotes.tap()
+            sleep(2)
+            shot("\(idiom)-p6-03-split-quotes")
+        }
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_PLAYING", "YES", "-SOI_OPEN", "article"], waitFor: issueTabs)
+        sleep(1)
+        shot("\(idiom)-p6-04-split-reading")
+    }
+
+    @MainActor func testLargestText() {
+        let big = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        _ = launch("2026-12-12T09:00:00", extra: big + ["-SOI_OPEN", "issue"], waitFor: issueTabs)
+        sleep(1)
+        shot("\(idiom)-p6-05-issue-largest-text")
+        _ = launch("2026-12-12T09:00:00", extra: big + ["-SOI_OPEN", "profile", "-SOI_ACCOUNT", "YES"], waitFor: { $0.staticTexts["My reading"].firstMatch })
+        shot("\(idiom)-p6-06-profile-largest-text")
+        _ = launch("2026-12-12T09:00:00", extra: big + ["-SOI_PLAYING", "YES", "-SOI_OPEN", "player"], waitFor: { $0.buttons["Close the player"].firstMatch })
+        shot("\(idiom)-p6-07-player-largest-text")
+    }
 }

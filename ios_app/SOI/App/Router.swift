@@ -71,6 +71,13 @@ final class Router {
         setStack(tab, s)
     }
 
+    /// open a place from the iPad sidebar or a keyboard shortcut: on its own, at the root of Home
+    func jump(_ r: Route) {
+        menuOpen = false
+        tab = .home
+        home = [r]
+    }
+
     func show(_ t: AppTab) {
         menuOpen = false
         if tab == t { setStack(t, []) } else { tab = t }

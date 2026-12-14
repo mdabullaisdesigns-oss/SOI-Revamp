@@ -233,18 +233,25 @@ struct SentenceText: View {
     }
 
     var body: some View {
-        Text(attributed)
+        let (text, sentences) = built
+        Text(text)
             .lineSpacing(sized.size * sized.spacing * 0.62)
             .multilineTextAlignment(sized.align)
             .tint(sized.color)
             .frame(maxWidth: .infinity, alignment: sized.align == .center ? .center : sized.align == .trailing ? .trailing : .leading)
             .fixedSize(horizontal: false, vertical: true)
+            // VoiceOver: turn the rotor to Sentences to move one sentence at a time
+            .accessibilityRotor("Sentences", textRanges: sentences)
     }
 
-    private var attributed: AttributedString {
+    /// the paragraph, and where each of its sentences sits in the plain text (for the VoiceOver rotor)
+    private var built: (AttributedString, [Range<String.Index>]) {
         var out = AttributedString()
         var capDone = !dropCap
+        var spans: [(s: Int, from: Int, to: Int)] = []
+        var count = 0
         for r in runs {
+            let start = count
             var text = r.text
             if !capDone, let first = text.firstIndex(where: { !$0.isWhitespace }), text[first].isLetter {
                 // the first letter, large, in teal Cita, as the website's drop cap
@@ -270,8 +277,19 @@ struct SentenceText: View {
                 if scheme != .dark { a.foregroundColor = litInk }
             }
             out += a
+            count = out.characters.count
+            if r.s >= 0 {
+                if let last = spans.last, last.s == r.s { spans[spans.count - 1].to = count } else { spans.append((r.s, start, count)) }
+            }
         }
-        return out
+        let plain = String(out.characters)
+        let ranges: [Range<String.Index>] = spans.compactMap { sp in
+            guard sp.to > sp.from, sp.to <= plain.count else { return nil }
+            let a = plain.index(plain.startIndex, offsetBy: sp.from)
+            let b = plain.index(plain.startIndex, offsetBy: sp.to)
+            return a..<b
+        }
+        return (out, ranges)
     }
 }
 

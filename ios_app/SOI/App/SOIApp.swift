@@ -83,6 +83,7 @@ struct SOIApp: App {
                     if p == .background { Task { await WidgetBridge.update() } }
                 }
         }
+        .commands { SOICommands() }
         .backgroundTask(.appRefresh(NewIssues.taskID)) {
             await NewIssues.check()
         }
