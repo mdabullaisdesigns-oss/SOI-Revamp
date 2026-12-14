@@ -88,7 +88,7 @@ VIDEOS = [
   ("vo1/web4-line01-B", "Looking for something? Press the [search icon].", [
      ("goto", "/", 0), ("cam", 1.0, None, 0), ("cam", 1.6, "a.soi-menu-ico[aria-label='Search']", 1.6),
      ("click", "a.soi-menu-ico[aria-label='Search']", 0.8, 1.0), ("cam", 1.0, None, 0)]),
-  ("vo1/web4-line02-A", "Search covers [2,539 articles] in [133 issues].", [
+  ("vo3/web4fix-line01-A", "Search covers [every article] in [all the issues].", [
      ("cursor", False), ("scroll", "input[type=search], main input[type=text]", 1.2, 330), ("cam", 1.25, "input[type=search], main input[type=text]", 1.4)]),
   ("vo1/web4-line03-B", "Type a word, like [patience]. Every match is [highlighted].", [
      ("cursor", True), ("type", "input[type=search], main input[type=text]", "patience", 10), ("press", "Enter"), ("wait", 0.8), ("shot",),

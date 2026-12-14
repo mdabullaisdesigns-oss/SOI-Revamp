@@ -584,7 +584,7 @@ document.addEventListener('click', function (e) {
       { n: 'web-1-tour', t: 'A quick tour', s: 49.0 },
       { n: 'web-2-read-along', t: 'Read and listen with read-along', s: 43.8 },
       { n: 'web-3-archive', t: 'Find any issue in the Archive', s: 41.4 },
-      { n: 'web-4-search', t: 'Search articles, issues and verses', s: 41.0 },
+      { n: 'web-4-search', t: 'Search articles, issues and verses', s: 38.1 },
       { n: 'web-5-quotes', t: 'Quotes and Quote of the day', s: 39.0 },
       { n: 'web-6-quiz-gems', t: 'Take the quiz and earn gems', s: 44.0 },
       { n: 'web-7-saved', t: 'Save, Continue reading and Your reading', s: 36.6 },

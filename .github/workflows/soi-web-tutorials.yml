@@ -6,6 +6,8 @@ name: Website tutorial videos
 #   probe            list the buttons of each page (screenshots to the branch tutorial-previews)
 #   film [n ...]     film and render all videos, or only the ones listed; review stills go to tutorial-previews
 #   upload <run id>  copy the web copies made by that run to R2, folder "SOI Tutotial-videos/"
+#   check            read every video in "SOI Tutotial-videos/" (speech to text, and the words on screen once a second)
+#                    and push what it finds to tutorial-previews, to find wording that has to change
 on:
   push:
     branches: [website-tutorial-videos]
@@ -63,6 +65,9 @@ jobs:
       - name: Voice (two lines recorded again)
         uses: actions/download-artifact@v4
         with: { name: video-vo, path: vo/vo2, run-id: 48967514340, github-token: "${{ github.token }}" }
+      - name: Voice (web 4 line 2, "all the issues")
+        uses: actions/download-artifact@v4
+        with: { name: video-vo, path: vo/vo3, run-id: 49303668685, github-token: "${{ github.token }}" }
       - name: Tools and fonts
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
@@ -93,9 +98,40 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "video-${{ matrix.n }}", path: "out/*.mp4", compression-level: 0 }
 
+  check:
+    needs: mode
+    if: needs.mode.outputs.mode == 'check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg tesseract-ocr > /dev/null
+          python3 -m pip install -q faster-whisper
+      - name: Read every video
+        run: |
+          mkdir -p vids prev
+          aws s3 ls "s3://$R2_BUCKET/SOI Tutotial-videos/" --endpoint-url "$R2_ENDPOINT" | tee prev/list.txt
+          for b in $(awk '{print $4}' prev/list.txt | grep '\.mp4$' | grep -v -- '-1080p\.mp4$'); do
+            aws s3 cp "s3://$R2_BUCKET/SOI Tutotial-videos/$b" "vids/$b" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          done
+          for f in vids/*.mp4; do echo "LEN $(basename $f) $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f") $(stat -c %s "$f")"; done
+          python3 scripts/tutorials/check.py vids prev
+      - uses: actions/upload-artifact@v4
+        with: { name: previews-check, path: prev }
+
   previews:
-    needs: [mode, probe, film]
-    if: ${{ always() && (needs.mode.outputs.mode == 'film' || needs.mode.outputs.mode == 'probe') }}
+    needs: [mode, probe, film, check]
+    if: ${{ always() && (needs.mode.outputs.mode == 'film' || needs.mode.outputs.mode == 'probe' || needs.mode.outputs.mode == 'check') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
