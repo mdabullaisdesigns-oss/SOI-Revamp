@@ -9,6 +9,9 @@ name: Website tutorial videos
 #   check            read every video in "SOI Tutotial-videos/" (speech to text, and the words on screen once a second)
 #                    and push what it finds to tutorial-previews, to find wording that has to change
 #   frames           stills of the app videos soi-intro and guide-2-offline (to remake them without the issue count)
+#   remake           remake soi-intro and guide-2-offline without the issue count (scripts/tutorials/patch_app.py);
+#                    review stills and the new voice's words go to tutorial-previews, the videos to an artifact
+#                    that "upload <run id>" then copies over the old ones in R2
 on:
   push:
     branches: [website-tutorial-videos]
@@ -175,9 +178,59 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: previews-frames, path: prev }
 
+  remake:
+    needs: mode
+    if: needs.mode.outputs.mode == 'remake'
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remake both app videos
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
+          python3 -m pip install -q opencv-python-headless numpy pillow faster-whisper
+          mkdir -p vids out prev fonts
+          cp site/fonts/CitaPro-Regular.otf fonts/
+          (cd /tmp && npm pack -s @fontsource/plus-jakarta-sans > /dev/null && tar xzf fontsource-plus-jakarta-sans-*.tgz)
+          cp /tmp/package/files/plus-jakarta-sans-latin-*-normal.woff2 fonts/
+          for b in soi-intro guide-2-offline; do
+            aws s3 cp "s3://$R2_BUCKET/SOI Tutotial-videos/$b.mp4" "vids/$b.mp4" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+            python3 scripts/tutorials/patch_app.py "$b" "vids/$b.mp4" "out/$b.mp4" fonts "prev/remake-$b"
+            for f in vids out; do ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of compact "$f/$b.mp4"; done > "prev/remake-$b/probe.txt"
+          done
+          python3 - <<'PY'
+          import subprocess, numpy as np
+          from faster_whisper import WhisperModel
+          m = WhisperModel("small.en", device="cpu", compute_type="int8")
+          for b in ["soi-intro", "guide-2-offline"]:
+              pcm = subprocess.run(["ffmpeg","-v","error","-i",f"out/{b}.mp4","-ac","1","-ar","16000","-f","s16le","-"],capture_output=True,check=True).stdout
+              a = np.frombuffer(pcm, np.int16).astype(np.float32)/32768
+              segs,_ = m.transcribe(a, language="en", beam_size=5, word_timestamps=True)
+              with open(f"prev/remake-{b}/new-words.txt","w") as f:
+                  for s in segs:
+                      for w in s.words: f.write(f"{w.start:.2f} {w.end:.2f} {w.word.strip()}\n")
+          PY
+          # stills of the finished files too, every half second
+          for b in soi-intro guide-2-offline; do
+            mkdir -p "prev/remake-$b/final"; ffmpeg -v error -i "out/$b.mp4" -vf fps=2 -q:v 3 "prev/remake-$b/final/%03d.jpg"
+          done
+          du -sh prev out; ls -la out
+      - uses: actions/upload-artifact@v4
+        with: { name: video-app, path: out/*.mp4 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: previews-remake, path: prev }
+
   previews:
-    needs: [mode, probe, film, check, frames]
-    if: ${{ always() && (needs.mode.outputs.mode == 'film' || needs.mode.outputs.mode == 'probe' || needs.mode.outputs.mode == 'check' || needs.mode.outputs.mode == 'frames') }}
+    needs: [mode, probe, film, check, frames, remake]
+    if: ${{ always() && (needs.mode.outputs.mode == 'film' || needs.mode.outputs.mode == 'probe' || needs.mode.outputs.mode == 'check' || needs.mode.outputs.mode == 'frames' || needs.mode.outputs.mode == 'remake') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -207,8 +260,9 @@ jobs:
       - name: Copy to R2
         run: |
           ls -la vids
-          for f in vids/web-*.mp4; do
+          for f in vids/web-*.mp4 vids/soi-intro.mp4 vids/guide-2-offline.mp4; do
+            [ -f "$f" ] || continue
             b=$(basename "$f")
             aws s3 cp "$f" "s3://$R2_BUCKET/SOI Tutotial-videos/$b" --endpoint-url "$R2_ENDPOINT" --content-type video/mp4 --only-show-errors
           done
-          aws s3 ls "s3://$R2_BUCKET/SOI Tutotial-videos/" --endpoint-url "$R2_ENDPOINT" | grep ' web-'
+          aws s3 ls "s3://$R2_BUCKET/SOI Tutotial-videos/" --endpoint-url "$R2_ENDPOINT"
