@@ -344,7 +344,7 @@ struct WelcomeView: View {
             VStack(spacing: 10) {
                 cover(Self.covers[2], 72)
                 Text("The Superior Solution").font(.cita(16)).foregroundStyle(Color.soiTealDark)
-                Wave(count: 15, still: !auto || reduceMotion)
+                TourWave(count: 15, still: !auto || reduceMotion)
                 Image(systemName: "pause.fill")
                     .font(.system(size: 18))
                     .foregroundStyle(Color.soiTealDark)
@@ -424,7 +424,7 @@ struct WelcomeView: View {
 }
 
 /// the gold sound wave on the Listen card
-private struct Wave: View {
+private struct TourWave: View {
     let count: Int
     var still = false
 
