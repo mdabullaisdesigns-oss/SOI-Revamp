@@ -6,7 +6,8 @@ on:
     paths: ["ios_app/**", ".github/workflows/soi-ios.yml"]
 jobs:
   probe:
-    runs-on: macos-26
+    strategy: {matrix: {os: [macos-latest, macos-15, macos-26]}}
+    runs-on: ${{ matrix.os }}
     steps:
       - run: |
           sw_vers; ls /Applications | grep -i xcode; xcodebuild -version
