@@ -148,10 +148,15 @@ struct AccountAvatar: View {
 private struct RankCard: View {
     @Environment(Store.self) private var store
     @Environment(Router.self) private var router
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // at the largest text sizes the parts stack, so no word is cut
+        let row = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 12))
         Button { router.go(.gems) } label: {
-            HStack(spacing: 12) {
+            row {
                 Image(systemName: "diamond")
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(Color.soiGold)
@@ -167,6 +172,7 @@ private struct RankCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text("Leaderboard ›")
                     .font(.jakarta(13, .bold, relativeTo: .footnote)).foregroundStyle(Color.soiGold)
+                    .fixedSize()
             }
             .padding(.vertical, 12).padding(.leading, 14).padding(.trailing, 16)
             .background(Color.soiTeal, in: .rect(cornerRadius: 18))
