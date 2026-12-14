@@ -268,6 +268,7 @@ struct IssueView: View {
 private struct IssueHead: View {
     let issue: IssueData
     let audio: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -278,7 +279,11 @@ private struct IssueHead: View {
                     .font(.jakarta(13, .medium, relativeTo: .footnote)).foregroundStyle(Color.soiMuted)
             }
             .accessibilityElement(children: .combine)
-            HStack(alignment: .top, spacing: 12) {
+            // at the largest text sizes the issue number goes under the title, so the title keeps the width
+            let row = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            row {
                 Text(issue.period)
                     .font(.cita(30, relativeTo: .largeTitle))
                     .foregroundStyle(Color.soiInk)
@@ -289,6 +294,7 @@ private struct IssueHead: View {
                         Text("\(n)").font(.cita(24, relativeTo: .title2)).foregroundStyle(Color.soiCrimson)
                         Text("ISSUE").font(.jakarta(10, .heavy, relativeTo: .caption2)).tracking(1.4).foregroundStyle(Color.soiInk)
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .frame(minWidth: 58, minHeight: 55)
                     .background(Color.soiAccent.opacity(0.1), in: .rect(cornerRadius: 16))
                     .accessibilityElement(children: .ignore)
