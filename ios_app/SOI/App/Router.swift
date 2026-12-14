@@ -11,7 +11,7 @@ enum Route: Hashable {
     case search
     case downloads
     case about(String? = nil)
-    case contact
+    case contact(String? = nil)
     case signIn
     case welcome
     case video(String)

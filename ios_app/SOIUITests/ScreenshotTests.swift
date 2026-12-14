@@ -206,4 +206,29 @@ final class ScreenshotTests: XCTestCase {
         _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "gems", "-SOI_ACCOUNT", "YES"], waitFor: { $0.staticTexts["SOI Gems"].firstMatch })
         shot("\(idiom)-p4-09-gems")
     }
+
+    @MainActor func testWelcomeTour() {
+        for k in 0...5 {
+            _ = launch("2026-12-12T09:00:00", seed: false, extra: ["-SOI_OPEN", "welcome", "-SOI_WELCOME", "\(k)"],
+                       waitFor: { k < 5 ? $0.buttons["Next"].firstMatch : $0.buttons["Not now – just read"].firstMatch })
+            shot("\(idiom)-p4-1\(k)-welcome-\(k + 1)")
+        }
+    }
+
+    @MainActor func testAboutContactVideo() {
+        let app = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "about"], waitFor: { $0.staticTexts["Spirit of Islam Magazine"].firstMatch })
+        shot("\(idiom)-p4-20-about")
+        app.swipeUp(velocity: .slow)
+        sleep(1)
+        shot("\(idiom)-p4-21-about-topics")
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "founder"], waitFor: { $0.staticTexts["Maulana Wahiduddin Khan"].firstMatch })
+        sleep(1)
+        shot("\(idiom)-p4-22-about-founder")
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "contact"], waitFor: { $0.staticTexts["How may we help you?"].firstMatch })
+        shot("\(idiom)-p4-23-contact")
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "designer"], waitFor: { $0.staticTexts["Made with care"].firstMatch })
+        shot("\(idiom)-p4-24-designer")
+        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "video"], waitFor: { $0.buttons["Close video"].firstMatch })
+        shot("\(idiom)-p4-25-video")
+    }
 }

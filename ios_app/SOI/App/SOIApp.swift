@@ -98,6 +98,12 @@ enum UITest {
         case "profile": router.show(.profile)
         case "gems": router.show(.profile); router.go(.gems)
         case "signin": router.show(.profile); router.go(.signIn)
+        case "welcome": router.go(.welcome)
+        case "about": router.go(.about())
+        case "founder": router.go(.about("founder"))
+        case "contact": router.go(.contact())
+        case "designer": router.go(.designer)
+        case "video": router.go(.video("guide-1-read-along"))
         default: break
         }
     }

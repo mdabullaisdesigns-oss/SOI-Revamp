@@ -6,6 +6,7 @@ struct RootView: View {
     @Environment(Router.self) private var router
     @Environment(ContentStore.self) private var content
     @Environment(AudioEngine.self) private var engine
+    @Environment(Store.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var playerZoom
 
@@ -57,6 +58,10 @@ struct RootView: View {
         }
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .soiSmooth, value: router.menuOpen)
         .background(Color.soiBackground)
+        // the welcome tour, once, on first launch
+        .fullScreenCover(isPresented: Binding(get: { !store.welcomed && !UITest.on }, set: { if !$0 { store.setWelcomed() } })) {
+            WelcomeView()
+        }
     }
 }
 
@@ -72,13 +77,13 @@ extension View {
             case .topics(let t): if let t { TopicView(topic: t) } else { TopicsView() }
             case .search: SearchView()
             case .downloads: DownloadsView()
-            case .about(let part): Upcoming(title: part == "founder" ? "Our founder" : part == "team" ? "The SOI team" : "About Spirit of Islam")
-            case .contact: Upcoming(title: "Contact us")
+            case .about(let part): AboutView(part: part)
+            case .contact(let topic): ContactView(topic: topic)
             case .signIn: SignInSheet()
-            case .welcome: Upcoming(title: "Welcome tour")
-            case .video: Upcoming(title: "How to use SOI")
-            case .designer: Upcoming(title: "Md Abullais")
-            case .pdf(_, let title): Upcoming(title: title)
+            case .welcome: WelcomeView(start: UserDefaults.standard.integer(forKey: "SOI_WELCOME"))
+            case .video(let name): VideoView(name: name)
+            case .designer: DesignerView()
+            case let .pdf(url, title): PDFReader(url: url, title: title)
             }
         }
     }

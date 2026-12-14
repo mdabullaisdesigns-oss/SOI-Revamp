@@ -19,7 +19,7 @@ struct QuickCircles: View {
         Item(label: "Topics", symbol: "square.grid.2x2") { $0.go(.topics()) },
         Item(label: "Search", symbol: "magnifyingglass") { $0.go(.search) },
         Item(label: "About", symbol: "info.circle") { $0.go(.about()) },
-        Item(label: "Contact", symbol: "envelope") { $0.go(.contact) },
+        Item(label: "Contact", symbol: "envelope") { $0.go(.contact()) },
     ]
 
     var body: some View {

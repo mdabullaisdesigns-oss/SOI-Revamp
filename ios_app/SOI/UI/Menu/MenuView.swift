@@ -86,7 +86,7 @@ struct MenuView: View {
                         ("About Spirit of Islam", { go(.about()) }),
                         ("Our founder", { go(.about("founder")) }),
                         ("The SOI team", { go(.about("team")) }),
-                        ("Contact us", { go(.contact) }),
+                        ("Contact us", { go(.contact()) }),
                     ], line: false)
                     Button { go(.designer) } label: {
                         VStack(spacing: 3) {

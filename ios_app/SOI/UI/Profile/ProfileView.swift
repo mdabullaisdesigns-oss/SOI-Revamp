@@ -413,22 +413,6 @@ struct SignInSheet: View {
     }
 
     private func finish(_ result: Result<ASAuthorization, any Error>) {
-        switch result {
-        case .success(let auth):
-            guard let c = auth.credential as? ASAuthorizationAppleIDCredential else { return }
-            // Apple gives the name and email only the first time; keep what we had before
-            let old = store.account
-            let name = [c.fullName?.givenName, c.fullName?.familyName].compactMap { $0 }.joined(separator: " ")
-            store.setAccount(Account(name: name.isEmpty ? (old?.name ?? "") : name,
-                                     email: c.email ?? old?.email ?? "",
-                                     photo: nil,
-                                     since: old?.since ?? Clock.now,
-                                     appleID: c.user))
-            let first = store.account?.name.split(separator: " ").first.map(String.init) ?? ""
-            router.say(first.isEmpty ? "Signed in. Welcome" : "Signed in. Welcome, \(first)")
-            dismiss()
-        case .failure(let e):
-            if (e as? ASAuthorizationError)?.code != .canceled { router.say("Could not sign in. Please try again") }
-        }
+        if AppleSignIn.finish(result, store: store, router: router) { dismiss() }
     }
 }
