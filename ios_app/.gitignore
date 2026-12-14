@@ -1,0 +1,9 @@
+# made by tool/sync_content.py from the website build (never in git)
+SOI/Content/
+SOI/Resources/Fonts/CitaPro-*
+# made by XcodeGen from project.yml
+*.xcodeproj/
+Generated/
+build/
+DerivedData/
+*.xcresult
