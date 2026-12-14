@@ -668,9 +668,10 @@ class Caption:
 
 
 # ---------------------------------------------------------------- the voice of the intro
-def splice_intro_audio(wav_in, wav_out, s, e, p1, p2, sr=48000):
-    """Drop [s, e) ('over 133'), then give the same time back as quiet room tone in the pauses at p1 and p2, so the
-    sound keeps its length and the pictures their timing."""
+def splice_intro_audio(wav_in, wav_out, s, e, fills, sr=48000):
+    """Drop [s, e) ('over 133'), then give the same time back as quiet room tone in later pauses, so the sound keeps
+    its length and the pictures their timing. fills: [(at, dur, src0, src1)], room tone looped from a quiet stretch
+    src0..src1 (checked by ear-free level: no breath or word tail in it)."""
     a = np.fromfile(wav_in, dtype=np.float32).reshape(-1, 2)
     i = lambda t: int(round(t * sr))
     L = i(0.05)
@@ -678,25 +679,22 @@ def splice_intro_audio(wav_in, wav_out, s, e, p1, p2, sr=48000):
 
     def join(x, y):
         return np.concatenate([x[:-L], x[-L:] * (1 - ramp) + y[:L] * ramp, y[L:]])
-    cut = e - s
-    f1 = min(0.45, cut / 2)
-    f2 = cut - f1
 
-    def tone(at, dur, src_len):
-        src = a[i(at - src_len):i(at)]
+    def tone(dur, src0, src1):
+        src = a[i(src0):i(src1)]
         out = src
         while len(out) < i(dur) + L:
             out = join(out, src)
         return out[:i(dur) + L]
-    part = join(a[:i(s)], a[i(e):i(p1)])
-    part = join(part, tone(p1, f1, 0.35))
-    part = join(part, a[i(p1):i(p2)])
-    part = join(part, tone(p2, f2, 0.7))
-    part = join(part, a[i(p2):])
+    part = join(a[:i(s)], a[i(e):i(fills[0][0])])
+    for k, (at, dur, src0, src1) in enumerate(fills):
+        nxt = fills[k + 1][0] if k + 1 < len(fills) else None
+        part = join(part, tone(dur, src0, src1))
+        part = join(part, a[i(at):i(nxt)] if nxt else a[i(at):])
     n = len(a)
     part = part[:n] if len(part) >= n else np.concatenate([part, a[len(part) - n:] * 0])
     part.astype(np.float32).tofile(wav_out)
-    return dict(cut=round(cut, 3), f1=round(f1, 3), f2=round(f2, 3), samples=len(part), original=n)
+    return dict(cut=round(e - s, 3), fills=[round(f[1], 3) for f in fills], samples=len(part), original=n)
 
 
 def quiet_point(a, t0, t1, sr=48000):
@@ -796,24 +794,33 @@ def setup(name, src, fdir, tmp, voice=True):
             wav = os.path.join(tmp, "a.f32")
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-ac", "2", "-ar", "48000", "-f", "f32le", wav], check=True)
             a = np.fromfile(wav, dtype=np.float32).reshape(-1, 2)
-            s = quiet_point(a, 7.15, 7.6)
-            e = quiet_point(a, 8.55, 8.85)
-            p1 = quiet_point(a, 10.0, 10.4)
-            p2 = quiet_point(a, 12.95, 13.6)
-            log["voice"] = dict(s=s, e=e, p1=p1, p2=p2, **splice_intro_audio(wav, os.path.join(tmp, "b.f32"), s, e, p1, p2))
+            # "2013," ends 7.02; "over" 7.70-8.09, "one hundred" 8.17-8.62, "thirty-three" 8.68-9.26 (with a dip
+            # at 8.64 inside it); "and growing" starts 9.45. Cut from the quiet before "over" to the quiet before "and".
+            s = quiet_point(a, 7.50, 7.68)
+            e = quiet_point(a, 9.30, 9.43)
+            p1 = quiet_point(a, 10.0, 10.4)    # growing | right
+            pm = quiet_point(a, 11.45, 12.0)   # pocket | even
+            p2 = quiet_point(a, 12.85, 13.6)   # offline (its "-line" ends 12.70) | Press
         else:
-            s, e, p1, p2 = 7.40, 8.74, 10.2, 13.3
-            log["voice"] = dict(f1=0.45)
+            s, e, p1, pm, p2 = 7.60, 9.36, 10.2, 11.7, 13.2
         cut = e - s
-        f1 = log["voice"]["f1"]
-        old = [("Every", 5.32), ("issue", 5.62), ("since", 5.94), ("2013,", 6.26), ("and", 8.78), ("growing,", 9.60),
+        f1 = 0.55
+        fm = 0.55
+        f2 = cut - f1 - fm
+        if voice:
+            fills = [(p1, f1, 10.03, 10.43), (pm, fm, 11.45, 11.95), (p2, f2, 12.82, 13.22)]
+            log["voice"] = dict(s=s, e=e, p1=p1, pm=pm, p2=p2, **splice_intro_audio(wav, os.path.join(tmp, "b.f32"), s, e, fills))
+        else:
+            log["voice"] = dict(f1=f1, fm=fm, f2=f2)
+        old = [("Every", 5.32), ("issue", 5.62), ("since", 5.94), ("2013,", 6.26), ("and", 9.46), ("growing,", 9.62),
                ("right", 10.46), ("in", 10.74), ("your", 10.92), ("pocket,", 11.04), ("even", 12.06), ("offline.", 12.30)]
         words = [w for w, _ in old]
 
         def newt(t0):
             if t0 < s: return t0
             if t0 < p1: return t0 - cut
-            if t0 < p2: return t0 - cut + f1
+            if t0 < pm: return t0 - cut + f1
+            if t0 < p2: return t0 - cut + f1 + fm
             return t0
         times = [newt(t0) - 0.04 for _, t0 in old]
         log["caption_times"] = [round(x, 2) for x in times]
