@@ -65,6 +65,9 @@ jobs:
       - name: Voice (two lines recorded again)
         uses: actions/download-artifact@v4
         with: { name: video-vo, path: vo/vo2, run-id: 48967514340, github-token: "${{ github.token }}" }
+      - name: Voice (web 4 line 2, "all the issues")
+        uses: actions/download-artifact@v4
+        with: { name: video-vo, path: vo/vo3, run-id: 49303668685, github-token: "${{ github.token }}" }
       - name: Tools and fonts
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
