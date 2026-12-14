@@ -305,7 +305,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
             Text(
               title,
               textAlign: TextAlign.center,
-              style: cita(30, h: 1.12, c: Colors.white),
+              style: cita(27, h: 1.14, c: Colors.white),
             ),
           ),
           const SizedBox(height: 8),
@@ -316,7 +316,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
               child: Text(
                 h.$3,
                 textAlign: TextAlign.center,
-                style: jakarta(14.5, h: 1.55, c: Colors.white.withValues(alpha: .8)),
+                style: jakarta(14, h: 1.5, c: Colors.white.withValues(alpha: .86)),
               ),
             ),
           ),
@@ -360,50 +360,46 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
         ),
       );
     }
+    // the tour pages: one medium photo card between the story bars and the buttons, with the picture at the
+    // top and the words inside the photo at the bottom
+    final words = Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 20), child: txt);
     final card = ClipRRect(
       borderRadius: BorderRadius.circular(30),
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Photo(PhotoPicker().path(sign ? 'welcome-sign' : 'welcome$k'), cacheWidth: 1100),
+          Photo(PhotoPicker().path('welcome$k'), cacheWidth: 1100),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: sign
-                    ? const [Color(0x8C0A1C25), Color(0x590A1C25), Color(0xC70A1C25), Color(0xF00A1C25)]
-                    : const [Color(0x730A1C25), Color(0x4D0A1C25), Color(0x800A1C25), Color(0xB30A1C25)],
-                stops: const [0, .35, .7, 1],
+                colors: const [Color(0x4D0A1C25), Color(0x1A0A1C25), Color(0xB30A1C25), Color(0xF20A1C25)],
+                stops: const [0, .3, .62, 1],
               ),
             ),
           ),
-          if (sign)
-            Column(
-              children: [
-                Expanded(child: Center(child: art)),
-                if (txt != null) Padding(padding: const EdgeInsets.fromLTRB(24, 0, 24, 30), child: txt),
-              ],
-            )
-          else
-            Center(child: art),
+          Column(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 22, 16, 6),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: art),
+                ),
+              ),
+              if (txt != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: words),
+            ],
+          ),
         ],
       ),
     );
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, top + 34, 20, bottom + 108),
+      padding: EdgeInsets.fromLTRB(20, top + 40, 20, bottom + 112),
       child: LayoutBuilder(
         builder: (context, box) {
-          final h = math.min(box.maxHeight * (txt == null ? .78 : .6), box.maxWidth * 1.3);
-          return Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SizedBox(height: h, width: double.infinity, child: card),
-              if (txt != null)
-                Flexible(
-                  child: Padding(padding: const EdgeInsets.fromLTRB(6, 26, 6, 0), child: txt),
-                ),
-            ],
+          final h = math.min(box.maxHeight, box.maxWidth * (txt == null ? 1.3 : 1.48));
+          return Center(
+            child: SizedBox(height: h, width: double.infinity, child: card),
           );
         },
       ),
