@@ -40,6 +40,8 @@ struct SOIApp: App {
         AppHub.router = rt
         SOITips.start()
         // saved articles; the UI tests keep theirs in memory so every run starts empty
+        // SwiftData keeps its file in Application Support, which a fresh install does not have yet
+        try? FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
         let config = ModelConfiguration(isStoredInMemoryOnly: UITest.on)
         saved = (try? ModelContainer(for: SavedArticle.self, configurations: config))
             ?? (try! ModelContainer(for: SavedArticle.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true)))
