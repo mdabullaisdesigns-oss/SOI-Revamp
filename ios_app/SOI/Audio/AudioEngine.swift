@@ -369,7 +369,7 @@ final class AudioEngine {
     // MARK: player events
 
     private func onStatus(_ st: AVPlayer.TimeControlStatus) {
-        loading = st == .waitingToPlayAndPlay
+        loading = st == .waitingToPlayAtSpecifiedRate
         if st == .playing { playing = true; loading = false }
     }
 

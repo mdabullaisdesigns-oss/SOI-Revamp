@@ -19,7 +19,7 @@ struct RootView: View {
                 }
                 Tab("Archive", systemImage: "books.vertical", value: AppTab.archive) {
                     NavigationStack(path: router.path(.archive)) {
-                        Upcoming(title: "Archive", note: "Every issue, by year, with search and filters. It comes in the next test build.").withRoutes()
+                        ArchiveView().withRoutes()
                     }
                 }
                 Tab("Saved", systemImage: "bookmark", value: AppTab.saved) {
