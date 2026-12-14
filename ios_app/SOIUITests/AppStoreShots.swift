@@ -23,13 +23,14 @@ final class AppStoreShots: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
-    private func launch(dark: Bool = false, time: String = "2026-12-12T08:30:00", _ extra: [String], waitFor: (XCUIApplication) -> XCUIElement) -> XCUIApplication {
+    /// opens the app on one screen and waits for it to settle. No questions to the screen: a long
+    /// article in landscape on iPad takes too long to describe, and a picture needs none.
+    private func open(dark: Bool = false, time: String = "2026-12-12T08:30:00", _ extra: [String]) {
         let app = XCUIApplication()
         app.launchArguments = ["-SOI_UITEST", "YES", "-SOI_NOW", time, "-SOI_SEED", "YES", "-SOI_DARK", dark ? "YES" : "NO"] + extra
         app.launch()
-        XCTAssertTrue(waitFor(app).waitForExistence(timeout: 25))
-        sleep(3) // let the photos fade in
-        return app
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 25))
+        sleep(8) // the content loads, the photos fade in
     }
 
     private func shot(_ n: Int, _ name: String) {
@@ -43,22 +44,21 @@ final class AppStoreShots: XCTestCase {
     }
 
     @MainActor func testAppStoreSet() {
-        _ = launch(["-SOI_PLAYING", "YES"], waitFor: { $0.staticTexts["Assalamu alaikum"] })
+        open([])
         shot(1, "home")
-        _ = launch(["-SOI_OPEN", "issue"], waitFor: { $0.buttons["Read & Listen"].firstMatch })
+        open(["-SOI_OPEN", "issue"])
         shot(2, "issue")
-        _ = launch(["-SOI_PLAYING", "YES", "-SOI_OPEN", "article"], waitFor: { $0.buttons["Read & Listen"].firstMatch })
+        open(["-SOI_PLAYING", "YES", "-SOI_OPEN", "article"])
         shot(3, "read-along")
-        _ = launch(["-SOI_PLAYING", "YES", "-SOI_OPEN", "player"], waitFor: { $0.buttons["Close the player"].firstMatch })
+        open(["-SOI_PLAYING", "YES", "-SOI_OPEN", "player"])
         shot(4, "player")
-        _ = launch(["-SOI_OPEN", "quotes"], waitFor: { $0.navigationBars["Quotes"].firstMatch })
+        open(["-SOI_OPEN", "quotes"])
         shot(5, "quotes")
-        _ = launch(["-SOI_PLAYING", "YES", "-SOI_ACCOUNT", "YES", "-SOI_OPEN", "widgets"],
-                   waitFor: { $0.staticTexts["On your Home Screen, Lock Screen and with Siri"].firstMatch })
+        open(["-SOI_PLAYING", "YES", "-SOI_ACCOUNT", "YES", "-SOI_OPEN", "widgets"])
         shot(6, "widgets")
-        _ = launch(["-SOI_OPEN", "archive"], waitFor: { $0.navigationBars["Archive"].firstMatch })
+        open(["-SOI_OPEN", "archive"])
         shot(7, "archive")
-        _ = launch(dark: true, time: "2026-12-12T22:30:00", ["-SOI_PLAYING", "YES", "-SOI_OPEN", "article"], waitFor: { $0.buttons["Read & Listen"].firstMatch })
+        open(dark: true, time: "2026-12-12T22:30:00", ["-SOI_PLAYING", "YES", "-SOI_OPEN", "article"])
         shot(8, "night-reading")
     }
 }

@@ -143,6 +143,7 @@ private struct Sidebar: View {
             Label(title, systemImage: icon)
         }
         .foregroundStyle(Color.soiInk)
+        .accessibilityIdentifier("sidebar-\(title)")
         .hoverEffect(.highlight)
     }
 }

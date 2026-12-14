@@ -66,7 +66,7 @@ struct ArchiveView: View {
 
     private func head(first: Int?) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(first.map { "Every issue since \($0)" } ?? "Every issue")
+            Text(verbatim: first.map { "Every issue since \(String($0))" } ?? "Every issue")
                 .font(.cita(28, relativeTo: .largeTitle))
                 .foregroundStyle(Color.soiInk)
                 .accessibilityAddTraits(.isHeader)

@@ -124,7 +124,8 @@ final class ScreenshotTests: XCTestCase {
     private func bar(_ title: String) -> (XCUIApplication) -> XCUIElement { { $0.navigationBars[title].firstMatch } }
 
     @MainActor func testArchive() {
-        let app = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "archive"], waitFor: bar("Archive"))
+        let app = launch("2026-12-12T09:00:00", extra: ["-SOI_OPEN", "archive"],
+                         waitFor: { $0.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Every issue")).firstMatch })
         shot("\(idiom)-p3-01-archive")
         app.scrollViews.firstMatch.swipeUp(velocity: .slow)
         sleep(1)
@@ -273,20 +274,22 @@ final class ScreenshotTests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
         let app = launch("2026-12-12T08:30:00", extra: ["-SOI_PLAYING", "YES"], waitFor: { $0.staticTexts["Assalamu alaikum"].firstMatch })
         shot("\(idiom)-p6-01-split-home-landscape")
-        let archive = app.descendants(matching: .any)["sidebar-Archive"].firstMatch
-        if archive.waitForExistence(timeout: 5) {
-            archive.tap()
-            sleep(2)
-            shot("\(idiom)-p6-02-split-archive")
+        // the sidebar rows: tapped by their place, as a finger would
+        for (name, file) in [("Archive", "p6-02-split-archive"), ("Quotes", "p6-03-split-quotes")] {
+            let row = app.descendants(matching: .any)["sidebar-\(name)"].firstMatch
+            if row.waitForExistence(timeout: 5) {
+                row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                sleep(3)
+                shot("\(idiom)-\(file)")
+            }
         }
-        let quotes = app.buttons["Quotes"].firstMatch
-        if quotes.exists {
-            quotes.tap()
-            sleep(2)
-            shot("\(idiom)-p6-03-split-quotes")
-        }
-        _ = launch("2026-12-12T09:00:00", extra: ["-SOI_PLAYING", "YES", "-SOI_OPEN", "article"], waitFor: issueTabs)
-        sleep(1)
+        // the article: a long page, so no questions to the screen, only a picture once it has settled
+        let reading = XCUIApplication()
+        reading.launchArguments = ["-SOI_UITEST", "YES", "-SOI_NOW", "2026-12-12T09:00:00", "-SOI_SEED", "YES", "-SOI_DARK", "NO",
+                                   "-SOI_PLAYING", "YES", "-SOI_OPEN", "article"]
+        reading.launch()
+        _ = reading.wait(for: .runningForeground, timeout: 25)
+        sleep(8)
         shot("\(idiom)-p6-04-split-reading")
     }
 
