@@ -1,0 +1,14 @@
+name: Build SOI iOS app
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios]
+    paths: ["ios_app/**", ".github/workflows/soi-ios.yml"]
+jobs:
+  probe:
+    runs-on: macos-26
+    steps:
+      - run: |
+          sw_vers; ls /Applications | grep -i xcode; xcodebuild -version
+          xcrun simctl list runtimes; xcrun simctl list devicetypes | grep -E "iPhone|iPad" | tail -25
+          which xcodegen || brew info xcodegen | head -3
