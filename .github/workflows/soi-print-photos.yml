@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       names: { description: "Original file names, separated by |", required: true }
+      to_branch: { description: "Also push the JPEGs to this temporary branch (delete it after use)", required: false, default: "" }
+permissions: { contents: write }
 jobs:
   photos:
     runs-on: ubuntu-latest
@@ -32,3 +34,9 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with: { name: print-photos, path: /tmp/out, retention-days: 7 }
+      - name: Push to a temporary branch (optional)
+        if: ${{ inputs.to_branch != '' }}
+        run: |
+          cd /tmp/out && git init -q -b tmp && git config user.name soi-bot && git config user.email soi-bot@users.noreply.github.com
+          git add . && git commit -qm "print photos (temporary)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp:${{ inputs.to_branch }}
