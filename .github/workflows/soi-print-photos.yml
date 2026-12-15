@@ -1,0 +1,34 @@
+name: Print-size photos (originals from R2, as a run artifact)
+# For the printed magazine: copies chosen original photos from the R2 photo folder at full size,
+# made into high-quality JPEGs (max 4200 px). Nothing is committed; download the run artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      names: { description: "Original file names, separated by |", required: true }
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - run: pip install -q pillow pillow-heif
+      - name: Download the originals
+        run: |
+          aws s3 ls "s3://$R2_BUCKET/" --endpoint-url "$R2_ENDPOINT" > /tmp/top.txt
+          F=$(grep -i 'PRE .*photo' /tmp/top.txt | head -1 | sed 's/.*PRE //; s#/$##'); echo "folder: $F"
+          mkdir -p /tmp/in /tmp/out
+          IFS='|' read -ra N <<< "${{ inputs.names }}"
+          for n in "${N[@]}"; do aws s3 cp "s3://$R2_BUCKET/$F/$n" "/tmp/in/$n" --endpoint-url "$R2_ENDPOINT" --only-show-errors || echo "missing $n"; done
+          python3 - <<'PY'
+          import glob, os
+          from PIL import Image, ImageOps
+          for f in glob.glob('/tmp/in/*'):
+              im = ImageOps.exif_transpose(Image.open(f)).convert('RGB'); im.thumbnail((4200, 4200))
+              out = '/tmp/out/' + os.path.splitext(os.path.basename(f))[0] + '.jpg'; im.save(out, quality=92); print(out, im.size)
+          PY
+      - uses: actions/upload-artifact@v4
+        with: { name: print-photos, path: /tmp/out, retention-days: 7 }
