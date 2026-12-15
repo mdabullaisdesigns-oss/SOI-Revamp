@@ -1,5 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Cita;src:url(../build/fonts/CitaPro-Regular.woff2);font-weight:400}
+@font-face{font-family:Gilda;src:url(../build/fonts/gilda-display-latin-400-normal.woff2)}
+@font-face{font-family:PJ;src:url(../build/fonts/plus-jakarta-sans-latin-800-normal.woff2);font-weight:800}
 @font-face{font-family:Cita;src:url(../build/fonts/CitaPro-Italic.woff2);font-weight:400;font-style:italic}
 @font-face{font-family:Cita;src:url(../build/fonts/CitaPro-Bold.woff2);font-weight:700}
 @font-face{font-family:Cita;src:url(../build/fonts/CitaPro-BoldItalic.woff2);font-weight:700;font-style:italic}
@@ -10,38 +12,38 @@ html,body{width:308.7mm;height:222.7mm;overflow:hidden;background:#000}
 .pan{position:absolute;top:0;width:154.35mm;height:222.7mm;overflow:hidden;background:url(cover.jpg) 100% 40%/122% auto}
 .back{left:0}.front{left:154.35mm}
 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,30,40,.28) 0%,rgba(10,30,40,0) 34%,rgba(10,30,40,0) 70%,rgba(8,25,32,.45) 100%)}
-.glass{position:absolute;background:rgba(23,58,72,.38);border:.35mm solid rgba(255,255,255,.55);border-radius:4mm;backdrop-filter:blur(2.2mm) saturate(1.1);color:#fff;text-align:center}
+.glass{position:absolute;background:rgba(40,52,70,.42);border:.35mm solid rgba(255,255,255,.55);border-radius:4mm;backdrop-filter:blur(2.2mm) saturate(1.1);color:#fff;text-align:center}
 .front .top{top:16.35mm;left:16.35mm;right:10mm;padding:5mm 6mm 5.2mm}
-.kicker{font:400 11.5pt Cita;letter-spacing:.02em;display:flex;justify-content:center;gap:3mm;align-items:center}
+.kicker{font:400 14pt Gilda,Cita,serif;letter-spacing:.02em;display:flex;justify-content:center;gap:3mm;align-items:center}
 .kicker i{display:inline-block;width:1.2mm;height:1.2mm;background:#D4CC73;transform:rotate(45deg)}
 .rule{height:.3mm;background:rgba(255,255,255,.6);margin:3.2mm 8mm 4mm}
 .logo{display:flex;align-items:center;justify-content:center;gap:2.6mm}
-.logo .pg{height:15mm}.logo .wm{width:88mm}
+.logo .wm{width:100mm}
 .slogan{width:84mm;margin-top:3.8mm}
-.front .bot{left:16.35mm;right:10mm;bottom:20mm;padding:4mm 6mm}
+.front .bot{left:16.35mm;right:10mm;bottom:18mm;padding:4.5mm 6mm}
+.qt{font:400 13.5pt/1.35 Gilda,Cita,serif}
 .bot .big{font:700 13.5pt/1.25 Cita;letter-spacing:.02em}
 .bot .gold{color:#E9E19A}
 .bot .small{font:400 10pt Cita;margin-top:1.2mm;opacity:.95}
-.back .q{top:22mm;left:10mm;right:16.35mm;padding:5.5mm 7mm;font:italic 400 13.5pt/1.35 Cita}
+.back .q{top:22mm;left:10mm;right:16.35mm;padding:5.5mm 7mm;font:400 13.5pt/1.35 Gilda,Cita,serif}
 .back .q span{display:block;font:500 8pt PJ;font-style:normal;letter-spacing:.06em;margin-top:2.5mm;opacity:.9}
-.back .pub{bottom:20mm;left:10mm;right:16.35mm;padding:3.5mm 5mm;font:500 9pt PJ}
-.back .pub b{font-weight:700;font-size:10pt;display:block;margin-bottom:.6mm}
+.back .pub{position:absolute;bottom:16mm;left:10mm;right:16.35mm;text-align:center;color:#fff;font:500 10pt PJ;text-shadow:0 0 6px rgba(0,0,0,.45)}
+.back .pub b{font-weight:800;font-size:12pt;display:block;margin-bottom:.6mm}
 .back .web{position:absolute;bottom:12mm;left:10mm;right:16.35mm;text-align:center;color:#fff;font:500 8.5pt PJ;letter-spacing:.08em}
 .back .mk{position:absolute;top:186mm;left:0;right:6.35mm;display:flex;justify-content:center}
 </style></head><body>
 <div class="pan back"><div class="shade"></div>
  <div class="glass q">“Self-discipline is a master formula by which one can manage all the affairs of one’s life.”</div>
- <div class="glass pub"><b>Published &amp; owned by:</b>Fathima Sarah, Bengaluru</div>
- <div class="web">www.spiritofislam.co.in</div>
+ <div class="pub"><b>Published &amp; owned by:</b>Fathima Sarah, Bengaluru</div>
+ 
 </div>
 <div class="pan front"><div class="shade"></div>
  <div class="glass top">
-  <div class="kicker">English Bimonthly <i></i> Issue 134 <i></i> January–February 2027</div>
+  <div class="kicker">English Bimonthly&nbsp; Issue 134 January-February</div>
   <div class="rule"></div>
-  <div class="logo"><img class="pg" src="../build/img/Peogen-logo_white.png"><img class="wm" src="../build/img/logo_white.png"></div>
+  <div class="logo"><img class="wm" src="../build/img/logo_white.png"></div>
   <img class="slogan" src="../build/img/Slogan-Line_white.png">
  </div>
- <div class="glass bot"><div class="big">Golden Jubilee of <i>Al-Risala</i> <span class="gold">·</span> 1976–2026</div>
-  <div class="small">Celebrating fifty years of a remarkable intellectual and spiritual legacy</div></div>
+ <div class="glass bot"><div class="qt">“Wisdom is to overlook other’s shortcomings and remain aware of your own.”</div></div>
 </div>
 </body></html>
