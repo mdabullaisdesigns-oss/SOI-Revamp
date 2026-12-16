@@ -9,13 +9,13 @@ im.crop(box(154.35, 302.35)).save('photo_front.jpg', quality=93)
 KIP = f.Font(fontfile=U + 'Kiprhany.ttf')
 
 def centered(p, text, rect, size):
-    # wrap to lines that fit, centre each line, vertically centre the block
-    words, lines, cur = text.split(), [], ''
-    for w in words:
-        t = (cur + ' ' + w).strip()
-        if KIP.text_length(t, size) <= rect.width - 16: cur = t
-        else: lines.append(cur); cur = w
-    lines.append(cur)
+    # one line if it fits, otherwise two balanced lines; every line centred, block centred vertically
+    words = text.split()
+    if KIP.text_length(text, size) <= rect.width - 24:
+        lines = [text]
+    else:
+        best = min(range(1, len(words)), key=lambda i: abs(KIP.text_length(' '.join(words[:i]), size) - KIP.text_length(' '.join(words[i:]), size)))
+        lines = [' '.join(words[:best]), ' '.join(words[best:])]
     lh = size * 1.22
     y = rect.y0 + (rect.height - lh * len(lines)) / 2 + size * 0.85
     for ln in lines:
@@ -30,6 +30,9 @@ def page(idx, photo, redact_if, texts):
     p.apply_redactions(images=f.PDF_REDACT_IMAGE_REMOVE, graphics=f.PDF_REDACT_LINE_ART_NONE)
     p.insert_font(fontname='kip', fontbuffer=KIP.buffer)
     for t, r, s in texts: centered(p, t, f.Rect(r), s)
+    if idx == 51:
+        for y in (515, 551):
+            p.draw_line((0, y), (p.rect.width, y), color=(1, 1, 1), width=0.75)
     out = f.open(); out.insert_pdf(d, from_page=idx, to_page=idx)
     withphoto = f.open(); withphoto.insert_pdf(out)
     withphoto[0].insert_image(withphoto[0].rect, filename=photo, overlay=False)
@@ -45,7 +48,10 @@ front.save('cover_front.pdf'); back.save('cover_back.pdf')
 s = f.open('/mnt/user-data/uploads/ca3148ea-4_pages_colour_file_SOI_NOV_DEC_26_.pdf')
 o = f.open(); SW, SH = s[0].rect.width, s[0].rect.height
 p = o.new_page(width=SW, height=SH); p.insert_image(p.rect, filename='clean.jpg')
+p.draw_rect(f.Rect(0, 18 + 507, 18, 18 + 559), color=None, fill=(0.169, 0.161, 0.212), fill_opacity=0.75)
 p.show_pdf_page(f.Rect(18, 18, 437.53, 613.27), back_np, 0)
+for y in (515, 551):
+    p.draw_line((0, 18 + y), (437.53, 18 + y), color=(1, 1, 1), width=0.75)
 p.show_pdf_page(f.Rect(437.53, 18, 857.06, 613.27), front_np, 0)
 p.set_trimbox(f.Rect(18, 18, SW - 18, SH - 18))
 o.insert_pdf(s, from_page=1, to_page=1)

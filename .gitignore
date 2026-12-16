@@ -8,3 +8,4 @@ issues/*/preview.html
 __pycache__/
 dist/
 google-services.json
+docs/photos/candidates/
