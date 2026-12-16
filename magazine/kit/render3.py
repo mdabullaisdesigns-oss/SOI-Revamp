@@ -9,7 +9,7 @@ REF = '/mnt/user-data/uploads/05702b50-SOI_NOV_DEC_26_Magazine_file.pdf'
 MM = 72 / 25.4
 TW, TH = 419.53, 595.28
 BLEED = 18.0
-BOTTOM = TH - 18.5 * MM
+BOTTOM = TH - 17.5 * MM
 FOOT = 'Spirit Of Islam Issue 134 January-February 2027'
 PH = {'notice': 2, 'mast': 3, 'infocus': 7}     # page index in the Nov–Dec colour file
 
@@ -29,13 +29,11 @@ def anchors(doc):
 
 
 def spaces(doc):
-    return {k[5:]: (pg, round((BOTTOM - (TH - y)) / MM, 1)) for k, (pg, y) in anchors(doc).items() if k.startswith('tail-')}
+    return {k[5:]: (pg, round((BOTTOM - (TH - y)) / MM - 4.8, 1)) for k, (pg, y) in anchors(doc).items() if k.startswith('tail-')}
 
 
 def footer_font():
-    for f in glob.glob(W + 'fonts/user/*unday*'):
-        return f
-    return W + 'fonts/GildaDisplay.ttf'
+    return W + 'fonts/user/SundayAfternoon.otf'
 
 
 def ref_page(name, num):
@@ -90,7 +88,7 @@ def compose(src, out, bleed):
     trim = fz.Rect(B, B, B + TW, B + TH)
     covers = 0 if bleed else 2
     if not bleed:   # front cover + inside front cover
-        p = o.new_page(width=TW, height=TH); p.insert_image(p.rect, filename=W + 'cover_front.jpg')
+        o.insert_pdf(fz.open('/home/claude/mag/cover/cover_front.pdf'))
         d, i = ref_page(1, 2); p = o.new_page(width=TW, height=TH); p.show_pdf_page(p.rect, d, i); stamp_footer(p, 2, 0, 0)
     for i in range(s.page_count):
         p = o.new_page(width=PWd, height=PHd)
@@ -122,7 +120,7 @@ def compose(src, out, bleed):
     last = s.page_count + 2
     if not bleed:   # inside back + back cover
         d, i = ref_page(50, last + 1); p = o.new_page(width=TW, height=TH); p.show_pdf_page(p.rect, d, i); stamp_footer(p, last + 1, 0, 0)
-        p = o.new_page(width=TW, height=TH); p.insert_image(p.rect, filename=W + 'cover_back.jpg')
+        o.insert_pdf(fz.open('/home/claude/mag/cover/cover_back.pdf'))
     for i in range(s.page_count):
         for l in s[i].get_links():
             r = l['from']
@@ -138,10 +136,10 @@ def compose(src, out, bleed):
     return o
 
 
-def make_plan(sp):
+def make_plan(sp, used=()):
     src = {11 + i: x[2] for i, x in enumerate(json.load(open(W + 'extra_quotes.json')))}
     slots = sorted([k for k, v in sp.items() if v[1] >= 78], key=lambda k: -sp[k][1])
-    qs = sorted(range(len(build3.ALLQ)), key=lambda i: -len(build3.ALLQ[i][0]))
+    qs = sorted([i for i in range(len(build3.ALLQ)) if i not in used], key=lambda i: -len(build3.ALLQ[i][0]))
     quotes = {}
     for k in slots:
         for qi in qs:
@@ -174,3 +172,17 @@ def final(plan):
     plan = dict(plan, pages={k: v[0] + 3 for k, v in an.items() if not k.startswith(('tail-', 'news-', 'ph-', 'qend-'))})
     render(plan, W + 'src3.pdf')
     return plan
+
+
+def tighten():
+    """Articles that spill a few lines onto a new page are set slightly tighter so they end a page earlier."""
+    plan = {'tight': [], 'nofl': []}
+    for it in range(4):
+        d = render(plan, W + 'tt.pdf'); sp = spaces(d)
+        new = [k for k, v in sp.items() if v[1] > 150 and k not in plan['tight'] and k != 'newsletter']
+        print('tighten', it, d.page_count, new, flush=True)
+        if not new: break
+        plan['tight'] += new
+    d = render(plan, W + 'tt.pdf'); sp = spaces(d)
+    plan['nofl'] = [k for k, v in sp.items() if v[1] > 185]
+    return plan, sp

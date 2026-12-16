@@ -27,7 +27,7 @@ QUOTES = [
 EXTRA = json.load(open(W + 'extra_quotes.json'))
 ALLQ = QUOTES + [tuple(x[:2]) for x in EXTRA]
 QPHOTO = ['n21', 'n37', 'n44', 'n30', 'n42', 'n24', 'n38', 'n43', 'n26', 'n22', 'n41', 'n27', 'n17', 'n25', 'n20', 'n36']
-QSTYLE = 'RKOS'
+QSTYLE = 'RKO'
 
 TOC = [('jubilee', '50 Years of Al-Risala'), ('editorial', 'From the Editorial Director’s Desk'), ('tribute', 'A Golden Tribute'),
  ('farida', 'Prof Farida Khanam'), ('alrisala', 'Al-Risala'), ('purpose', 'The Question We Rarely Ask'), ('science', 'The Science of Life'),
@@ -82,24 +82,42 @@ def linkify(h):
     return re.sub(URL, rep, h)
 
 
-def news_link_row(label, url):
-    """Newsletter link row: icon + label + white 'Click Here' pill (as in Nov–Dec)."""
-    ic = brand('youtube') if 'youtu' in url else brand('facebook') if 'facebook' in url else brand('instagram') if 'instagram' in url else lucide('mouse-pointer-click')
-    href = url if url.startswith('http') else 'https://' + url
-    return f'<div class="nrow">{ic}<span>{label}</span><a class="pill" href="{href}">Click Here</a></div>'
+PLAT = {'youtu': ('YouTube', 'youtube'), 'facebook': ('Facebook', 'facebook'), 'instagram': ('Instagram', 'instagram')}
 
 
-def news_para(h):
-    """Turn newsletter lines that hold links into icon rows with Click Here pills."""
-    txt = re.sub('<[^>]+>', '', h).strip()
-    urls = [m.group(0) for m in re.finditer(URL, txt)]
-    if not urls:
-        return None
-    lab = re.sub(URL, '', txt).strip(' :–-')
-    if 'youtu' in urls[0]: lab = lab or 'Watch on YouTube'
-    if not lab or len(lab) > 60:
-        lab = 'Watch on YouTube' if 'youtu' in urls[0] else 'Watch on Facebook' if 'facebook' in urls[0] else 'See on Instagram' if 'instagram' in urls[0] else 'Visit the website'
-    return ''.join(news_link_row(lab if i == 0 else 'Visit the website', u) for i, u in enumerate(urls))
+def plat(url):
+    for k, v in PLAT.items():
+        if k in url: return v
+    return None
+
+
+def href(u):
+    return u if u.startswith('http') else 'https://' + u
+
+
+def link_single(label, url):
+    """'Read the full report:' style (Jul–Aug 2026): label, cursor icon + address, Click Here button."""
+    lab = f'<div class="nlab">{label}</div>' if label else ''
+    return (f'<div class="nlink1">{lab}<div class="nurl">{lucide("mouse-pointer-click")}<a href="{href(url)}">{url}</a></div>'
+            f'<a class="pill" href="{href(url)}">Click Here</a></div>')
+
+
+def link_group(title, urls):
+    """'YouTube links of the programme' style (May–Jun 2026): boxed title, numbered diamonds, video icon, Click Here."""
+    rows = ''
+    for i, u in enumerate(urls, 1):
+        name, ic = plat(u) or ('the website', None)
+        rows += (f'<div class="nrow"><span class="num"><b>{i:02d}</b></span>{lucide("video")}<span class="wat">Watch on {name}:</span>'
+                 f'<a class="pill" href="{href(u)}">Click Here</a></div>')
+    return f'<div class="ngroup"><div class="ngt">{brand("youtube")}<span>{title}</span></div>{rows}</div>'
+
+
+def credit(name):
+    """Author / reporter credit (as 'Report by … , CPS USA' with the microphone icon)."""
+    return f'<p class="credit">{lucide("mic-vocal")}<span>{name}</span></p>'
+
+
+NPH = ''.join(f'<i class="k {p}"></i>' for p in ('tl', 'tr', 'bl', 'br'))
 
 
 def para(b, aid, img, first=False):
@@ -107,23 +125,28 @@ def para(b, aid, img, first=False):
         return f'<h3 class="nh"><img class="nb12" src="v3assets/news_bullet_Asset_12.svg" alt=""><span>{b["h"]}</span></h3>'
     if b['t'] == 'ul':
         if aid == 'newsletter':
-            out = ''
-            for x in b['items']:
-                r = news_para(x)
-                out += r if r else f'<p>{italicize(x)}</p>'
-            return f'<div class="nlinks">{out}</div>'
+            urls = [m.group(0) for x in b['items'] for m in [re.search(URL, re.sub('<[^>]+>', '', x))] if m]
+            return link_group('Links of the programme:', urls)
         return '<ul>' + ''.join(f'<li>{linkify(italicize(x))}</li>' for x in b['items']) + '</ul>'
     if b['t'] == 'img':
         n = [re.search(r"(\d+)", s).group(1) for s in b['src']]
-        cls = 'covers' if len(n) > 2 else ('npics' if aid == 'newsletter' else 'pics')
+        if aid == 'newsletter':
+            return ''.join(f'<figure class="nph">{NPH}<img src="{img}d{k}.jpg" alt=""></figure>' for k in n)
+        cls = 'covers' if len(n) > 2 else 'pics'
         return f'<div class="{cls}">' + ''.join(f'<img src="{img}d{k}.jpg" alt="">' for k in n) + '</div>'
     h = b['h']
     if h.startswith('(~') or h.startswith('<em>(~'):
-        return f'<p class="by">{h}</p>'
+        return credit(re.sub(r'^(<em>)?\(~\s*|\)(</em>)?$', '', h))
     if aid == 'newsletter':
-        r = news_para(h)
-        if r:
-            return f'<div class="nlinks">{r}</div>'
+        txt = re.sub('<[^>]+>', '', h).strip()
+        m = re.search(URL, txt)
+        if m:
+            return link_single(txt[:m.start()].strip(), m.group(0))
+        if re.fullmatch(r'(Watch the programme|Watch the interview):?', txt):
+            return ''
+        mc = re.search(r'\s+[—–-]\s*([A-Z][\w .]+)$', h)
+        if mc:
+            return f'<p>{italicize(h[:mc.start()])}</p>' + credit('~ ' + mc.group(1))
     h = italicize(h)
     cls = []
     if first: cls.append('drop')
@@ -170,12 +193,29 @@ def article(a, plan, ctx):
     for j, t in enumerate(bl):
         pos = pidx[min(len(pidx) - 1, max(1, round(len(pidx) * (j + 1) / (len(bl) + 1)) - 1))]
         spots.setdefault(pos, []).append(t)
+    if aid == 'newsletter':
+        nb, pend = [], None
+        for b in body:
+            if b['t'] == 'img':
+                # put the photo after the first paragraph of the same item
+                j = len(nb) - 1
+                while j > 0 and nb[j]['t'] != 'h': j -= 1
+                nb.insert(min(len(nb), j + 2), b)
+            else:
+                nb.append(b)
+        body = nb
     out, first, nh = [], True, 0
     last_any = max([k for k, b in enumerate(body) if b['t'] in ('p', 'ul')] or [-1])
     for k, b in enumerate(body):
         if aid == 'newsletter' and b['t'] == 'h':
             if nh: out.append('<div class="nsep">' + '<img class="n11" src="v3assets/news_divider_Asset_11.svg" alt="">' + '</div>')
             nh += 1
+        mq = plan.get('midq', {}).get(aid)
+        if mq and k == pidx[max(1, int(len(pidx) * 0.55))]:
+            q, by = ALLQ[mq[0]]
+            st = QSTYLE[ctx['qn'] % len(QSTYLE)]
+            out.append('<div class="midq">' + P.quote_box(q, by, mq[1], ctx['img'] + QPHOTO[ctx['qn'] % len(QPHOTO)] + '.jpg', st, f'm{aid}{ctx["qn"]}') + '</div>')
+            ctx['qn'] += 1
         for t in spots.get(k, []):
             side = 'L' if ctx['bl'] % 2 == 0 else 'R'
             ctx['bl'] += 1
@@ -183,10 +223,12 @@ def article(a, plan, ctx):
         s = para(b, aid, ctx['img'], first and b['t'] == 'p' and aid not in ('newsletter', 'faq', 'wog', 'interview'))
         if b['t'] == 'p': first = False
         if k == last_any and aid != 'newsletter':
-            if s.endswith('</p>') and 'class="by"' not in s:
-                s = s[:-4] + ' <span class="end">&#10065;</span></p>'
+            if s.endswith('</p>') and 'class="credit"' not in s:
+                s = s[:-4] + f' <span class="end">&#10065;</span><a class="tail" id="tail-{aid}"></a></p>'
             elif s.endswith('</li></ul>'):
-                s = s[:-10] + ' <span class="end">&#10065;</span></li></ul>'
+                s = s[:-10] + f' <span class="end">&#10065;</span><a class="tail" id="tail-{aid}"></a></li></ul>'
+            else:
+                s = s + f'<div class="tail" id="tail-{aid}"></div>'
         out.append(s)
     extra = ''
     for (qi, h) in plan.get('quotes', {}).get(aid, []):
@@ -198,9 +240,12 @@ def article(a, plan, ctx):
     if not extra and aid not in ('newsletter',):
         extra = f'<img class="flourish" src="{ctx["fl"]}" alt="">'
     cls = 'art news' if aid == 'newsletter' else f'art a-{aid}'
+    if aid in plan.get('tight', ()): cls += ' tight'
+    if aid in plan.get('tighter', ()): cls += ' tighter'
+    if aid in plan.get('nofl', ()): extra = ''
     mark = '<div class="tail" id="news-start"></div>' if aid == 'newsletter' else ''
     end = '<div class="tail" id="news-end"></div>' if aid == 'newsletter' else ''
-    return f'<section class="{cls}">{mark}{header(a)}<div class="body">{"".join(out)}</div>{end}<div class="tail" id="tail-{aid}"></div>{extra}</section>'
+    return f'<section class="{cls}">{mark}{header(a)}<div class="body">{"".join(out)}{'' if f'tail-{aid}' in ''.join(out) else f'<div class="tail" id="tail-{aid}"></div>'}</div>{end}{extra}</section>'
 
 
 def placeholder(name):
@@ -246,7 +291,7 @@ def build(plan, mode='col'):
         if a['id'] == 'purpose':
             out.append(placeholder('infocus'))
         out.append(article(a, plan, ctx))
-        for qi in plan.get('fullq', {}).get(a['id'], []):
+        for qi in []:
             q, by = ALLQ[qi]
             st = QSTYLE[ctx['qn'] % len(QSTYLE)]
             out.append('<section class="qpage">' + P.quote_box(q, by, 495, ctx['img'] + QPHOTO[ctx['qn'] % len(QPHOTO)] + '.jpg', st, f'fq{ctx["qn"]}') + '</section>')
