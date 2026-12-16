@@ -264,9 +264,12 @@ def article(a, plan, ctx):
     bl = a.get('blurbs') or []
     pidx = [k for k, b in enumerate(body) if b['t'] == 'p']
     spots = {}
+    shifts = plan.get('bshift', {}).get(aid, [])
     for j, t in enumerate(bl):
-        pos = pidx[min(len(pidx) - 1, max(1, round(len(pidx) * (j + 1) / (len(bl) + 1)) - 1))]
-        spots.setdefault(pos, []).append(t)
+        base = min(len(pidx) - 1, max(1, round(len(pidx) * (j + 1) / (len(bl) + 1)) - 1))
+        sh = shifts[j] if j < len(shifts) else 0          # moved by the layout pass to avoid wide word gaps
+        pos = pidx[min(len(pidx) - 2, max(1, base + sh))] if len(pidx) > 2 else pidx[base]
+        spots.setdefault(pos, []).append((j, t))
     if aid == 'newsletter':
         nb, pend = [], None
         for b in body:
@@ -298,10 +301,11 @@ def article(a, plan, ctx):
             st = QSTYLE[ctx['qn'] % len(QSTYLE)]
             out.append('<div class="midq">' + P.quote_box(q, by, mq[1], ctx['img'] + QPHOTO[ctx['qn'] % len(QPHOTO)] + '.jpg', st, f'm{aid}{ctx["qn"]}') + '</div>')
             ctx['qn'] += 1
-        for t in spots.get(k, []):
+        for j, t in spots.get(k, []):
             side = 'L' if ctx['bl'] % 2 == 0 else 'R'
             ctx['bl'] += 1
-            out.append(f'<aside class="blurb b{side}"><span class="bfr"><img src="v3assets/blurb_top.svg" style="height:26pt" alt=""><img class="bs" src="v3assets/blurb_s1.svg" alt=""><img src="v3assets/blurb_mid.svg" style="height:40pt" alt=""><img class="bs" src="v3assets/blurb_s2.svg" alt=""><img src="v3assets/blurb_bot.svg" style="height:30.92pt" alt=""></span><div>{t}</div></aside>')
+            blk = ' blk' if f'bl-{aid}-{j}' in plan.get('bblock', []) else ''
+            out.append(f'<aside class="blurb b{side}{blk}" id="bl-{aid}-{j}"><span class="bfr"><img src="v3assets/blurb_top.svg" style="height:26pt" alt=""><img class="bs" src="v3assets/blurb_s1.svg" alt=""><img src="v3assets/blurb_mid.svg" style="height:40pt" alt=""><img class="bs" src="v3assets/blurb_s2.svg" alt=""><img src="v3assets/blurb_bot.svg" style="height:30.92pt" alt=""></span><div>{t}</div></aside>')
         s = para(b, aid, ctx['img'], first and b['t'] == 'p' and aid not in ('newsletter', 'faq', 'wog', 'interview'))
         if b['t'] == 'p': first = False
         if k == last_any and aid != 'newsletter':
@@ -435,7 +439,7 @@ def build(plan, mode='col'):
             out.append('<section class="qpage">' + P.quote_box(q, by, 495, ctx['img'] + QPHOTO[ctx['qn'] % len(QPHOTO)] + '.jpg', st, f'fq{ctx["qn"]}') + '</section>')
             ctx['qn'] += 1
     ids = [f'tail-{a["id"]}' for a in A[1:]] + ['news-start', 'news-end', 'ph-notice', 'ph-mast', 'ph-infocus', 'contents', 'jubilee'] + [f'qend-{k}' for k in plan.get('quotes', {})]
-    ids = list(ids) + [f'sep{n}' for n in range(1, 40)]
+    ids = list(ids) + [f'sep{n}' for n in range(1, 40)] + [f'bl-{a["id"]}-{j}' for a in A[1:] for j in range(len(a.get('blurbs') or []))]
     out.append('<div class="idx">' + ''.join(f'<a href="#{i}">.</a>' for i in ids) + '</div>')
     css = open(W + 'mag3.css').read()
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Spirit of Islam</title><style>{css}</style></head>

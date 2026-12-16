@@ -218,8 +218,60 @@ def tighten():
 FLR = 0.537   # flourish height / width
 
 
-def tighten2():
-    plan = {'tight': [], 'tight2': [], 'nofl': []}
+def blurb_gaps(doc):
+    """Widest gap between words on the justified lines beside each blurb (pt)."""
+    an = anchors(doc); out = {}
+    for k, (pg, y) in an.items():
+        if not k.startswith('bl-'): continue
+        top = TH - y
+        p = doc[pg]
+        lines = {}
+        for w in p.get_text('words'):
+            if top - 4 <= w[1] <= top + 260:
+                lines.setdefault((w[5], w[6]), []).append(w)
+        blocks = {}
+        for (b, l) in lines: blocks.setdefault(b, []).append(l)
+        worst = 0
+        for (b, l), ws in lines.items():
+            if l == max(blocks[b]): continue                 # the last line of a paragraph is not justified
+            ws.sort(key=lambda w: w[0])
+            if ws[-1][2] - ws[0][0] > 250: continue          # a full-width line, not beside the blurb
+            for a, c in zip(ws, ws[1:]):
+                worst = max(worst, c[0] - a[2])
+        out[k] = round(worst, 1)
+    return out
+
+
+def fix_blurbs(plan, rounds=4, limit=7.5):
+    """Move a blurb up or down by a paragraph when the narrow justified column beside it opens wide gaps."""
+    seq = [1, -1, 2, -2, 3]
+    best, tried = {}, {}
+    for it in range(rounds):
+        d = render(plan, W + 'tb.pdf')
+        g = blurb_gaps(d)
+        moved = False
+        for k, gap in g.items():
+            _, aid, j = k.split('-', 2); j = int(j)
+            sh = plan.setdefault('bshift', {}).setdefault(aid, [])
+            while len(sh) <= j: sh.append(0)
+            if k not in best or gap < best[k][0]: best[k] = (gap, sh[j])
+            if gap <= limit: continue
+            n = tried.get(k, 0)
+            if n < len(seq):
+                sh[j] = seq[n]; tried[k] = n + 1; moved = True
+            else:
+                sh[j] = best[k][1]
+        print('blurbs', it, {k: v for k, v in g.items() if v > limit}, flush=True)
+        if not moved: break
+    for k, (gap, s) in best.items():
+        _, aid, j = k.split('-', 2)
+        plan['bshift'][aid][int(j)] = s
+    return plan
+
+
+def tighten2(bl=None):
+    # bl: saved blurb placement {'bshift':…, 'bblock':…} from fix_blurbs (blurbs whose narrow column still gaps are centred as blocks)
+    plan = dict({'tight': [], 'tight2': [], 'nofl': []}, **bl) if bl else fix_blurbs({'tight': [], 'tight2': [], 'nofl': []})
     for it in range(5):
         d = render(plan, W + 'tt.pdf'); sp = spaces(d)
         spill = [k for k, v in sp.items() if v[1] > 150]
@@ -233,8 +285,8 @@ def tighten2():
     d = render(plan, W + 'tt.pdf'); sp = spaces(d)
     for k, v in sorted(sp.items(), key=lambda x: -x[1][1]):
         if d.page_count % 4 == 0: break      # print needs a multiple of 4 pages
-        if v[1] < 110 or k in plan['tight']: continue
-        t = dict(plan, tight=plan['tight'] + [k])
+        if v[1] < 50 or k in plan['tight2']: continue
+        t = dict(plan, tight=plan['tight'] + [k]) if k not in plan['tight'] else dict(plan, tight2=plan['tight2'] + [k])
         d2 = render(t, W + 'tx.pdf')
         if d2.page_count < d.page_count:
             plan = t; d = d2; print('tighten saves a page:', k, d.page_count, flush=True)
@@ -263,7 +315,7 @@ def plan_fill(plan, sp):
             if s >= 45 and order:
                 qi = min(order, key=lambda q: len(build3.ALLQ[q][0])); order.remove(qi)
                 plan['quotes'][k] = [[qi, 0]]
-                plan['flm'][k] = round(min(max((s - 42) / 2, 4), 45), 1)   # divider + quote set lower in the free space
+                plan['flm'][k] = round(min(max((s - 40) * 0.62, 4), 75), 1)   # divider + quote set lower in the free space
             continue
         if s >= 72 and order:
             qi = next((q for q in order if src.get(q) != k), None)

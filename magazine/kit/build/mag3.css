@@ -404,7 +404,7 @@ p.credit.writer span{max-width:92mm;text-align:right}
 .end{white-space:nowrap}
 .endbox{display:inline-block;width:.74em;height:.74em;vertical-align:-.06em;margin-left:.15em}
 /* text beside a blurb: ragged, no wide gaps */
-p.bes{text-align:left!important}
+
 /* blurbs: taller, a rectangle rather than a square; the width stays 162 pt */
 .blurb{padding:34pt 27pt 36pt!important;min-height:150pt!important}
 /* writer credit: the signature mark sits on the first line */
@@ -431,3 +431,21 @@ p.qq::before{top:.15mm!important;width:3.7mm!important;height:3.7mm!important}
 .endbox{width:.86em!important;height:.86em!important;vertical-align:-.1em!important}
 .nlink1 .nurl{font-size:8pt!important}
 .jubA .jtop .kick{font:700 9.5pt CinzelB,serif!important}
+/* round 7 */
+.jubA,.jubB{overflow:hidden}
+.jubB .spr.l{left:0!important}.jubB .spr.r{right:0!important}
+html,body{overflow:hidden}
+.faqh .intro,.wogi .intro,.ed .bio p,.faqh p.lead{padding-right:2.5pt;padding-left:0}
+/* gift box: more air inside, heading set apart */
+.gift{padding:5mm 5.5mm 5.5mm!important}
+.gift .gt{margin:0 8mm 5mm!important;padding-bottom:3mm}
+.gg{gap:4.2mm 6mm!important}
+/* newsletter: a heading never runs beside a photo; frames' corner squares stay with their photo */
+h3.nh{clear:both}
+.nph{margin-top:1.6mm!important}
+.nprow{padding:1.6mm 0 1mm}
+
+.blurb.blk{float:none!important;margin:2mm auto 5mm!important;display:block;clear:both}
+.gift{padding:4.5mm 5mm 4.8mm!important}
+.gift .gt{margin:0 8mm 4mm!important;padding-bottom:2.5mm}
+.gg{gap:3.2mm 6mm!important}

@@ -53,7 +53,7 @@ def page(idx, photo, redact_if, texts):
     p.insert_font(fontname='kip', fontbuffer=KIP.buffer)
     for t, r, s in texts: centered(p, t, f.Rect(r), s)
     if idx == 51:
-        for y in (515, 551):
+        for y in (515.17, 550.82):
             p.draw_line((0, y), (p.rect.width, y), color=(1, 1, 1), width=0.75)
     out = f.open(); out.insert_pdf(d, from_page=idx, to_page=idx)
     withphoto = f.open(); withphoto.insert_pdf(out)
@@ -70,9 +70,9 @@ front.save('cover_front.pdf'); back.save('cover_back.pdf')
 s = f.open('/mnt/user-data/uploads/ca3148ea-4_pages_colour_file_SOI_NOV_DEC_26_.pdf')
 o = f.open(); SW, SH = s[0].rect.width, s[0].rect.height
 p = o.new_page(width=SW, height=SH); p.insert_image(p.rect, filename='clean.jpg')
-p.draw_rect(f.Rect(0, 18 + 507, 18, 18 + 559), color=None, fill=(0.169, 0.161, 0.212), fill_opacity=0.75)
+p.draw_rect(f.Rect(0, 18 + 506.7, 18.5, 18 + 559.3), color=None, fill=(0.169, 0.161, 0.212), fill_opacity=0.5)
 p.show_pdf_page(f.Rect(18, 18, 437.53, 613.27), back_np, 0)
-for y in (515, 551):
+for y in (515.17, 550.82):
     p.draw_line((0, 18 + y), (437.53, 18 + y), color=(1, 1, 1), width=0.75)
 p.show_pdf_page(f.Rect(437.53, 18, 857.06, 613.27), front_np, 0)
 p.set_trimbox(f.Rect(18, 18, SW - 18, SH - 18))
