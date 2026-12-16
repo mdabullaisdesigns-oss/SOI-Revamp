@@ -1,0 +1,35 @@
+name: soi-ref-issues
+# Renders previous magazine issues (public PDFs on spiritofislam.co.in) to small page images
+# under docs/reference/issues/ so designers can study earlier layouts. No PDFs are committed.
+on:
+  workflow_dispatch:
+    inputs:
+      urls: { description: "PDF URLs separated by |", required: true }
+permissions: { contents: write }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pymupdf pillow
+      - name: Render
+        run: |
+          IFS='|' read -ra U <<< "${{ inputs.urls }}"
+          mkdir -p /tmp/pdf
+          for u in "${U[@]}"; do curl -sSL "$u" -o "/tmp/pdf/$(basename "$u")"; done
+          python3 - <<'PY'
+          import glob, os, pymupdf as f
+          for p in glob.glob('/tmp/pdf/*.pdf'):
+              name = os.path.basename(p)[:-4]
+              out = f'docs/reference/issues/{name}'; os.makedirs(out, exist_ok=True)
+              d = f.open(p)
+              for i, pg in enumerate(d):
+                  pg.get_pixmap(dpi=110).pil_save(f'{out}/p{i + 1:02d}.jpg', quality=72)
+              # text of each page, to find sections quickly
+              open(f'{out}/text.txt', 'w').write('\n'.join(f'=== p{i + 1}\n' + pg.get_text() for i, pg in enumerate(d)))
+              print(name, d.page_count)
+          PY
+      - name: Commit
+        run: |
+          git config user.name soi-bot && git config user.email soi-bot@users.noreply.github.com
+          git add docs/reference && git commit -qm "Reference renders of earlier issues" && git push || echo "nothing to commit"
