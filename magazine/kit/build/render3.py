@@ -176,7 +176,8 @@ def fix_fit(plan):
     for it in range(8):
         d = render(plan, W + 'fit3.pdf')
         an = anchors(d); bad = []
-        tops = [k for k, (pg, y) in an.items() if k.startswith('sep') and (TH - y) < 60]
+        # newsletter dividers are only fillers: none at the top or at the foot of a page
+        tops = [k for k, (pg, y) in an.items() if k.startswith('sep') and ((TH - y) < 60 or (TH - y) > BOTTOM - 75)]
         new = [k for k in tops if k not in plan.setdefault('hidesep', [])]
         if new:
             plan['hidesep'] += new; bad.append('sep')
@@ -262,6 +263,7 @@ def plan_fill(plan, sp):
             if s >= 45 and order:
                 qi = min(order, key=lambda q: len(build3.ALLQ[q][0])); order.remove(qi)
                 plan['quotes'][k] = [[qi, 0]]
+                plan['flm'][k] = round(min(max((s - 42) / 2, 4), 45), 1)   # divider + quote set lower in the free space
             continue
         if s >= 72 and order:
             qi = next((q for q in order if src.get(q) != k), None)

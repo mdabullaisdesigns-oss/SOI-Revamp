@@ -44,7 +44,7 @@ TOC = [('jubilee', '50 Years of Al-Risala'), ('editorial', 'From the Editorial D
 
 # standard openings used in every issue (from the Nov–Dec 2026 magazine)
 PEACE_INTRO = "We often talk of peace in the context of war. But this is a very narrow and restricted notion of peace. Peace is deeply linked with the entirety of human life. Peace is a complete ideology in itself. Peace is the only religion for both—man and the universe. It is the master-key that opens the doors to every success. Peace creates a favourable atmosphere for success in every endeavour. Without peace, no positive action—small or big—is possible."
-FAQ_LEAD = "The remedy for ignorance is asking questions. <span class='nb'>(Prophet Muhammad)</span>"
+FAQ_LEAD = "The remedy for ignorance is asking questions.<br><span class='nb'>(Prophet Muhammad <span class=\"saw\">&#xFDFA;</span>)</span>"
 FAQ_INTRO = "The spirit of enquiry is the hallmark of an open society and the above saying of the Prophet aptly illustrates this principle. A culture of curiosity and open-mindedness will foster development in any society by motivating its members to learn enthusiastically and enrich their knowledge. This is because awareness of one’s ignorance is half of knowledge, as it becomes a stepping-stone to seeking and finding answers. A questioning mind is like a flowing river that is replenished with fresh thoughts and ideas and continues on its journey."
 WOG_INTRO = "The Quran is the book of God. It has been preserved in its entirety since its revelation to the Prophet of Islam between CE 610 and 632. It is a book that brings glad tidings to humankind, along with divine admonition, and stresses the importance of man’s discovery of the Truth on a spiritual and intellectual level."
 
@@ -130,8 +130,8 @@ def link_group(title, urls):
     rows = ''
     for i, u in enumerate(urls, 1):
         name, ic = plat(u) or ('the website', None)
-        rows += (f'<div class="nrow"><div class="nl"><svg style="display:none" class="num" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" transform="rotate(45 12 12)" fill="#6f2a66" stroke="#fff" stroke-width="1"/><text x="12" y="15.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="JUST, sans-serif">{i:02d}</text></svg><span class="wat">{link_icon(u)}{"Watch on " + name if name != "the website" else "Visit the website"}</span></div>'
-                 f'<a class="pill" href="{href(u)}">Click Here</a></div>')
+        rows += (f'<div class="nrow"><div class="nl"><svg style="display:none" class="num" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" transform="rotate(45 12 12)" fill="#6f2a66" stroke="#fff" stroke-width="1"/><text x="12" y="15.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="JUST, sans-serif">{i:02d}</text></svg><span class="wat">{link_icon(u)}{"Watch on " + name if name != "the website" else "Visit the website"}:</span>'
+                 f'<a class="pill" href="{href(u)}">Click Here</a></div></div>')
     return f'<div class="ngroup"><div class="ngt">{rx("links-line", "ic lk")}<span>{title}</span></div><div class="nrows n{len(urls)}">{rows}</div></div>'
 
 
@@ -243,6 +243,20 @@ def header(a):
     return f'<header id="{aid}"><h1 class="t">{t}</h1>' + (f'<div class="sub">{sub}</div>' if sub else '') + f'{P.divider()}</header>'
 
 
+def beside_blurb(out):
+    """The two paragraphs that run beside a blurb are set ragged-right: the narrow column would
+    otherwise open wide gaps between words (no hyphenation is allowed)."""
+    res, n = [], 0
+    for x in out:
+        if x.startswith('<aside class="blurb'):
+            n = 2
+        elif n and x.startswith('<p'):
+            x = x.replace('<p class="', '<p class="bes ', 1) if x.startswith('<p class="') else x.replace('<p>', '<p class="bes">', 1)
+            n -= 1
+        res.append(x)
+    return res
+
+
 def article(a, plan, ctx):
     aid = a['id']
     body = list(a['body'])
@@ -292,15 +306,15 @@ def article(a, plan, ctx):
         if b['t'] == 'p': first = False
         if k == last_any and aid != 'newsletter':
             if last_any < len(body) - 1 and re.match(r'\s*(<em>)?\(~', body[-1].get('h', '')):
-                s = s[:-4] + f' <span class="end">&#10065;</span><a class="tail" id="tail-{aid}"></a></p>' if s.endswith('</p>') else s
+                s = s[:-4] + f' <span class="end"><svg class="endbox" viewBox="0 0 10 10"><rect x="1.6" y="1.6" width="7.6" height="7.6" rx=".5" fill="#1d1d1b"/><rect x=".5" y=".5" width="7.2" height="7.2" fill="#fff" stroke="#1d1d1b" stroke-width=".9"/></svg></span><a class="tail" id="tail-{aid}"></a></p>' if s.endswith('</p>') else s
                 out.append(s); continue
             if '<p class="credit' in s and s.startswith('<p>'):
                 i = s.index('</p>')
-                s = s[:i] + f' <span class="end">&#10065;</span>' + s[i:] + f'<div class="tail" id="tail-{aid}"></div>'
+                s = s[:i] + f' <span class="end"><svg class="endbox" viewBox="0 0 10 10"><rect x="1.6" y="1.6" width="7.6" height="7.6" rx=".5" fill="#1d1d1b"/><rect x=".5" y=".5" width="7.2" height="7.2" fill="#fff" stroke="#1d1d1b" stroke-width=".9"/></svg></span>' + s[i:] + f'<div class="tail" id="tail-{aid}"></div>'
             elif s.endswith('</p>') and 'class="credit' not in s:
-                s = s[:-4] + f' <span class="end">&#10065;</span><a class="tail" id="tail-{aid}"></a></p>'
+                s = s[:-4] + f' <span class="end"><svg class="endbox" viewBox="0 0 10 10"><rect x="1.6" y="1.6" width="7.6" height="7.6" rx=".5" fill="#1d1d1b"/><rect x=".5" y=".5" width="7.2" height="7.2" fill="#fff" stroke="#1d1d1b" stroke-width=".9"/></svg></span><a class="tail" id="tail-{aid}"></a></p>'
             elif s.endswith('</li></ul>'):
-                s = s[:-10] + f' <span class="end">&#10065;</span><a class="tail" id="tail-{aid}"></a></li></ul>'
+                s = s[:-10] + f' <span class="end"><svg class="endbox" viewBox="0 0 10 10"><rect x="1.6" y="1.6" width="7.6" height="7.6" rx=".5" fill="#1d1d1b"/><rect x=".5" y=".5" width="7.2" height="7.2" fill="#fff" stroke="#1d1d1b" stroke-width=".9"/></svg></span><a class="tail" id="tail-{aid}"></a></li></ul>'
             else:
                 s = s + f'<div class="tail" id="tail-{aid}"></div>'
         out.append(s)
@@ -310,7 +324,7 @@ def article(a, plan, ctx):
         q, by = ALLQ[qi]
         st = QSTYLE[ctx['qn'] % len(QSTYLE)]
         if aid == 'newsletter':
-            extra += (f'<div class="tq"><img class="tqi" src="v3assets/quote_icon_Asset_9.svg" alt=""><div><p>{q}</p>'
+            extra += (f'<div class="nsep nend" style="margin-top:{plan.get("flm", {}).get(aid, 6)}mm"><img class="n11" src="v3assets/news_divider_Asset_11.svg" alt=""></div><div class="tq"><img class="tqi" src="v3assets/quote_icon_Asset_9.svg" alt=""><div><p>{q}</p>'
                       f'{"<p class=tqb>" + by + "</p>" if by else ""}</div></div><div class="tail" id="qend-{aid}"></div>')
             continue
         ph = v[2] if len(v) > 2 else QPHOTO[ctx['qn'] % len(QPHOTO)]
@@ -329,6 +343,7 @@ def article(a, plan, ctx):
     if aid in plan.get('nofl', ()): extra = ''
     mark = '<div class="tail" id="news-start"></div>' if aid == 'newsletter' else ''
     end = '<div class="tail" id="news-end"></div>' if aid == 'newsletter' else ''
+    out = beside_blurb(out)
     return f'<section class="{cls}">{mark}{header(a)}<div class="body">{"".join(out)}{'' if f'tail-{aid}' in ''.join(out) else f'<div class="tail" id="tail-{aid}"></div>'}</div>{end}{extra}</section>'
 
 

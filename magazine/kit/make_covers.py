@@ -28,20 +28,28 @@ def page(idx, photo, redact_if, texts):
             for s in l['spans']:
                 if redact_if(s): p.add_redact_annot(f.Rect(s['bbox']) + (-1, -1, 1, 1))
     p.apply_redactions(images=f.PDF_REDACT_IMAGE_REMOVE, graphics=f.PDF_REDACT_LINE_ART_NONE)
-    if idx == 51:
-        # the back-cover quote uses exactly the front-cover quote box (owner's rule)
-        p.add_redact_annot(f.Rect(12, 101, 408, 163))
-        p.apply_redactions(images=f.PDF_REDACT_IMAGE_NONE, graphics=f.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED)
-        fr = [dr for dr in f.open(REF)[0].get_drawings() if dr['rect'].y0 > 490 and dr['rect'].width > 300][0]
-        dy = 103 - fr['rect'].y0
+    # quote boxes: the front-cover box design on both covers, a little taller for padding above and below the text
+    FR = [dr for dr in f.open(REF)[0].get_drawings() if dr['rect'].y0 > 490 and dr['rect'].width > 300][0]
+    def box(top, hn):
+        y0, y1 = FR['rect'].y0, FR['rect'].y1
+        def m(pt):
+            y = pt.y
+            if y - y0 <= 14: ny = top + (y - y0)
+            elif y1 - y <= 14: ny = top + hn - (y1 - y)
+            else: ny = top + 14 + (y - y0 - 14) * (hn - 28) / (y1 - y0 - 28)
+            return f.Point(pt.x, ny)
         sh = p.new_shape()
-        for it in fr['items']:
-            if it[0] == 'l': sh.draw_line(it[1] + (0, dy), it[2] + (0, dy))
-            elif it[0] == 'c': sh.draw_bezier(it[1] + (0, dy), it[2] + (0, dy), it[3] + (0, dy), it[4] + (0, dy))
-            elif it[0] == 're': sh.draw_rect(it[1] + (0, dy, 0, dy))
-            elif it[0] == 'qu': sh.draw_quad(it[1].transform(f.Matrix(1, 0, 0, 1, 0, dy)))
-        sh.finish(color=fr['color'], fill=fr['fill'], width=fr['width'], closePath=True, fill_opacity=0.65)
+        for it in FR['items']:
+            if it[0] == 'l': sh.draw_line(m(it[1]), m(it[2]))
+            elif it[0] == 'c': sh.draw_bezier(m(it[1]), m(it[2]), m(it[3]), m(it[4]))
+        sh.finish(color=FR['color'], fill=FR['fill'], width=FR['width'], closePath=True, fill_opacity=0.65)
         sh.commit()
+    if idx in (0, 51):
+        old = f.Rect(10, 480, 410, 546) if idx == 0 else f.Rect(10, 99, 410, 166)
+        p.add_redact_annot(old)
+        p.apply_redactions(images=f.PDF_REDACT_IMAGE_NONE, graphics=f.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED)
+        if idx == 0: box(482.5, 60)
+        else: box(103, 60)
     p.insert_font(fontname='kip', fontbuffer=KIP.buffer)
     for t, r, s in texts: centered(p, t, f.Rect(r), s)
     if idx == 51:
@@ -54,9 +62,9 @@ def page(idx, photo, redact_if, texts):
 
 front_np, front = page(0, 'photo_front.jpg', lambda s: s['font'].startswith('Kiprhany') or 'Spirit Of Islam' in s['text'] or s['text'].strip() == '1',
     [('English Bimonthly  Issue 134 January-February', (30, 40, 390, 70), 18),
-     ('Wisdom is to overlook other’s shortcomings and remain aware of your own.', (15, 498, 405, 543), 14)])
+     ('Wisdom is to overlook other’s shortcomings and remain aware of your own.', (15, 482.5, 405, 542.5), 14)])
 back_np, back = page(51, 'photo_back.jpg', lambda s: s['font'].startswith('Kiprhany') or 'Spirit Of Islam' in s['text'] or s['text'].strip().isdigit(),
-    [('Self-discipline is a master formula by which one can manage all the affairs of one’s life.', (15, 103, 405, 147.2), 14)])
+    [('Self-discipline is a master formula by which one can manage all the affairs of one’s life.', (15, 103, 405, 163), 14)])
 front.save('cover_front.pdf'); back.save('cover_back.pdf')
 # 4-page colour print file: outer spread with bleed + inner spread from the previous colour file
 s = f.open('/mnt/user-data/uploads/ca3148ea-4_pages_colour_file_SOI_NOV_DEC_26_.pdf')
