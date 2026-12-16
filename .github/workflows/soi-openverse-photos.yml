@@ -1,0 +1,50 @@
+name: soi-openverse-photos
+# Finds public-domain (CC0 / PDM) nature and flower photographs through the Openverse API,
+# downloads them at print size, and commits them with their source and licence so they can be reviewed.
+on:
+  workflow_dispatch:
+    inputs:
+      queries: { description: "Search terms separated by |", required: true }
+      per_query: { description: "Results per term", required: false, default: "8" }
+permissions: { contents: write }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow requests
+      - name: Search and download
+        env: { Q: "${{ inputs.queries }}", N: "${{ inputs.per_query }}" }
+        run: |
+          python3 - <<'PY'
+          import os, io, csv, requests
+          from PIL import Image
+          out = 'docs/photos/candidates'; os.makedirs(out, exist_ok=True)
+          meta = os.path.join(out, 'meta.csv'); new = not os.path.exists(meta)
+          f = open(meta, 'a', newline=''); w = csv.writer(f)
+          if new: w.writerow(['file', 'query', 'title', 'creator', 'license', 'source', 'width', 'height'])
+          seen = set(os.listdir(out))
+          for q in os.environ['Q'].split('|'):
+              r = requests.get('https://api.openverse.org/v1/images/', params={
+                  'q': q, 'license': 'cc0,pdm', 'category': 'photograph', 'size': 'large', 'page_size': 40, 'mature': 'false'},
+                  headers={'User-Agent': 'soi-magazine/1.0'}, timeout=60).json()
+              got = 0
+              for it in r.get('results', []):
+                  if got >= int(os.environ['N']): break
+                  if (it.get('width') or 0) < 2000: continue
+                  fn = f"ov-{it['id'][:8]}.jpg"
+                  if fn in seen: continue
+                  try:
+                      b = requests.get(it['url'], timeout=60, headers={'User-Agent': 'soi-magazine/1.0'}).content
+                      im = Image.open(io.BytesIO(b)).convert('RGB')
+                  except Exception as e:
+                      print('skip', it['url'], e); continue
+                  im.thumbnail((2400, 2400)); im.save(os.path.join(out, fn), quality=88)
+                  w.writerow([fn, q, it.get('title'), it.get('creator'), it.get('license'), it.get('foreign_landing_url'), it.get('width'), it.get('height')])
+                  seen.add(fn); got += 1
+              print(q, got)
+          PY
+      - name: Commit
+        run: |
+          git config user.name soi-bot && git config user.email soi-bot@users.noreply.github.com
+          git add docs/photos && git commit -qm "Photo candidates (CC0/PDM via Openverse)" && git push || echo "nothing new"
