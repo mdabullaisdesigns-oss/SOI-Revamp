@@ -66,16 +66,32 @@ front_np, front = page(0, 'photo_front.jpg', lambda s: s['font'].startswith('Kip
 back_np, back = page(51, 'photo_back.jpg', lambda s: s['font'].startswith('Kiprhany') or 'Spirit Of Islam' in s['text'] or s['text'].strip().isdigit(),
     [('Self-discipline is a master formula by which one can manage all the affairs of one’s life.', (15, 103, 405, 163), 14)])
 front.save('cover_front.pdf'); back.save('cover_back.pdf')
-# 4-page colour print file: outer spread with bleed + inner spread from the previous colour file
+# 4-page colour print file: each spread on a page with an 18 pt WHITE margin and crop marks (owner's rule:
+# nothing of the artwork in the margin), the covers exactly centred inside the trim
 s = f.open('/mnt/user-data/uploads/ca3148ea-4_pages_colour_file_SOI_NOV_DEC_26_.pdf')
 o = f.open(); SW, SH = s[0].rect.width, s[0].rect.height
-p = o.new_page(width=SW, height=SH); p.insert_image(p.rect, filename='clean.jpg')
-p.draw_rect(f.Rect(0, 18 + 506.7, 18.5, 18 + 559.3), color=None, fill=(0.169, 0.161, 0.212), fill_opacity=0.5)
-p.show_pdf_page(f.Rect(18, 18, 437.53, 613.27), back_np, 0)
+M = 18
+TRIM = f.Rect(M, M, SW - M, SH - M)
+def marks(p, mid=True):
+    sh = p.new_shape()
+    xs = [TRIM.x0, TRIM.x1] + ([(TRIM.x0 + TRIM.x1) / 2] if mid else [])
+    for x in xs:                               # vertical marks above and below the trim
+        sh.draw_line((x, 1), (x, M - 4)); sh.draw_line((x, SH - M + 4), (x, SH - 1))
+    for y in (TRIM.y0, TRIM.y1):               # horizontal marks left and right of the trim
+        sh.draw_line((1, y), (M - 4, y)); sh.draw_line((SW - M + 4, y), (SW - 1, y))
+    sh.finish(color=(0, 0, 0), width=0.3); sh.commit()
+p = o.new_page(width=SW, height=SH)
+half = (TRIM.x1 - TRIM.x0) / 2
+B = f.Rect(TRIM.x0, TRIM.y0, TRIM.x0 + half, TRIM.y1); F = f.Rect(TRIM.x0 + half, TRIM.y0, TRIM.x1, TRIM.y1)
+p.insert_image(B, filename='photo_back.jpg'); p.insert_image(F, filename='photo_front.jpg')
+p.show_pdf_page(B, back_np, 0); p.show_pdf_page(F, front_np, 0)
 for y in (515.17, 550.82):
-    p.draw_line((0, 18 + y), (437.53, 18 + y), color=(1, 1, 1), width=0.75)
-p.show_pdf_page(f.Rect(437.53, 18, 857.06, 613.27), front_np, 0)
-p.set_trimbox(f.Rect(18, 18, SW - 18, SH - 18))
-o.insert_pdf(s, from_page=1, to_page=1)
+    p.draw_line((B.x0, M + y), (B.x1, M + y), color=(1, 1, 1), width=0.75)
+marks(p)
+p.set_trimbox(TRIM); p.set_bleedbox(TRIM)
+q = o.new_page(width=SW, height=SH)              # inner spread from the previous issue, also cut to the trim
+q.show_pdf_page(TRIM, s, 1, clip=s[1].trimbox)
+marks(q)
+q.set_trimbox(TRIM); q.set_bleedbox(TRIM)
 o.save('colour.pdf', garbage=3, deflate=True)
 o[0].get_pixmap(dpi=40).save('/tmp/spread.png'); print('ok')
