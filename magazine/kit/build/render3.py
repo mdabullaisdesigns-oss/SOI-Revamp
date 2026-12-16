@@ -181,6 +181,12 @@ def fix_fit(plan):
         new = [k for k in tops if k not in plan.setdefault('hidesep', [])]
         if new:
             plan['hidesep'] += new; bad.append('sep')
+        # a blurb must stay inside its own article (a float near the end can be pushed onto the next article's page)
+        for k, (pg, y) in an.items():
+            if k.startswith('bl-'):
+                _, aid, j = k.split('-', 2)
+                if f'tail-{aid}' in an and pg > an[f'tail-{aid}'][0]:
+                    plan['bshift'][aid][int(j)] -= 2; bad.append(k)
         for k, v in list(plan['quotes'].items()):
             qp, qy = an[f'qend-{k}']
             ref = an['news-end'][0] if k == 'newsletter' and 'news-end' in an else an[f'tail-{k}'][0]
@@ -242,10 +248,12 @@ def blurb_gaps(doc):
     return out
 
 
-def fix_blurbs(plan, rounds=4, limit=7.5):
-    """Move a blurb up or down by a paragraph when the narrow justified column beside it opens wide gaps."""
-    seq = [1, -1, 2, -2, 3]
-    best, tried = {}, {}
+def fix_blurbs(plan, rounds=14, limit=7.5, state=None):
+    """Place each blurb (always floated in a corner, never centred) where the justified text beside it has no wide
+    word gaps: try moving it up or down by paragraphs and changing the gap between blurb and text (4.5, 3, 6, 7.5 mm).
+    The blurb keeps its fixed width. Resumable: state is saved to fixb.json."""
+    combos = [(s, m) for s in (0, 1, -1, 2, -2, 3, -3) for m in (4.5, 3.0, 6.0, 7.5)][1:]
+    st = state or {'best': {}, 'tried': {}}
     for it in range(rounds):
         d = render(plan, W + 'tb.pdf')
         g = blurb_gaps(d)
@@ -254,18 +262,21 @@ def fix_blurbs(plan, rounds=4, limit=7.5):
             _, aid, j = k.split('-', 2); j = int(j)
             sh = plan.setdefault('bshift', {}).setdefault(aid, [])
             while len(sh) <= j: sh.append(0)
-            if k not in best or gap < best[k][0]: best[k] = (gap, sh[j])
-            if gap <= limit: continue
-            n = tried.get(k, 0)
-            if n < len(seq):
-                sh[j] = seq[n]; tried[k] = n + 1; moved = True
+            cur = (sh[j], plan.setdefault('bmar', {}).get(k, 4.5))
+            if k not in st['best'] or gap < st['best'][k][0]: st['best'][k] = [gap, list(cur)]
+            if st['best'][k][0] <= limit:
+                sh[j], plan['bmar'][k] = st['best'][k][1]; continue
+            n = st['tried'].get(k, 0)
+            if n < len(combos):
+                sh[j], plan['bmar'][k] = combos[n]; st['tried'][k] = n + 1; moved = True
             else:
-                sh[j] = best[k][1]
+                sh[j], plan['bmar'][k] = st['best'][k][1]
         print('blurbs', it, {k: v for k, v in g.items() if v > limit}, flush=True)
+        json.dump({'plan': {'bshift': plan['bshift'], 'bmar': plan['bmar']}, 'state': st}, open(W + 'fixb.json', 'w'))
         if not moved: break
-    for k, (gap, s) in best.items():
+    for k, (gap, (s_, m_)) in st['best'].items():
         _, aid, j = k.split('-', 2)
-        plan['bshift'][aid][int(j)] = s
+        plan['bshift'][aid][int(j)] = s_; plan['bmar'][k] = m_
     return plan
 
 
@@ -303,7 +314,7 @@ def plan_fill(plan, sp):
     nq = len(QUOTES_ORIG)
     src = {nq + i: x[2] for i, x in enumerate(json.load(open(W + 'extra_quotes.json')))}
     order = list(range(nq)) + [i for i in range(nq, len(build3.ALLQ))]
-    plan['quotes'], plan['flw'], plan['nofl'], plan['flm'] = {}, {}, [], {}
+    plan['quotes'], plan['flw'], plan['nofl'], plan['flm'], plan['qnofl'] = {}, {}, [], {}, []
     pool = list(build3.QPHOTO)
     cand = sorted([k for k, v in sp.items()], key=lambda k: -sp[k][1])
     for k in cand:
@@ -331,7 +342,12 @@ def plan_fill(plan, sp):
                     if pick is None or sc < pick[0]: pick = (sc, ph, h)
             if pick:
                 order.remove(qi); pool.remove(pick[1])
-                plan['quotes'][k] = [[qi, round(pick[2] / 0.352778, 1), pick[1]]]
+                h = pick[2]
+                nat = 122.6 / ASPECT[pick[1]]
+                if h < nat - 1:      # photo limited by height: leave the ornament out so the photo and its text are larger
+                    plan.setdefault('qnofl', []).append(k)
+                    h = min(nat, h + fw * FLR + 8)
+                plan['quotes'][k] = [[qi, round(h / 0.352778, 1), pick[1]]]
                 plan['flw'][k] = fw
                 continue
         # no quote: the ornament a little larger and set lower, in the middle of the upper part of the free space

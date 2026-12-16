@@ -268,7 +268,7 @@ def article(a, plan, ctx):
     for j, t in enumerate(bl):
         base = min(len(pidx) - 1, max(1, round(len(pidx) * (j + 1) / (len(bl) + 1)) - 1))
         sh = shifts[j] if j < len(shifts) else 0          # moved by the layout pass to avoid wide word gaps
-        pos = pidx[min(len(pidx) - 2, max(1, base + sh))] if len(pidx) > 2 else pidx[base]
+        pos = pidx[min(len(pidx) - 3, max(1, base + sh))] if len(pidx) > 4 else pidx[base]   # never in the last paragraphs: a float there can spill onto the next article
         spots.setdefault(pos, []).append((j, t))
     if aid == 'newsletter':
         nb, pend = [], None
@@ -304,8 +304,9 @@ def article(a, plan, ctx):
         for j, t in spots.get(k, []):
             side = 'L' if ctx['bl'] % 2 == 0 else 'R'
             ctx['bl'] += 1
-            blk = ' blk' if f'bl-{aid}-{j}' in plan.get('bblock', []) else ''
-            out.append(f'<aside class="blurb b{side}{blk}" id="bl-{aid}-{j}"><span class="bfr"><img src="v3assets/blurb_top.svg" style="height:26pt" alt=""><img class="bs" src="v3assets/blurb_s1.svg" alt=""><img src="v3assets/blurb_mid.svg" style="height:40pt" alt=""><img class="bs" src="v3assets/blurb_s2.svg" alt=""><img src="v3assets/blurb_bot.svg" style="height:30.92pt" alt=""></span><div>{t}</div></aside>')
+            mar = plan.get('bmar', {}).get(f'bl-{aid}-{j}', 4.5)     # gap between blurb and text, tuned by fix_blurbs
+            mst = f' style="margin-{"right" if side == "L" else "left"}:{mar}mm"'
+            out.append(f'<aside class="blurb b{side}" id="bl-{aid}-{j}"{mst}><span class="bfr"><img src="v3assets/blurb_top.svg" style="height:26pt" alt=""><img class="bs" src="v3assets/blurb_s1.svg" alt=""><img src="v3assets/blurb_mid.svg" style="height:40pt" alt=""><img class="bs" src="v3assets/blurb_s2.svg" alt=""><img src="v3assets/blurb_bot.svg" style="height:30.92pt" alt=""></span><div>{t}</div></aside>')
         s = para(b, aid, ctx['img'], first and b['t'] == 'p' and aid not in ('newsletter', 'faq', 'wog', 'interview'))
         if b['t'] == 'p': first = False
         if k == last_any and aid != 'newsletter':
@@ -335,7 +336,8 @@ def article(a, plan, ctx):
         from PIL import Image as _I
         asp = _I.open(W + f'img/col/{ph}.jpg').size; asp = asp[0] / asp[1]
         qw = min(347.5, h * asp); qh = qw / asp          # the whole photo, never cropped
-        extra += f'<img class="flourish" src="{ctx["fl"]}" style="width:{plan.get("flw", {}).get(aid, 20)}mm" alt="">' + P.quote_box(q, by, qh, ctx['img'] + ph + '.jpg', st, f'{aid}{ctx["qn"]}', W=qw)
+        fl = '' if aid in plan.get('qnofl', []) else f'<img class="flourish" src="{ctx["fl"]}" style="width:{plan.get("flw", {}).get(aid, 20)}mm" alt="">'
+        extra += fl + P.quote_box(q, by, qh, ctx['img'] + ph + '.jpg', st, f'{aid}{ctx["qn"]}', W=qw)
         extra += f'<div class="tail" id="qend-{aid}"></div>'
         ctx['qn'] += 1
     if not extra and aid not in ('newsletter',):
