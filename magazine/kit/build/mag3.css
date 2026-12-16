@@ -449,3 +449,9 @@ h3.nh{clear:both}
 .gift{padding:4.5mm 5mm 4.8mm!important}
 .gift .gt{margin:0 8mm 4mm!important;padding-bottom:2.5mm}
 .gg{gap:3.2mm 6mm!important}
+/* five decades page: whole sprigs inside the page, covers without boxes or shadows */
+.jubB .spr{top:1mm!important;height:48mm!important}
+.jubB .spr.l{left:1mm!important}.jubB .spr.r{right:1mm!important}
+.jubB .covgrid img{box-shadow:none!important;border:none!important;outline:none!important;background:none!important;padding:0!important}
+.jubB .covgrid figure{background:none!important;box-shadow:none!important;border:none!important}
+.jubB .spr{height:36mm!important}
