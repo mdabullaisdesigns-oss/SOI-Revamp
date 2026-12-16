@@ -79,7 +79,7 @@ def _oct(w, h, c, x, y):
 
 
 def quote_box(text, by, H, photo, style, uid, W=347.5, fs=23.0):
-    plain = re.sub('<[^>]+>', '', text + (' — ' + by if by else ''))
+    plain = re.sub('<[^>]+>', '', text + (' — ' + by if by else '')).replace('\ufdfa', 'xx')
     n = len(plain)
     bw = W - 58.6
     # fit the text: shrink until it fits in the box

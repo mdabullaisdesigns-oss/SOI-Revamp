@@ -26,6 +26,9 @@ QUOTES = [
 ]
 EXTRA = json.load(open(W + 'extra_quotes.json'))
 ALLQ = QUOTES + [tuple(x[:2]) for x in EXTRA]
+# honorific after the Prophet's name in every attribution (as in Nov–Dec 2026: "Prophet Muhammad ﷺ")
+SAW = '<span class="saw">&#xFDFA;</span>'
+ALLQ = [(q, re.sub(r'(Prophet Muhammad)(?!\s*(ﷺ|<span class="saw">))', r'\1 ' + SAW, by) if by else by) for q, by in ALLQ]
 NWIDE = ()   # landscape event photos shown across the column
 NARCH = ('13',)   # portrait event photos in the arch frame (owner chose key-corner A and arch C)
 QPHOTO_FOR = {'god': 'f17'}   # owner asked for a different photo on this quote
@@ -123,13 +126,13 @@ def link_single(label, url):
 
 
 def link_group(title, urls):
-    """'YouTube links of the programme' style (May–Jun 2026): boxed title, numbered diamonds, video icon, Click Here."""
+    """'Links of the programme' box: link icon in the title; each row: numbered diamond, the platform's Remix icon, 'Watch on X:' and Click Here."""
     rows = ''
     for i, u in enumerate(urls, 1):
         name, ic = plat(u) or ('the website', None)
-        rows += (f'<div class="nrow"><svg class="num" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" transform="rotate(45 12 12)" fill="#6f2a66" stroke="#fff" stroke-width="1"/><text x="12" y="15.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="JUST, sans-serif">{i:02d}</text></svg>{lucide("video")}<span class="wat">Watch on {name}:</span>'
+        rows += (f'<div class="nrow"><div class="nl"><svg class="num" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" transform="rotate(45 12 12)" fill="#6f2a66" stroke="#fff" stroke-width="1"/><text x="12" y="15.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="JUST, sans-serif">{i:02d}</text></svg><span class="wat">{link_icon(u)}{"Watch on " + name if name != "the website" else "Visit the website"}</span></div>'
                  f'<a class="pill" href="{href(u)}">Click Here</a></div>')
-    return f'<div class="ngroup"><div class="ngt">{brand("youtube")}<span>{title}</span></div>{rows}</div>'
+    return f'<div class="ngroup"><div class="ngt">{rx("links-line", "ic lk")}<span>{title}</span></div><div class="nrows n{len(urls)}">{rows}</div></div>'
 
 
 def credit(name):
@@ -253,6 +256,11 @@ def article(a, plan, ctx):
     if aid == 'newsletter':
         nb, pend = [], None
         for b in body:
+            if b['t'] == 'h' and pend:
+                nb.append(pend); pend = None
+            if b['t'] == 'img' and len(b['src']) > 1:
+                pend = b        # a pair of photos goes at the end of its item, so the text can fill the page first
+                continue
             if b['t'] == 'img':
                 # put the photo after the first paragraph of the same item
                 j = len(nb) - 1
@@ -260,6 +268,7 @@ def article(a, plan, ctx):
                 nb.insert(min(len(nb), j + 2), b)
             else:
                 nb.append(b)
+        if pend: nb.append(pend)
         body = nb
     out, first, nh = [], True, 0
     last_any = max([k for k, b in enumerate(body) if b['t'] in ('p', 'ul') and not re.match(r'\s*(<em>)?\(~', b.get('h', ''))] or [-1])
@@ -369,7 +378,7 @@ def jubilee(mode):
         p1 = f'<section class="full jubA art" id="jubilee"><img class="jart" src="img/col/{os.path.basename(art)}" alt=""></section>'
     else:
         p1 = f'''<section class="full jubA" id="jubilee">
-<svg class="pat" viewBox="0 0 148 210" preserveAspectRatio="none"><defs>{STARG}<linearGradient id="jg" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#014358"/><stop offset=".45" stop-color="#2d7f93"/><stop offset="1" stop-color="#464276"/></linearGradient></defs><rect width="148" height="210" fill="url(#jg)"/><rect width="148" height="210" fill="url(#starg)"/></svg>
+<svg class="pat" viewBox="0 0 148 210" preserveAspectRatio="none"><defs>{STARG}<linearGradient id="jg" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#014358"/><stop offset=".45" stop-color="#2d7f93"/><stop offset="1" stop-color="#464276"/></linearGradient></defs><rect width="148" height="210" fill="url(#jg)"/></svg>
 <div class="jarch"></div>
 <div class="jin">
  <div class="kick">Celebrating</div>

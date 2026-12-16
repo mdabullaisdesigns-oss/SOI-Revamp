@@ -300,3 +300,46 @@ p.credit.writer,p.credit.tilde{display:block!important;text-align:right}
 .jubA{background:#014358!important}
 .jubA .jarch{box-shadow:none!important;outline:.5pt solid rgba(217,180,106,.45);outline-offset:1.6mm}
 .jubA svg.fifty{display:block;width:70mm;height:41mm;margin:3mm auto 0;background:none;color:inherit}
+@font-face{font-family:Amiri;src:url(fonts/user/amiri-arabic.woff2)}
+.saw{font-family:Amiri,serif;font-style:normal;font-size:1.25em;line-height:0;vertical-align:-.12em}
+/* round 4 */
+.gift{box-sizing:border-box;width:100%;border:1pt solid #3591a7;padding:3.5mm 4.5mm}
+.gg{grid-auto-rows:1fr;gap:2.4mm 5mm;align-items:stretch}
+.gi{align-items:center;min-height:9mm}
+.gi>div{display:flex;flex-direction:column;justify-content:center}
+.blurb{padding-top:22pt!important;padding-bottom:22pt!important}
+.nlink1{justify-content:center!important;flex-wrap:nowrap!important;gap:2.4mm!important}
+.nlink1 .nurl{font-size:9pt!important;white-space:nowrap}
+.nlink1 .nlab{white-space:nowrap}
+.ngroup{break-inside:auto!important}.ngroup .ngt{break-after:avoid}.nrow{break-inside:avoid}
+.ngt .ic.lk{width:5mm;height:5mm;color:#464276}
+.nrow .ic{width:4.6mm;height:4.6mm}
+/* five decades page: whole covers, never cropped */
+.jubB .covgrid{grid-template-columns:repeat(3,1fr);gap:7mm 6mm;margin:8mm 6mm 4mm;align-items:end;justify-items:center}
+.jubB .covgrid img{width:auto!important;height:auto!important;max-width:100%;max-height:50mm;object-fit:contain!important;padding:0!important;border:none!important;box-shadow:0 0 0 .6pt #464276,0 1.2mm 2.5mm rgba(0,0,0,.18)}
+/* compact link box: the links side by side so the box always fits and never splits */
+.ngroup{break-inside:avoid!important}
+.nrows{display:grid;gap:2mm 4mm;margin-top:2.5mm}
+.nrows.n1{grid-template-columns:1fr}.nrows.n2{grid-template-columns:1fr 1fr}.nrows.n3,.nrows.n4{grid-template-columns:1fr 1fr 1fr}
+.nrows .nrow{display:grid!important;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:1.2mm 1.6mm;margin:0!important;padding:0!important}
+.nrows .nrow .num{grid-row:1/3;width:7mm;height:7mm}
+.nrows .nrow .wat{font:600 9pt JUST,sans-serif;display:flex;align-items:center}
+.nrows .nrow .ic{display:none}
+.nrows .nrow .pill{grid-column:2;justify-self:start}
+.nrows .nrow .wat{width:auto!important;gap:1.2mm;white-space:nowrap}
+.nrows .nrow .wat .ic{display:block!important;width:4.4mm;height:4.4mm}
+.nrows .nrow .wat{white-space:normal!important;font-size:8.6pt}
+.nrows .nrow{min-width:0}
+.nlink1{max-width:100%;box-sizing:border-box}
+.nlink1 .nurl{min-width:0;flex-shrink:1;white-space:normal!important}
+.nlink1 .nurl a{overflow-wrap:anywhere}
+html,body{overflow:hidden}
+.nrows .nrow{display:flex!important;flex-direction:column;align-items:center;gap:1.6mm}
+.nrows .nrow .nl{display:flex;align-items:center;gap:1.4mm}
+.nrows .nrow .num{width:6.5mm;height:6.5mm;grid-row:auto}
+.nrows .nrow .pill{align-self:center}
+.nlink1 .nlab{font-size:10pt}
+.nlink1 .nurl{font-size:8.3pt!important;white-space:nowrap!important}
+.nlink1 .nurl a{overflow-wrap:normal}
+.nprow .nph,.nprow .nph:nth-of-type(even){width:42mm}.nprow{margin:1mm 0 3mm}
+.news p{orphans:2;widows:2}.news .nsep{margin:3mm 0 2mm}

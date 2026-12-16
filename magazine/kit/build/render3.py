@@ -217,13 +217,23 @@ def tighten2():
     plan = {'tight': [], 'tight2': [], 'nofl': []}
     for it in range(5):
         d = render(plan, W + 'tt.pdf'); sp = spaces(d)
-        spill = [k for k, v in sp.items() if 150 < v[1] < 186]
+        spill = [k for k, v in sp.items() if v[1] > 150]
         print('tighten', it, d.page_count, spill, flush=True)
         if not spill: break
         for k in spill:
             if k not in plan['tight']: plan['tight'].append(k)
             elif k not in plan['tight2']: plan['tight2'].append(k)
         if all(k in plan['tight2'] for k in spill) and it > 2: break
+    # an article whose last page is mostly empty: tighten it only if that saves the page
+    d = render(plan, W + 'tt.pdf'); sp = spaces(d)
+    for k, v in sorted(sp.items(), key=lambda x: -x[1][1]):
+        if d.page_count % 4 == 0: break      # print needs a multiple of 4 pages
+        if v[1] < 110 or k in plan['tight']: continue
+        t = dict(plan, tight=plan['tight'] + [k])
+        d2 = render(t, W + 'tx.pdf')
+        if d2.page_count < d.page_count:
+            plan = t; d = d2; print('tighten saves a page:', k, d.page_count, flush=True)
+    d = render(plan, W + 'tt.pdf'); sp = spaces(d)
     return plan, d, sp
 
 
