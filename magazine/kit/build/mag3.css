@@ -343,3 +343,56 @@ html,body{overflow:hidden}
 .nlink1 .nurl a{overflow-wrap:normal}
 .nprow .nph,.nprow .nph:nth-of-type(even){width:42mm}.nprow{margin:1mm 0 3mm}
 .news p{orphans:2;widows:2}.news .nsep{margin:3mm 0 2mm}
+/* 50 years, from the owner's watercolour (Gemini) */
+.jubA.art{background:#FBFAF6!important}
+.jubA .jart{object-fit:cover;object-position:50% 60%}
+.jubA .jtop{position:absolute;left:0;right:0;top:15mm;text-align:center}
+.jubA .jtop .kick{font:400 9pt Cinzel,serif;letter-spacing:.55em;color:#3591a7;margin-left:.55em}
+.jubA .jname{font:italic 400 21pt/1.2 CanelaText,serif;color:#464276;margin-top:2.5mm}
+.jubA .jname em{font-style:italic;font-weight:500}
+.jyrs,.jyrs2{display:flex;justify-content:center;align-items:center;gap:3mm;font:400 8.5pt Cinzel,serif;letter-spacing:.25em;color:#3591a7;margin-top:2.5mm}
+.jyrs i,.jyrs2 i{display:block;width:14mm;height:.5pt;background:#C9A85A}
+.jubB{position:relative}
+.jubB .spr{position:absolute;top:-4mm;height:46mm;width:auto;opacity:.95}
+.jubB .spr.l{left:-6mm}.jubB .spr.r{right:-6mm}
+.jubB .jt{margin-top:9mm!important;font:700 15pt Cita!important;letter-spacing:.06em}
+.jubB .jyrs2{margin:2mm 0 7mm}
+.jubB .jtext p{font-size:11.5pt!important;margin:0 12mm 3mm!important}
+.jubB .covgrid{margin:6mm 10mm 2mm!important;gap:6mm 7mm!important}
+.jubB .covgrid img{max-height:44mm!important}
+.jubB .bq{display:block;width:96mm;margin:3mm auto 0;opacity:.95}
+/* ===== round 5 (16 Dec evening) ===== */
+strong,b{font-weight:700}
+p.qq strong,p.verse strong,p.verse{font-weight:700}
+.nsep.hide{display:none}
+/* writer credit as in Nov–Dec: signature mark + Canela Text Italic 11, teal */
+p.credit.writer{display:flex!important;justify-content:flex-end;align-items:flex-end;gap:2.6mm;margin-top:1mm}
+p.credit.writer .sig{width:6.3mm;height:6mm}
+p.credit.writer span{font:italic 400 11pt/1.25 CanelaText,serif!important;color:#3591a7!important}
+/* questions: the owner's flower as a bullet */
+p.qq{position:relative;padding-left:6.2mm}
+p.qq::before{content:"";position:absolute;left:0;top:.8mm;width:4mm;height:4mm;background:url(v3assets/q_flower_Asset_8.svg) center/contain no-repeat}
+/* quote boxes: centred, whole photo; stronger text contrast */
+.qbox{margin-left:auto!important;margin-right:auto!important}
+.qtx{text-shadow:0 0 2pt rgba(0,0,0,.55),0 .4pt 1pt rgba(0,0,0,.6)}
+/* gift box: black line icons, compact, aligned */
+.gift{padding:3mm 4mm!important;margin:2mm 0 3mm!important}
+.gift .gh{margin-bottom:2mm}
+.gg{grid-auto-rows:auto!important;gap:1.6mm 5mm!important;align-items:start!important}
+.gi{align-items:flex-start!important;min-height:0!important;gap:2.4mm}
+.gi .gic{background:none!important;width:5.2mm!important;height:5.2mm!important;border:none!important;color:#1d1d1b!important;flex:none;margin-top:.3mm}
+.gi .gic svg{width:5.2mm!important;height:5.2mm!important;color:#1d1d1b!important;stroke:#1d1d1b!important}
+.gift .gh svg{color:#1d1d1b!important;stroke:#1d1d1b!important}
+/* newsletter buttons: less side padding */
+.pill{padding-left:2.6mm!important;padding-right:2.6mm!important}
+/* newsletter photo frames: keep the corner squares inside the text column */
+.nph{margin-left:2mm!important;margin-right:2mm!important;box-sizing:border-box}
+.nprow .nph{margin:0 1mm!important}
+/* text quote (newsletter): transparent, thin rounded border, the owner's quote icon */
+.tq{background:transparent!important;border:.8pt solid #1d1d1b!important}
+.tq .tqi{width:8mm!important;height:auto!important}
+/* Word of God: a verse never splits across pages */
+p.verse{break-inside:avoid}
+.gift .gt .ic{color:#1d1d1b!important}.gi .gic .ic{color:#1d1d1b!important}
+p.credit.writer span{max-width:92mm;text-align:right}
+.flourish{max-width:28mm!important;margin-bottom:3mm!important}

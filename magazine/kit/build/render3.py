@@ -176,6 +176,10 @@ def fix_fit(plan):
     for it in range(8):
         d = render(plan, W + 'fit3.pdf')
         an = anchors(d); bad = []
+        tops = [k for k, (pg, y) in an.items() if k.startswith('sep') and (TH - y) < 60]
+        new = [k for k in tops if k not in plan.setdefault('hidesep', [])]
+        if new:
+            plan['hidesep'] += new; bad.append('sep')
         for k, v in list(plan['quotes'].items()):
             qp, qy = an[f'qend-{k}']
             ref = an['news-end'][0] if k == 'newsletter' and 'news-end' in an else an[f'tail-{k}'][0]
@@ -237,12 +241,17 @@ def tighten2():
     return plan, d, sp
 
 
+from PIL import Image as _I
+ASPECT = {n: (lambda im: im.size[0] / im.size[1])(_I.open(W + f'img/col/{n}.jpg')) for n in build3.QPHOTO}
+
+
 def plan_fill(plan, sp):
     """End-of-article fill: a quote (as large as the space allows) under a flourish; otherwise a larger flourish; nothing if the space is tiny."""
     nq = len(QUOTES_ORIG)
     src = {nq + i: x[2] for i, x in enumerate(json.load(open(W + 'extra_quotes.json')))}
     order = list(range(nq)) + [i for i in range(nq, len(build3.ALLQ))]
-    plan['quotes'], plan['flw'], plan['nofl'] = {}, {}, []
+    plan['quotes'], plan['flw'], plan['nofl'], plan['flm'] = {}, {}, [], {}
+    pool = list(build3.QPHOTO)
     cand = sorted([k for k, v in sp.items()], key=lambda k: -sp[k][1])
     for k in cand:
         s = sp[k][1]
@@ -256,14 +265,24 @@ def plan_fill(plan, sp):
             continue
         if s >= 72 and order:
             qi = next((q for q in order if src.get(q) != k), None)
+            pick = None
             if qi is not None:
-                order.remove(qi)
                 fw = 20
-                h = min(s - fw * FLR - 16, 165)
-                plan['quotes'][k] = [[qi, round(h / 0.352778, 1)]]
+                avail = min(s - fw * FLR - 16, 165)
+                for ph in pool:
+                    asp = ASPECT[ph]; nat = 122.6 / asp
+                    if nat <= avail: h, w, sc = nat, 122.6, avail - nat
+                    else: h, w = avail, avail * asp; sc = (122.6 - w) * 1.5
+                    if h < 55 or w < 85: continue
+                    if pick is None or sc < pick[0]: pick = (sc, ph, h)
+            if pick:
+                order.remove(qi); pool.remove(pick[1])
+                plan['quotes'][k] = [[qi, round(pick[2] / 0.352778, 1), pick[1]]]
                 plan['flw'][k] = fw
                 continue
-        fw = min(26, (s - 17) / FLR)
+        # no quote: the ornament a little larger and set lower, in the middle of the upper part of the free space
+        fw = min(28, (s - 14) / FLR)
         if fw < 12: plan['nofl'].append(k); continue
         plan['flw'][k] = round(fw, 1)
+        plan['flm'][k] = round(min(max((s - fw * FLR - 6) / 2, 3), 22), 1)   # centred in the free space
     return plan

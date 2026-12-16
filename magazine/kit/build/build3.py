@@ -130,7 +130,7 @@ def link_group(title, urls):
     rows = ''
     for i, u in enumerate(urls, 1):
         name, ic = plat(u) or ('the website', None)
-        rows += (f'<div class="nrow"><div class="nl"><svg class="num" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" transform="rotate(45 12 12)" fill="#6f2a66" stroke="#fff" stroke-width="1"/><text x="12" y="15.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="JUST, sans-serif">{i:02d}</text></svg><span class="wat">{link_icon(u)}{"Watch on " + name if name != "the website" else "Visit the website"}</span></div>'
+        rows += (f'<div class="nrow"><div class="nl"><svg style="display:none" class="num" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" transform="rotate(45 12 12)" fill="#6f2a66" stroke="#fff" stroke-width="1"/><text x="12" y="15.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="JUST, sans-serif">{i:02d}</text></svg><span class="wat">{link_icon(u)}{"Watch on " + name if name != "the website" else "Visit the website"}</span></div>'
                  f'<a class="pill" href="{href(u)}">Click Here</a></div>')
     return f'<div class="ngroup"><div class="ngt">{rx("links-line", "ic lk")}<span>{title}</span></div><div class="nrows n{len(urls)}">{rows}</div></div>'
 
@@ -141,7 +141,7 @@ def credit(name):
         return f'<p class="credit rep">{lucide("mic-vocal")}<span>{name}</span></p>'
     if name.startswith('~'):
         return f'<p class="credit tilde"><span>{name}</span></p>'
-    return f'<p class="credit writer"><span>{name}</span></p>'
+    return f'<p class="credit writer"><img class="sig" src="v3assets/signature.svg" alt=""><span>{name}</span></p>'
 
 
 NPH = ''.join(f'<i class="k {p}"></i>' for p in ('tl', 'tr', 'bl', 'br'))
@@ -208,7 +208,7 @@ def para(b, aid, img, first=False):
     if first: cls.append('drop')
     if aid == 'dua' and re.fullmatch(r'\s*<strong>Inside the Gift Box</strong>\s*', h):
         return ''
-    if aid in ('interview', 'faq') and re.fullmatch(r'\s*<strong>.*</strong>\s*', h, re.S):
+    if aid in ('interview', 'faq') and re.fullmatch(r'\s*(<em>)?\s*<strong>.*</strong>\s*(</em>)?\s*', h, re.S):
         cls.append('qq')
     if aid == 'wog' and re.fullmatch(r'\s*<strong>.*</strong>\s*', h, re.S):
         cls.append('verse')
@@ -274,7 +274,9 @@ def article(a, plan, ctx):
     last_any = max([k for k, b in enumerate(body) if b['t'] in ('p', 'ul') and not re.match(r'\s*(<em>)?\(~', b.get('h', ''))] or [-1])
     for k, b in enumerate(body):
         if aid == 'newsletter' and b['t'] == 'h':
-            if nh: out.append('<div class="nsep">' + '<img class="n11" src="v3assets/news_divider_Asset_11.svg" alt="">' + '</div>')
+            if nh:
+                hid = ' hide' if f'sep{nh}' in plan.get('hidesep', []) else ''
+                out.append(f'<div class="nsep{hid}" id="sep{nh}">' + '<img class="n11" src="v3assets/news_divider_Asset_11.svg" alt="">' + '</div>')
             nh += 1
         mq = None
         if mq and k == pidx[max(1, int(len(pidx) * 0.55))]:
@@ -303,18 +305,23 @@ def article(a, plan, ctx):
                 s = s + f'<div class="tail" id="tail-{aid}"></div>'
         out.append(s)
     extra = ''
-    for (qi, h) in plan.get('quotes', {}).get(aid, []):
+    for v in plan.get('quotes', {}).get(aid, []):
+        qi, h = v[0], v[1]
         q, by = ALLQ[qi]
         st = QSTYLE[ctx['qn'] % len(QSTYLE)]
         if aid == 'newsletter':
-            extra += f'<div class="tq">{rx("quote-text", "tqi")}<div><p>{q}</p><p class="tqb">{by}</p></div></div><div class="tail" id="qend-{aid}"></div>'
+            extra += (f'<div class="tq"><img class="tqi" src="v3assets/quote_icon_Asset_9.svg" alt=""><div><p>{q}</p>'
+                      f'{"<p class=tqb>" + by + "</p>" if by else ""}</div></div><div class="tail" id="qend-{aid}"></div>')
             continue
-        ph = QPHOTO_FOR.get(aid) or QPHOTO[ctx['qn'] % len(QPHOTO)]
-        extra += f'<img class="flourish" src="{ctx["fl"]}" style="width:{plan.get("flw", {}).get(aid, 18)}mm" alt="">' + P.quote_box(q, by, h, ctx['img'] + ph + '.jpg', st, f'{aid}{ctx["qn"]}')
+        ph = v[2] if len(v) > 2 else QPHOTO[ctx['qn'] % len(QPHOTO)]
+        from PIL import Image as _I
+        asp = _I.open(W + f'img/col/{ph}.jpg').size; asp = asp[0] / asp[1]
+        qw = min(347.5, h * asp); qh = qw / asp          # the whole photo, never cropped
+        extra += f'<img class="flourish" src="{ctx["fl"]}" style="width:{plan.get("flw", {}).get(aid, 20)}mm" alt="">' + P.quote_box(q, by, qh, ctx['img'] + ph + '.jpg', st, f'{aid}{ctx["qn"]}', W=qw)
         extra += f'<div class="tail" id="qend-{aid}"></div>'
         ctx['qn'] += 1
     if not extra and aid not in ('newsletter',):
-        extra = f'<img class="flourish" src="{ctx["fl"]}" style="width:{plan.get("flw", {}).get(aid, 18)}mm" alt="">'
+        extra = f'<img class="flourish" src="{ctx["fl"]}" style="width:{plan.get("flw", {}).get(aid, 22)}mm;margin-top:{plan.get("flm", {}).get(aid, 6)}mm" alt="">'
     cls = 'art news' if aid == 'newsletter' else f'art a-{aid}'
     if aid in plan.get('tight', ()): cls += ' tight'
     if aid in plan.get('tighter', ()): cls += ' tighter'
@@ -375,7 +382,9 @@ def jubilee(mode):
     covers = ''.join(f'<figure><img src="{img}d{k}.jpg" alt=""></figure>' for k in (2, 3, 4, 5, 6, 7))
     art = next((f for f in sorted(glob.glob(W + 'img/col/jubilee_art.*'))), None)
     if art:
-        p1 = f'<section class="full jubA art" id="jubilee"><img class="jart" src="img/col/{os.path.basename(art)}" alt=""></section>'
+        p1 = (f'<section class="full jubA art" id="jubilee"><img class="jart" src="img/col/{os.path.basename(art)}" alt="">'
+              '<div class="jtop"><div class="kick">Celebrating</div><div class="jname">Fifty Years of <em>Al-Risala</em></div>'
+              '<div class="jyrs">1976 <i></i> 2026</div></div></section>')
     else:
         p1 = f'''<section class="full jubA" id="jubilee">
 <svg class="pat" viewBox="0 0 148 210" preserveAspectRatio="none"><defs>{STARG}<linearGradient id="jg" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#014358"/><stop offset=".45" stop-color="#2d7f93"/><stop offset="1" stop-color="#464276"/></linearGradient></defs><rect width="148" height="210" fill="url(#jg)"/></svg>
@@ -387,10 +396,11 @@ def jubilee(mode):
  <div class="ribbon"><span>1976</span><i></i><span>2026</span></div>
 </div></section>'''
     p2 = f'''<section class="full jubB">
-<h1 class="jt">FIVE DECADES IN PRINT</h1><img class="d9" src="v3assets/divider_Asset_9.svg" alt="">
+<img class="spr l" src="img/col/jub_sprig_l.png" alt=""><img class="spr r" src="img/col/jub_sprig_r.png" alt="">
+<h1 class="jt">FIVE DECADES IN PRINT</h1><div class="jyrs2">1976 <i></i> 2026</div>
 <div class="jtext">{paras}</div>
 <div class="covgrid">{covers}</div>
-<img class="flourish" src="v3assets/flourish_dt.png" style="width:20mm" alt="">
+<img class="bq" src="img/col/jub_bouquet.png" alt="">
 </section>'''
     return p1 + p2
 
@@ -410,6 +420,7 @@ def build(plan, mode='col'):
             out.append('<section class="qpage">' + P.quote_box(q, by, 495, ctx['img'] + QPHOTO[ctx['qn'] % len(QPHOTO)] + '.jpg', st, f'fq{ctx["qn"]}') + '</section>')
             ctx['qn'] += 1
     ids = [f'tail-{a["id"]}' for a in A[1:]] + ['news-start', 'news-end', 'ph-notice', 'ph-mast', 'ph-infocus', 'contents', 'jubilee'] + [f'qend-{k}' for k in plan.get('quotes', {})]
+    ids = list(ids) + [f'sep{n}' for n in range(1, 40)]
     out.append('<div class="idx">' + ''.join(f'<a href="#{i}">.</a>' for i in ids) + '</div>')
     css = open(W + 'mag3.css').read()
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Spirit of Islam</title><style>{css}</style></head>
