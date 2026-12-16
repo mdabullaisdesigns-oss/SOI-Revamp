@@ -1,0 +1,29 @@
+name: soi-photo-urls
+# Downloads free-licence photos (e.g. Pexels) by id, resizes them to print size and commits them for review.
+on:
+  workflow_dispatch:
+    inputs:
+      pexels_ids: { description: "Pexels photo ids separated by spaces", required: true }
+permissions: { contents: write }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: Download
+        run: |
+          mkdir -p docs/photos/candidates
+          for id in ${{ inputs.pexels_ids }}; do
+            curl -sSL -A "Mozilla/5.0" "https://images.pexels.com/photos/$id/pexels-photo-$id.jpeg?auto=compress&cs=tinysrgb&w=2600" -o "/tmp/px-$id.jpg" || true
+            python3 -c "
+          from PIL import Image; import sys
+          try:
+              im=Image.open('/tmp/px-$id.jpg').convert('RGB'); im.thumbnail((2600,2600)); im.save('docs/photos/candidates/px-$id.jpg', quality=88); print('$id', im.size)
+          except Exception as e: print('skip $id', e)"
+            echo "px-$id.jpg,pexels,https://www.pexels.com/photo/$id/" >> docs/photos/candidates/sources.csv
+          done
+      - name: Commit
+        run: |
+          git config user.name soi-bot && git config user.email soi-bot@users.noreply.github.com
+          git add docs/photos && git commit -qm "Photo candidates (Pexels licence)" && git push || echo "nothing new"
