@@ -1,0 +1,147 @@
+@font-face{font-family:Cita;src:url(fonts/CitaPro-Regular.woff2);font-weight:400}
+@font-face{font-family:Cita;src:url(fonts/CitaPro-Italic.woff2);font-weight:400;font-style:italic}
+@font-face{font-family:Cita;src:url(fonts/CitaPro-Bold.woff2);font-weight:700}
+@font-face{font-family:Cita;src:url(fonts/CitaPro-BoldItalic.woff2);font-weight:700;font-style:italic}
+@font-face{font-family:PJ;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:PJ;src:url(fonts/plus-jakarta-sans-latin-400-italic.woff2);font-weight:400;font-style:italic}
+@font-face{font-family:PJ;src:url(fonts/plus-jakarta-sans-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:PJ;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:PJ;src:url(fonts/plus-jakarta-sans-latin-600-italic.woff2);font-weight:600;font-style:italic}
+@font-face{font-family:PJ;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:PJ;src:url(fonts/plus-jakarta-sans-latin-700-italic.woff2);font-weight:700;font-style:italic}
+@font-face{font-family:CR;src:url(fonts/crimson-pro-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:CR;src:url(fonts/crimson-pro-latin-500-italic.woff2);font-weight:500;font-style:italic}
+@font-face{font-family:CR;src:url(fonts/crimson-pro-latin-400-italic.woff2);font-weight:400;font-style:italic}
+
+:root{--ink:#204E60;--ink2:#173A48;--acc:#3F879E;--gold:#D4CC73;--red:#EA3451;--text:#1a1a1a;--soft:#5b6b70;--pat:#21566b;--news:#F1EFE4}
+body.bw{--ink:#222;--ink2:#111;--acc:#555;--gold:#d8d8d8;--red:#333;--soft:#555;--pat:#3a3a3a;--news:#d4d4d4}
+
+@page{size:148mm 210mm;margin:14mm 12.7mm 18.5mm 12.7mm}
+@page full{margin:0}
+*{box-sizing:border-box}
+html{font-family:PJ,sans-serif;font-size:10.2pt;color:var(--text);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0}
+a{color:inherit;text-decoration:none}
+p{margin:0 0 .72em;text-align:justify;hyphens:none;-webkit-hyphens:none;line-height:1.5;orphans:3;widows:3;text-wrap:pretty}
+em{font-style:italic}
+sup{font-size:.6em;line-height:0}
+ul{margin:0 0 .8em;padding-left:1.3em;line-height:1.5}
+li{margin:0 0 .3em;break-inside:avoid}
+.url{display:inline-flex;align-items:center;gap:1.2mm;color:var(--ink);font-weight:500;word-break:break-all}
+.url span{text-decoration:underline;text-decoration-thickness:.4pt;text-underline-offset:1.5pt}
+.ic{width:1.15em;height:1.15em;flex:none}.ic.sm{width:1em;height:1em}
+.si{width:1em;height:1em;flex:none}
+
+/* ornament frame (Asset_8) */
+.ofr{position:absolute;inset:0;pointer-events:none;color:var(--ink)}
+.ofr .o{position:absolute;overflow:hidden}
+
+/* full pages */
+.full{page:full;width:148mm;height:210mm;position:relative;overflow:hidden;break-after:page}
+.full .bg{position:absolute;inset:0;width:148mm;height:210mm}
+.notice h1{position:absolute;top:15mm;left:0;right:0;text-align:center;font:700 21pt Cita;letter-spacing:.06em;color:var(--ink);margin:0}
+.notice .ntext{position:absolute;top:28mm;left:17mm;right:17.5mm;color:#333;font-size:10.4pt}
+.notice .ntext p{line-height:1.42;margin-bottom:1.05em}
+
+.mast .logo{position:absolute;top:34mm;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:2.2mm}
+.mast .pg{height:12.5mm}.mast .wm{width:62mm}
+.mast .slogan{position:absolute;top:50.5mm;left:37mm;width:74mm}
+.mast .issue{position:absolute;top:72mm;left:0;right:0;text-align:center;font:700 10pt PJ;letter-spacing:.05em;color:var(--ink)}
+.mast .team{position:absolute;top:90mm;left:30mm;right:30mm;display:grid;grid-template-columns:1fr 1fr;column-gap:6mm;row-gap:5mm;text-align:center;font-size:8pt;line-height:1.35}
+.mast .team b{display:block;font-weight:700;letter-spacing:.03em;color:var(--ink)}
+.mast .team span{color:#333}
+
+.toc{background:var(--ink2);color:#fff}
+.toc .key{position:absolute;color:var(--gold);margin:7mm}
+.toc .key[style*="right:0"]{margin:7mm}
+.toc h1{margin:13mm 0 0;text-align:center;font:700 25pt Cita;letter-spacing:.14em;color:var(--gold)}
+.toc .hint{text-align:center;font:italic 7.6pt PJ;color:#dfe7e9;margin:1mm 0 4mm}
+.toc ol{list-style:none;margin:0 16mm;padding:0}
+.toc a{display:flex;align-items:baseline;gap:2.4mm;padding:.62mm 0;font:600 7.9pt PJ;letter-spacing:.05em;text-transform:uppercase}
+.toc .pl{font-size:8pt;color:var(--gold)}
+.toc .dots{flex:1;border-bottom:.5pt dotted rgba(255,255,255,.45);transform:translateY(-1mm)}
+.toc .pn{font:700 9.5pt Cita;color:var(--gold)}
+
+/* special 50 years page */
+.jub{background:var(--ink2);color:#F3F1E4}
+.jub .pat{position:absolute;inset:0;width:100%;height:100%}
+.jub .jframe{position:absolute;inset:6mm;color:var(--gold)}
+.jub .jframe .ofr{color:var(--gold)}
+.jub .jin{position:absolute;top:19mm;left:22mm;right:22mm;text-align:center}
+.jub .kick{font:600 7.6pt PJ;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+.jub .fifty{font:700 104pt/0.95 Cita;margin-top:2mm;color:var(--gold)}
+
+.jub .yrs{font:700 14pt Cita;letter-spacing:.2em;margin-top:1mm}
+.jub .yrs em{font-style:italic;letter-spacing:.08em}
+.jub .ribbon{display:flex;align-items:center;justify-content:center;gap:3mm;margin:3.5mm 0 5mm;font:700 9pt PJ;letter-spacing:.2em;color:var(--gold)}
+.jub .ribbon i{display:block;width:26mm;height:.5pt;background:var(--gold);position:relative}
+.jub .ribbon i::after{content:"";position:absolute;left:50%;top:50%;width:2mm;height:2mm;background:var(--gold);transform:translate(-50%,-50%) rotate(45deg)}
+.jub p{text-align:center;font:italic 10pt/1.5 Cita;color:#F3F1E4;margin:0 0 .6em}
+.jub .covs{display:flex;justify-content:center;gap:4mm;margin-top:5mm}
+.jub figure{margin:0;width:24mm}
+.jub figure img{width:24mm;height:32mm;object-fit:cover;border:.8pt solid var(--gold);display:block}
+.jub figcaption{font:500 6pt PJ;letter-spacing:.05em;margin-top:1.4mm;color:#e9e6d2}
+.jub .pigeon{margin-top:5mm}.jub .pigeon img{height:8mm}
+
+/* in focus */
+.infocus h1{position:absolute;top:13.5mm;left:0;right:0;text-align:center;margin:0;font:700 17pt Cita;letter-spacing:.1em;color:var(--ink2)}
+.col .infocus h1{color:#6B2550}
+.infocus .iftext{position:absolute;top:27mm;left:20mm;right:20mm;font:italic 500 9.7pt/1.45 PJ;color:#1c1c1c}
+.infocus .iftext p{margin:0 0 .75em;text-align:justify}
+.infocus .ifpic{float:left;width:24mm;height:26mm;margin:1mm 4mm 1mm 0;border-radius:3mm;background:#fff;display:flex;align-items:center;justify-content:center;shape-outside:margin-box}
+.infocus .ifpic img{width:17mm}
+.infocus .ifq{position:absolute;left:21.5mm;width:105mm;top:162.5mm;height:30mm;display:flex;flex-direction:column;justify-content:center;font:600 9.2pt/1.35 CR;color:#1c1c1c}
+.infocus .ifq p{margin:0;text-align:justify;font-family:CR;font-weight:500;font-size:10.4pt;line-height:1.28}
+.infocus .ifby{text-align:center;font:italic 8pt CR;margin-top:1.2mm}
+
+/* articles */
+.art{break-before:page}
+header{text-align:center;margin-bottom:4mm;break-after:avoid;break-inside:avoid}
+h1.t{font:700 15.5pt/1.15 Cita;text-transform:uppercase;letter-spacing:.03em;margin:0;color:var(--ink2)}
+h2.t2{font:700 12pt/1.2 Cita;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:0}
+.sub{font:italic 10.5pt Cita;color:var(--soft);margin-top:1.2mm}
+header.hl{display:flex;align-items:center;gap:5mm;text-align:center;margin-bottom:0}
+header.hl .ht{flex:1}
+.lbl{position:relative;width:42mm;height:26mm;flex:none}
+.lbl .ofr{color:var(--acc)}
+.lin{position:absolute;left:5.2mm;right:5.2mm;top:4.7mm;bottom:4.7mm;background:var(--acc);border-radius:2.2mm;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:700 8.4pt/1.2 Cita;letter-spacing:.06em;text-transform:uppercase}
+.adiv{position:relative;height:2.6mm;margin:3.5mm 0 4.5mm}
+.adiv svg{position:absolute;left:0;width:100%;height:100%}
+.adiv line{stroke:var(--acc);stroke-width:.5;vector-effect:non-scaling-stroke}
+.adiv .dia{left:calc(50% - 1.6mm);width:3.2mm;height:3.2mm;top:-.3mm}
+.dia rect{fill:#fff;stroke:var(--acc);stroke-width:.8}.dia .in{fill:var(--acc);stroke:none}
+p.drop::first-letter{initial-letter:3;font-family:Cita;font-weight:700;margin-right:1.8mm;color:var(--ink)}
+p.by{text-align:right;font-style:italic;color:#444}
+p.qq{font-style:italic;color:var(--ink2)}
+p.qq strong{font-weight:700}
+.end{font-size:.95em;color:var(--ink)}
+.flourish{display:block;width:17mm;margin:4mm auto 4mm}
+
+.blurb{float:right;clear:right;width:50%;margin:1mm 0 3mm 4mm;padding:8.2mm 7.4mm 8mm;position:relative;break-inside:avoid;
+  font:italic 10.2pt/1.36 Cita;text-align:center;color:#111}
+.blurb div{position:relative}
+
+.qbox{position:relative;break-inside:avoid;margin:0 auto;color:var(--ink)}
+.qbox svg{display:block;overflow:visible}
+.qtx{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-family:CR;font-weight:500;line-height:1.16}
+.qby{display:block;font:italic 400 .55em CR;margin-top:2mm;letter-spacing:.02em}
+.qpage{break-before:page;padding-top:2mm}
+
+.covers{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin:1mm 0 5mm;break-inside:avoid}
+.covers img{width:100%;aspect-ratio:3/4.1;object-fit:cover;border:.5pt solid #999;border-radius:1.2mm}
+.pics{display:flex;gap:4mm;margin:2mm 0 5mm;break-inside:avoid;justify-content:center}
+.pics img{height:52mm;border-radius:2mm;border:.5pt solid #999}
+
+/* newsletter */
+.news .note{font:italic 7.4pt PJ;color:var(--ink2);margin-top:-1mm;display:inline-block;padding:.9mm 3mm;border-radius:1.5mm;background:rgba(255,255,255,.55)}
+.news .body{padding:0 2mm;font-size:10.6pt}
+h3.nh{font:700 10.6pt/1.3 PJ;margin:2mm 0 2.6mm;display:flex;gap:2.6mm;align-items:center;break-after:avoid;color:var(--ink2)}
+.nhi{width:8mm;height:8mm;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.nhi .ic{width:4.6mm;height:4.6mm}
+.nsep .adiv{margin:4mm 14mm 4mm}
+.news ul{list-style:none;padding-left:0}
+.news li{margin:.6mm 0}
+.tail{height:0}
+.idx{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0}
+.idx a{font-size:1px}
+body.bw .toc,body.bw .jub{background:#353535}

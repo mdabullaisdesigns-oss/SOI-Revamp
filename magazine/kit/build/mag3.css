@@ -1,0 +1,302 @@
+/* owner's fonts (drop the files into fonts/user/ and they are used automatically) */
+@font-face{font-family:SundayAfternoon;src:url(fonts/user/SundayAfternoon.otf),url(fonts/user/SundayAfternoon.ttf),url(fonts/user/Sunday-Afternoon.otf)}
+@font-face{font-family:CanelaText;src:url(fonts/user/CanelaText-RegularItalic.otf);font-style:italic}
+@font-face{font-family:CanelaTextMed;src:url(fonts/user/CanelaText-MediumItalic.otf);font-style:italic}
+@font-face{font-family:CanelaDeck;src:url(fonts/user/CanelaDeck-Regular.otf)}
+@font-face{font-family:JUST;src:url(fonts/user/JUSTSans-Variable.ttf);font-weight:135 900}
+@font-face{font-family:Mazela;src:url(fonts/user/Mazela.ttf),url(fonts/user/Mazela.otf),url(fonts/user/Mazela-Regular.otf),url(fonts/ref/Mazela2.ttf)}
+@font-face{font-family:Torsen;src:url(fonts/user/Torsen.ttf),url(fonts/user/Torsen.otf),url(fonts/ref/Torsen2.ttf)}
+@font-face{font-family:Cinzel;src:url(fonts/user/Cinzel-Regular-static.ttf);font-weight:400}
+@font-face{font-family:Kiprhany;src:url(fonts/user/Kiprhany.ttf)}
+@font-face{font-family:StellaNova;src:url(fonts/user/StellaNova-Bold.ttf);font-weight:700}
+@font-face{font-family:Noir;src:url(fonts/user/NoirPro-Regular.otf)}
+@font-face{font-family:Gilda;src:url(fonts/gilda-display-latin-400-normal.woff2)}
+@font-face{font-family:Cita;src:url(fonts/CitaPro-Regular.woff2);font-weight:400}
+@font-face{font-family:Cita;src:url(fonts/CitaPro-Italic.woff2);font-weight:400;font-style:italic}
+@font-face{font-family:Cita;src:url(fonts/CitaPro-Bold.woff2);font-weight:700}
+@font-face{font-family:Cita;src:url(fonts/CitaPro-BoldItalic.woff2);font-weight:700;font-style:italic}
+@font-face{font-family:PJ;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:PJ;src:url(fonts/plus-jakarta-sans-latin-400-italic.woff2);font-weight:400;font-style:italic}
+@font-face{font-family:PJ;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:PJ;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:PJ;src:url(fonts/plus-jakarta-sans-latin-700-italic.woff2);font-weight:700;font-style:italic}
+@font-face{font-family:PJ;src:url(fonts/plus-jakarta-sans-latin-600-italic.woff2);font-weight:600;font-style:italic}
+
+:root{--ink:#1d1d1b;--ind:#464276;--teal:#3591a7;--dteal:#014358;--news:#94B5F0}
+@page{size:148mm 210mm;margin:10mm 12.7mm 17.5mm 12.7mm}
+@page full{margin:0}
+*{box-sizing:border-box}
+html{font-family:JUST,PJ,sans-serif;font-size:11pt;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0}
+a{color:inherit;text-decoration:none}
+p{margin:0 0 12.5pt;text-align:justify;hyphens:none;-webkit-hyphens:none;line-height:13.8pt;orphans:3;widows:3;text-wrap:pretty}
+em{font-style:italic}
+sup{font-size:.6em;line-height:0}
+ul{margin:0 0 .8em;padding-left:1.3em;line-height:1.48}
+li{margin:0 0 .3em;break-inside:avoid}
+.url{text-decoration:underline;text-decoration-thickness:.4pt;text-underline-offset:1.5pt;word-break:break-all}
+.ic{width:1.15em;height:1.15em;flex:none}
+
+.full{page:full;width:148mm;height:210mm;position:relative;overflow:hidden;break-after:page}
+.ph{background:#fff}
+
+/* contents (as Nov–Dec): dark teal page, Torsen title, Mazela entries, white plus signs */
+.toc{background:var(--dteal);color:#fff;padding:7mm 11mm 0 7.4mm}
+.toc h1{margin:0;text-align:center;font:400 30pt Torsen,Cita,sans-serif;letter-spacing:.02em;line-height:1}
+.toc .tocorn{display:block;width:75.8mm;height:6.7mm;margin:1.2mm auto 0}
+.toc .hint{text-align:center;font:italic 7.6pt CanelaText,Cita,serif;color:#ffefcd;margin:.5mm 0 3mm}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc a{display:flex;align-items:center;gap:3.4mm;padding:.32mm 0;font:400 10.2pt Mazela,PJ,sans-serif;letter-spacing:.01em}
+.toc .plus{width:5.6mm;height:5.9mm;display:block}
+.toc .tt{flex:1}
+.toc .pn{font:400 10.2pt Mazela,PJ,sans-serif}
+
+/* 50 years page */
+.jub{background:#FFF6E4}
+.jub .pat{position:absolute;inset:0;width:100%;height:100%}
+.jub .jframe{position:absolute;inset:8mm;border:.8pt solid var(--ind);outline:.4pt solid var(--ind);outline-offset:1.3mm;background:#FFF6E4}
+.jub .jin{position:absolute;top:10mm;left:10mm;right:10mm;text-align:center}
+.jub .kick{font:400 9pt Cinzel,serif;letter-spacing:.35em;color:var(--teal)}
+.jub .fifty{font:700 100pt/0.95 Cita;color:var(--ind);margin-top:1mm}
+.jub .yrs{font:700 14pt Cita;letter-spacing:.2em;color:var(--ink);margin-top:1mm}
+.jub .yrs em{letter-spacing:.06em}
+.jub .ribbon{display:flex;align-items:center;justify-content:center;gap:2.5mm;margin:3mm 0 5mm;font:400 10pt Cinzel,serif;letter-spacing:.15em;color:var(--teal)}
+.jub .ribbon .d9{width:34mm;height:2mm}
+.jub p{text-align:center;font:italic 12pt/1.55 CanelaText,Cita,serif;color:var(--ink);margin:0 0 .6em;text-wrap:balance}
+.jub .covs{display:flex;justify-content:center;gap:4mm;margin:5mm 0 4mm}
+.jub figure{margin:0;width:25mm}
+.jub figure img{width:25mm;height:33mm;object-fit:cover;display:block;border:.6pt solid var(--ind)}
+.jub figcaption{font:600 6pt PJ;margin-top:1.4mm;color:var(--ind)}
+.jub .ornd{width:62mm;height:6mm}
+
+/* articles */
+.art{break-before:page}
+header{text-align:center;margin-bottom:5mm;break-after:avoid;break-inside:avoid}
+h1.t,h2.t{font:700 15pt/1.15 Cita;text-transform:uppercase;margin:0;color:var(--ind)}
+.sub{font:italic 11pt CanelaText,Cita,serif;color:var(--teal);margin-top:1.4mm}
+.adiv{margin:2.6mm 0 0;height:2.75mm}
+.adiv img{display:block;width:122.6mm;height:2.75mm}
+header.hl{display:flex;align-items:center;gap:6mm;margin-bottom:0}
+header.hl .lbl{width:111.34pt;height:67.85pt;flex:none;position:relative}
+.lbl img{position:absolute;inset:0;width:100%;height:100%}
+.lbl .lt{position:absolute;left:10.8pt;width:89.74pt;top:9.77pt;height:48.3pt;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 8pt/10pt Cinzel,serif;color:#fff;text-align:center;letter-spacing:0}
+header.hl .tb{flex:1;font:700 18pt/1.15 Cita;text-transform:uppercase;margin:0;color:#010203;text-align:center}
+header.hl + .adiv{margin:2.2mm 0 6mm}
+header.ed .t0{font:700 15pt Cita;text-transform:uppercase;color:#1d1a3e;margin:0}
+.ornd{display:block;width:85mm;height:8.8mm;margin:2mm auto}
+p.drop::first-letter{initial-letter:3;font-family:SundayAfternoon,Gilda,serif;font-weight:400;margin-right:1.6mm;color:var(--ink)}
+p.by{text-align:right;font-style:italic}
+p.qq{font-weight:700}
+p.qq strong{font-weight:700}
+.end{font-size:.95em}
+.flourish{display:block;width:18mm;margin:5mm auto 5mm}
+
+/* blurbs: Asset_8 at its own width (162 pt), only the height changes */
+.blurb{width:57.15mm;margin:1mm 0 3mm;padding:9mm 9.2mm 9mm 8.6mm;position:relative;break-inside:avoid;color:#464276;
+  font:italic 500 10.5pt/1.3 CanelaTextMed,CanelaText,Cita,serif;text-align:center}
+.blurb .ofr{position:absolute;inset:0;color:#464276}
+.blurb .ofr .o{position:absolute;overflow:hidden}
+.blurb div{position:relative;color:#1d1d1b;font-weight:700}
+.bL{float:left;margin-right:4.5mm}.bR{float:right;margin-left:4.5mm}
+
+/* quotes on nature photos */
+.qbox{position:relative;break-inside:avoid;margin:0 auto;overflow:hidden;contain:paint}
+.qbox svg{display:block;overflow:hidden}
+.news{padding-top:3.5mm}
+.qtx{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-family:CanelaDeck,Gilda,serif;line-height:1.14}
+.qby{display:block;font-size:.5em;margin-top:2mm;font-style:italic;letter-spacing:.02em}
+
+.covers{float:right;width:62mm;display:grid;grid-template-columns:repeat(3,1fr);gap:2mm;margin:1mm 0 3mm 4mm;break-inside:avoid}
+.covers img{width:100%;aspect-ratio:3/4.1;object-fit:cover}
+.pics{float:right;width:50mm;display:flex;flex-direction:column;gap:2mm;margin:1mm 0 3mm 4mm;break-inside:avoid}
+.pics img{width:100%;border-radius:2mm}
+
+/* Towards Global Peace opening */
+.gp .tk{font:700 16pt Cita;margin:0;color:var(--ink)}
+.gp .gpi{display:flex;gap:4mm;align-items:center;margin-top:4mm;text-align:left}
+.gp .gpi p{font-weight:700;font-style:italic;font-size:9.6pt;margin:0}
+.gp .dove{width:25mm;height:24mm;flex:none}
+.gp .ornd.blk path{fill:#000}
+.gp h2.t{font-size:18pt;margin-top:2mm}
+
+/* Your Questions Answered / Word of God openings */
+.faqh .fq{display:flex;align-items:center;justify-content:center;gap:3mm}
+.faqh .chat{width:7mm;height:7mm}
+.faqh .lead{font-weight:700;font-style:italic;margin:4mm 0 2mm;text-align:left}
+.faqh .lead .nb{font-weight:400}
+.faqh .intro,.wogi .intro{font-style:italic;font-size:9.8pt;text-align:justify}
+.wogi{display:flex;gap:4mm;align-items:center;text-align:left;margin-top:4mm}
+.wogi img{width:39mm;flex:none}
+.wogi .tr{font-style:italic;font-size:9.4pt;margin:0}
+.bism{font:italic 11pt CanelaText,Cita,serif;color:var(--teal);margin-top:1mm}
+p.verse{font-weight:700}
+
+/* CPS Newsletter (periwinkle pages with the frame, Asset_12 bullets, Asset_11 dividers) */
+.news{padding:0 1mm}
+.nwh h1{font:700 18pt Cita;margin:0;color:#010203;text-decoration:underline;text-underline-offset:2.4mm;text-decoration-thickness:1pt}
+.nwh .note{position:relative;width:114mm;height:7mm;margin:5mm auto 1mm;display:flex;align-items:center;justify-content:center}
+.nwh .notebg{position:absolute;inset:0;width:100%;height:100%}
+.nwh .note span{position:relative;font:600 7.2pt CanelaText,Cita,serif;color:#010203}
+h3.nh{font:700 11pt/1.3 JUST,PJ,sans-serif;margin:1mm 0 2.4mm;display:flex;gap:2mm;align-items:center;break-after:avoid;color:#010203}
+h3.nh .nb12{width:5mm;height:5mm;flex:none}
+.nsep{display:flex;justify-content:center;margin:4mm 0 3mm}
+.nsep .n11{width:25mm;height:7.5mm}
+.news .body{font-size:10.6pt}
+.nlinks{margin:0 0 3mm}
+.nrow{display:flex;align-items:center;gap:2.4mm;margin:1.6mm 0 1.6mm 6mm;font-size:10pt}
+.nrow span{min-width:44mm}
+.pill{white-space:nowrap;flex:none;background:#fff;border-radius:2.4mm;padding:.8mm 3mm;font:500 8pt JUST,PJ,sans-serif;color:#010203}
+.npics{float:right;width:52mm;display:flex;flex-direction:column;gap:2mm;margin:1mm 0 2mm 4mm;break-inside:avoid}
+.npics img{width:100%;border-radius:2.5mm;display:block}
+
+.tail{height:0}
+.idx{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0}
+.idx a{font-size:1px}
+
+/* B/W: same layout in greys */
+body.bw{--ind:#1d1d1b;--teal:#333;--dteal:#3b3b3b;--news:#c9c9c9}
+.qpage{break-before:page;padding-top:1mm}
+
+/* newsletter v3 (after the 2026 issues) */
+.nlink1{margin:1mm 0 4mm 6mm;display:flex;flex-direction:column;align-items:center;gap:1.6mm;break-inside:avoid}
+.nlab{align-self:flex-start;margin-left:-6mm;font-size:10.5pt}
+.nurl{display:flex;align-items:center;gap:2.4mm;font-size:10.5pt;color:#010203}
+.nurl .ic{width:4.4mm;height:4.4mm}
+.pill{white-space:nowrap;flex:none;background:#fff;border-radius:3mm;padding:.9mm 3.6mm;font:500 8pt JUST,PJ,sans-serif;color:#010203;display:inline-block}
+.ngroup{margin:2mm 0 4mm;break-inside:avoid}
+.ngt{border:.8pt solid #4a4a5a;margin:0 10mm 3mm;padding:1.6mm 3mm;display:flex;align-items:center;justify-content:center;gap:2.4mm;font:500 12pt CanelaDeck,Gilda,serif;color:#3a3d78}
+.ngt .ic{width:6mm;height:6mm;color:#e62117}
+.nrow{display:flex;align-items:center;gap:3mm;margin:2.6mm 0 2.6mm 14mm;font-size:10.4pt;font-weight:600}
+.nrow .num{flex:none;width:5.6mm;height:5.6mm;background:#6f2a66;color:#fff;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;border:.6pt solid #fff;outline:.5pt solid #6f2a66;margin:0 1mm}
+.nrow .num b{transform:rotate(-45deg);font:700 7.5pt JUST,PJ,sans-serif}
+.nrow .num{font:700 7.5pt JUST,PJ,sans-serif}
+.nrow .num{writing-mode:horizontal-tb}
+.nrow .ic{width:5mm;height:5mm}
+.nrow .wat{flex:none;width:40mm;white-space:nowrap}
+p.credit{display:flex;align-items:center;justify-content:flex-end;gap:2mm;text-align:right;font-size:10.5pt}
+p.credit .ic{width:4.6mm;height:4.6mm}
+.nph{float:right;width:60mm;margin:1mm 0 2mm 4mm;position:relative;padding:1.4mm;border:.8pt solid #7a2f38;break-inside:avoid}
+.nph:nth-of-type(even){float:left;margin:1mm 4mm 2mm 0}
+.nph img{display:block;width:100%}
+.nph.wide,.nph.wide:nth-of-type(even){float:none;width:104mm;margin:3mm auto 4mm;clear:both}
+.nph .k{position:absolute;width:2.6mm;height:2.6mm;background:#94B5F0;border:.8pt solid #7a2f38}
+.nph .tl{top:-1.4mm;left:-1.4mm}.nph .tr{top:-1.4mm;right:-1.4mm}.nph .bl{bottom:-1.4mm;left:-1.4mm}.nph .br{bottom:-1.4mm;right:-1.4mm}
+.tight p{margin-bottom:7pt;line-height:13pt;orphans:2;widows:2}
+.tight header{margin-bottom:3mm}
+.tighter p{margin-bottom:5pt;line-height:12.6pt}
+.tighter header{margin-bottom:2mm}
+.midq{margin:2mm 0 4mm;clear:both;break-inside:avoid}
+
+/* v5 */
+.adiv img{width:100%!important}
+.blurb{width:162pt!important;padding:26pt 25pt 26pt 25pt!important}
+.blurb{min-height:97pt}
+.blurb .bfr{position:absolute;inset:0;display:flex;flex-direction:column}
+.blurb .bfr img{display:block;width:162pt;flex:none}
+.blurb .bfr img.bs{flex:1 1 0;min-height:0;height:auto}
+.blurb div{font:italic 500 10.5pt/12.4pt CanelaTextMed,CanelaText,serif!important;color:#1d1d1b!important}
+header.ed{margin-bottom:4mm}
+header.ed .t0{font:700 15pt Cita;letter-spacing:.02em;color:#1d1a3e;margin:0 0 4mm}
+.ed .bio{display:flex;gap:4.5mm;align-items:flex-start;text-align:left;margin-bottom:1mm}
+.ed .bio img{width:33mm;height:37mm;object-fit:cover;border-radius:3.5mm;flex:none}
+.ed .bio p{font:italic 9.6pt/12pt JUST,PJ,sans-serif;margin:0;text-align:justify}
+.ed .bio b{font-weight:700}
+.ed h2.t{margin-top:2mm}
+.gift{border:.8pt solid #3591a7;border-radius:3mm;padding:3mm 4mm 2mm;margin:1mm 0 4mm;break-inside:avoid;background:#f3f9fb}
+.gift .gt{display:flex;align-items:center;gap:2mm;font:700 12pt Cita;color:#464276;margin-bottom:2mm}
+.gift .gt .ic{width:5.5mm;height:5.5mm;color:#3591a7}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:2.2mm 4mm}
+.gi{display:flex;gap:2mm;align-items:flex-start;font-size:9.4pt;line-height:11.5pt}
+.gi b{display:block;font-weight:700;color:#464276}
+.gic{width:7mm;height:7mm;border-radius:50%;background:#3591a7;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.gic .ic{width:4mm;height:4mm}
+.nrow .num{width:7.5mm;height:7.5mm;flex:none;transform:none;background:none;border:none;outline:none;margin:0}
+.ngroup,.nlink1{break-inside:auto}
+h3.nh{break-after:avoid}
+.flourish{height:auto}
+.tight2 p{margin-bottom:4pt;line-height:12.6pt;orphans:2;widows:2;font-size:10.7pt}
+.tight2 header{margin-bottom:2mm}
+.jub .fifty{font-size:120pt}
+.jub .jin{top:16mm}
+.jub2 .jin{top:12mm}
+.jub2 .covgrid{display:grid;grid-template-columns:1fr 1fr;gap:5mm 6mm;margin:6mm 4mm 4mm}
+.jub2 .covgrid figure{margin:0}
+.jub2 .covgrid img{width:100%;height:46mm;object-fit:cover;border:.7pt solid #464276;display:block;box-shadow:0 0 0 1.2mm #FFF6E4,0 0 0 1.5mm #464276}
+
+/* ===== round 3 (16 Dec): matched to the Nov–Dec 2026 InDesign file ===== */
+html{font-size:11.5pt}
+p{line-height:14pt;margin:0 0 14pt}
+.tight p{line-height:13.4pt;margin-bottom:8pt}
+.tight2 p{line-height:13pt;margin-bottom:5pt}
+/* opening quote hangs before the drop cap, JUST Sans 18pt */
+p.drop.oq{position:relative}
+p.drop.oq::before{content:"\201C";position:absolute;left:0;top:7pt;font:400 18.3pt/1 JUST,sans-serif;color:var(--ink)}
+p.drop.oq::first-letter{margin-left:8pt}
+/* labels: Cinzel Regular 8/9.6 */
+.lbl .lt{font:400 8pt/9.6pt Cinzel,serif!important;font-synthesis:none}
+/* editorial header */
+header.ed{text-align:center}
+header.ed .t0{font:700 16pt Cita;letter-spacing:0;color:#1d1d1b;margin:0 0 1.6mm;white-space:nowrap}
+.ed .bio{align-items:center;gap:3.4mm;margin:0 0 1mm}
+.ed .bio img{width:32mm;height:40mm;border-radius:3mm;object-position:50% 30%}
+.ed .bio p{font:italic 400 10pt/12pt JUST,sans-serif;margin:0;text-align:justify}
+.ed h2.t{font-size:14pt;margin-top:1.5mm}
+/* concluding ornament: only a little larger than normal */
+.flourish{max-width:26mm}
+/* FAQ: questions bold, upright, left aligned; 12.5pt leading as in the previous issue */
+.a-faq p{line-height:12.5pt;margin-bottom:12.5pt}
+p.qq{font-style:normal!important;text-align:left;font-weight:700}
+p.qq em,p.qq i{font-style:normal}
+/* credits */
+p.credit{text-align:right;margin-top:-4pt}
+p.credit.writer span{font:italic 400 11pt/1.3 CanelaText,serif;color:var(--ink)}
+p.credit.tilde{display:block}p.credit.tilde span{font:400 11pt JUST,sans-serif}
+/* newsletter links on one line */
+.nlink1{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:flex-start!important;gap:1.6mm 2.4mm;margin:0 0 3mm;break-inside:avoid;text-align:left}
+.nlink1 .nlab{font:400 11pt JUST,sans-serif;margin:0;align-self:center}
+.nlink1 .nurl{display:inline-flex;align-items:center;gap:1.2mm;font:600 9.5pt JUST,sans-serif;margin:0}
+.nlink1 .nurl .ic{width:4.2mm;height:4.2mm}
+.ic.youtube{color:#FF0000}.ic.instagram{color:#C13584}.ic.facebook{color:#1877F2}
+.nlink1 .pill{margin:0}
+/* newsletter photos: smaller; key corners (A) or arch (C) */
+.nph{width:46mm}
+.nph.arch{padding:1.4mm;border:.8pt solid #7a2f38;border-radius:23mm 23mm 1.5mm 1.5mm;overflow:hidden}
+.nph.arch img{border-radius:21.6mm 21.6mm .8mm .8mm;height:58mm;object-fit:cover}
+/* text quote (newsletter end), as Sep–Oct 2026 */
+.tq{display:flex;gap:4mm;align-items:flex-start;background:#fff;border:.8pt solid #1d1d1b;border-radius:4mm;padding:4mm 5mm;margin:4mm 2mm 0;break-inside:avoid}
+.tq .tqi{width:9mm;height:9mm;flex:none;color:#1d1d1b;margin-top:1mm}
+.tq p{font:400 12.5pt/1.35 CanelaDeck,CanelaText,serif;margin:0;text-align:left;color:#1d1d1b}
+.tq p.tqb{font:italic 9pt CanelaText,serif;margin-top:1.5mm;color:#464276}
+/* 50 years of Al-Risala */
+.jubA{background:linear-gradient(165deg,#014358 0%,#2d7f93 42%,#464276 100%);position:relative;overflow:hidden}
+.jubA .pat{position:absolute;inset:0;width:100%;height:100%}
+.jubA .jarch{position:absolute;left:16mm;right:16mm;top:22mm;bottom:26mm;border:1pt solid #D9B46A;border-radius:58mm 58mm 2mm 2mm;box-shadow:inset 0 0 0 2.2mm rgba(217,180,106,.12),0 0 0 2mm rgba(217,180,106,.18)}
+.jubA .jin{position:absolute;left:0;right:0;top:56mm;text-align:center;color:#F3E3B5}
+.jubA .kick{font:400 11pt Cinzel,serif;letter-spacing:.4em;color:#F3E3B5}
+.jubA .fifty{font:700 150pt/1 Cita;margin:2mm 0 0;background:linear-gradient(180deg,#FBE7A6 0%,#D9B46A 55%,#A9792E 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.jubA .yrs{font:700 15pt Cita;letter-spacing:.22em;color:#fff;margin-top:2mm}
+.jubA .yrs em{font-style:normal;color:#F3E3B5}
+.jubA .ribbon{display:flex;align-items:center;justify-content:center;gap:3mm;margin-top:5mm;font:400 11pt Cinzel,serif;letter-spacing:.2em;color:#F3E3B5}
+.jubA .ribbon i{display:block;width:30mm;height:.6pt;background:#D9B46A}
+.jubA.art{background:#014358}.jubA .jart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jubB{text-align:center}
+.jubB .jt{font:700 15pt Cita;color:var(--ind);margin:0}
+.jubB .d9{display:block;width:122.6mm;height:2.75mm;margin:2.6mm auto 6mm}
+.jubB .jtext p{font:italic 400 12pt/1.5 CanelaText,serif;text-align:center;margin:0 6mm 3.5mm;text-wrap:balance}
+.jubB .covgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm 5mm;margin:6mm 4mm 3mm}
+.jubB .covgrid figure{margin:0}
+.jubB .covgrid img{display:block;width:100%;height:48mm;object-fit:cover;border:.6pt solid #464276;padding:1.2mm;background:#fff}
+.jubB .flourish{margin:5mm auto 0}
+.news.tight .nph{width:40mm}.news.tight .nph.arch img{height:50mm}
+.news.tight2 .nph{width:36mm}.news.tight2 .nph.arch img{height:45mm}
+.news.tight p{margin-bottom:8pt}.news.tight .nsep{margin:1mm 0}
+.prow{display:flex;justify-content:center;gap:5mm;margin:2mm 0 5mm;break-inside:avoid}
+.prow img{height:66mm;width:auto;max-width:58mm;object-fit:cover;border-radius:2mm;display:block}
+p.credit.writer,p.credit.tilde{display:block!important;text-align:right}
+.nprow{display:flex;justify-content:center;gap:6mm;margin:2mm 0 4mm;break-inside:avoid;clear:both}
+.nprow .nph,.nprow .nph:nth-of-type(even){float:none;margin:0;width:50mm}
+.ngroup{break-inside:avoid!important}
+.ed .bio p{font-size:9.8pt!important;text-wrap:pretty}
+.jubA{background:#014358!important}
+.jubA .jarch{box-shadow:none!important;outline:.5pt solid rgba(217,180,106,.45);outline-offset:1.6mm}
+.jubA svg.fifty{display:block;width:70mm;height:41mm;margin:3mm auto 0;background:none;color:inherit}
