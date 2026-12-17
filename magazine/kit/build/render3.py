@@ -34,7 +34,7 @@ def spaces(doc):
     (text, pictures, frames), ignoring the concluding ornament and any end quote."""
     an = anchors(doc)
     ids = [a['id'] for a in build3.ordered()]
-    starts = sorted([an[i][0] for i in ids if i in an] + [an[k][0] for k in ('jubilee', 'ph-infocus') if k in an])
+    starts = sorted([an[i][0] for i in ids if i in an] + [an[k][0] for k in ('jubilee', 'jubilee2', 'ph-infocus', 'ph-mast', 'contents') if k in an])
     out = {}
     for i in ids:
         if i not in an: continue
@@ -61,10 +61,20 @@ def footer_font():
     return W + 'fonts/user/SundayAfternoon.otf'
 
 
-def ref_page(name, num):
-    """The previous issue's page, with its footer (and anything issue-specific) removed."""
+WHITE_BG = ['/CS1 cs 1 0.937 0.804  scn', '/CS1 cs 0.925 0.631 0.761  scn', '/CS1 cs 0.953 0.91 0.984  scn']
+
+
+def ref_page(name, num, bw=False):
+    """The previous issue's page, with its footer (and anything issue-specific) removed.
+    bw: the print file — the page's coloured backgrounds become white (owner, 17 Dec)."""
     d = fz.open(REF)
     p = d[PH[name] if name in PH else name]
+    if bw:
+        for x in p.get_contents():
+            c = d.xref_stream(x).decode('latin1')
+            for k in WHITE_BG:
+                c = c.replace(k, '/CS1 cs 1 1 1  scn')
+            d.update_stream(x, c.encode('latin1'))
     for b in p.get_text('dict')['blocks']:
         for l in b.get('lines', []):
             for s in l['spans']:
@@ -94,11 +104,11 @@ def stamp_footer(p, num, ox, oy, dark=False):
     p.insert_text((x, y + .4), s, fontname='citab', fontsize=10, color=col)
 
 
-def compose(src, out, bleed):
+def compose(src, out, bleed, bw=False):
     s = fz.open(src)
     an = anchors(s)
-    ns, ne = an['news-start'][0], an['news-end'][0]
-    phs = {an[f'ph-{k}'][0]: k for k in PH}
+    ns, ne = (an['news-start'][0], an['news-end'][0]) if 'news-start' in an else (-1, -2)
+    phs = {an[f'ph-{k}'][0]: k for k in PH if f'ph-{k}' in an}
     nf = fz.open(W + 'v3assets/news_frame.svg')
     nfpdf = fz.open('pdf', nf.convert_to_pdf())
     o = fz.open()
@@ -113,7 +123,7 @@ def compose(src, out, bleed):
         p = o.new_page(width=PWd, height=PHd)
         num = i + 3
         if i in phs:
-            d, k = ref_page(phs[i], num)
+            d, k = ref_page(phs[i], num, bw)
             if bleed:
                 pix = d[k].get_pixmap(dpi=10); c = pix.pixel(1, pix.height // 2)
                 p.draw_rect(p.rect, color=None, fill=tuple(v / 255 for v in c))
@@ -133,12 +143,13 @@ def compose(src, out, bleed):
                     p.draw_rect(fz.Rect(0, 0, TW, 41.3) + (B, B, B, B), color=None, fill=tuple(v / 255 for v in c))
                 if dr['type'] == 's' and r.y1 > TH + 5:
                     p.draw_rect(fz.Rect(0, BOTTOM + 1, TW, TH) + (B, B, B, B), color=None, fill=tuple(v / 255 for v in c))
-        if i not in (an['contents'][0], an['jubilee'][0], an['jubilee'][0] + 1):
+        if i not in (an['contents'][0], an['jubilee'][0], an.get('jubilee2', (-9,))[0]):
             stamp_footer(p, num, B, B)
         if bleed: p.set_trimbox(trim)
     last = s.page_count + 2
     if not bleed:   # inside back + back cover
-        d, i = ref_page(50, last + 1); p = o.new_page(width=TW, height=TH); p.show_pdf_page(p.rect, d, i); stamp_footer(p, last + 1, 0, 0)
+        # inside back cover: the Public Notice (client, 17 Dec)
+        d, i = ref_page('notice', last + 1); p = o.new_page(width=TW, height=TH); p.show_pdf_page(p.rect, d, i); stamp_footer(p, last + 1, 0, 0)
         o.insert_pdf(fz.open('/home/claude/mag/cover/cover_back.pdf'))
     for i in range(s.page_count):
         for l in s[i].get_links():
@@ -315,6 +326,7 @@ def plan_fill(plan, sp):
     src = {nq + i: x[2] for i, x in enumerate(json.load(open(W + 'extra_quotes.json')))}
     order = list(range(nq)) + [i for i in range(nq, len(build3.ALLQ))]
     plan['quotes'], plan['flw'], plan['nofl'], plan['flm'], plan['qnofl'] = {}, {}, [], {}, []
+    plan['note'] = None
     pool = list(build3.QPHOTO)
     cand = sorted([k for k, v in sp.items()], key=lambda k: -sp[k][1])
     for k in cand:
@@ -327,6 +339,9 @@ def plan_fill(plan, sp):
                 qi = min(order, key=lambda q: len(build3.ALLQ[q][0])); order.remove(qi)
                 plan['quotes'][k] = [[qi, 0]]
                 plan['flm'][k] = round(min(max((s - 40) * 0.62, 4), 75), 1)   # divider + quote set lower in the free space
+            continue
+        if s >= 45 and not plan.get('note') and k not in ('newsletter', 'wog', 'faq'):
+            plan['note'] = k; plan['flw'][k] = 20      # the client's note to readers, in place of a quote
             continue
         if s >= 72 and order:
             qi = next((q for q in order if src.get(q) != k), None)

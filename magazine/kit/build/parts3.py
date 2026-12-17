@@ -78,7 +78,7 @@ def _oct(w, h, c, x, y):
     return f'M{x + c},{y} H{x + w - c} L{x + w},{y + c} V{y + h - c} L{x + w - c},{y + h} H{x + c} L{x},{y + h - c} V{y + c} Z'
 
 
-def quote_box(text, by, H, photo, style, uid, W=347.5, fs=23.0):
+def quote_box(text, by, H, photo, style, uid, W=347.5, fs=23.0, printbw=False):
     plain = re.sub('<[^>]+>', '', text + (' — ' + by if by else '')).replace('\ufdfa', 'xx')
     n = len(plain)
     bw = W - 58.6
@@ -112,6 +112,10 @@ def quote_box(text, by, H, photo, style, uid, W=347.5, fs=23.0):
         bx = 22
         bw = W - 6 - 44
         bub = f'<rect x="{bx}" y="{by_:.2f}" width="{bw}" height="{bh:.2f}" rx="12" fill="#000" fill-opacity=".40" stroke="#fff" stroke-width="1"/>'
+    if printbw:   # print file: white, no photo behind the quote; the bubble shape stays as a thin black line
+        body = ''
+        bub = bub.replace('fill="#000"', 'fill="#fff"').replace('stroke="#fff"', 'stroke="#1d1d1b"').replace('stroke-opacity=".8"', 'stroke-opacity="1"').replace('fill-opacity=".58"', 'fill-opacity="1"')
+        uid = uid + 'bw'
     cap = f'<span class="qby">— {by}</span>' if by else ''
     mm = lambda v: f'{v * PT:.2f}mm'
     import base64, io, os
@@ -124,5 +128,5 @@ def quote_box(text, by, H, photo, style, uid, W=347.5, fs=23.0):
     data = 'data:image/jpeg;base64,' + open(cache).read()
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><defs>{defs}</defs>{body.replace(photo, data)}{bub}</svg>'
     open(f'/home/claude/mag/build/v3assets/q/{uid}.svg', 'w').write(svg)
-    return (f'<div class="qbox" style="width:{mm(W)};height:{mm(H)}"><img src="v3assets/q/{uid}.svg" style="display:block;width:{mm(W)};height:{mm(H)}" alt="">'
+    return (f'<div class="qbox{" qbw" if printbw else ""}" style="width:{mm(W)};height:{mm(H)}"><img src="v3assets/q/{uid}.svg" style="display:block;width:{mm(W)};height:{mm(H)}" alt="">'
             f'<div class="qtx" style="left:{mm(bx + 14)};top:{mm(by_ + 10)};width:{mm(bw - 28)};height:{mm(bh - 20)};font-size:{fs:.1f}pt"><div>{text}{cap}</div></div></div>')

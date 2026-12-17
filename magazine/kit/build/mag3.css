@@ -455,3 +455,16 @@ h3.nh{clear:both}
 .jubB .covgrid img{box-shadow:none!important;border:none!important;outline:none!important;background:none!important;padding:0!important}
 .jubB .covgrid figure{background:none!important;box-shadow:none!important;border:none!important}
 .jubB .spr{height:36mm!important}
+/* ===== V0.02 (client changes, 17 Dec) ===== */
+/* note to readers, in place of a quote */
+.inote{margin:4mm 6mm 0;padding:6mm 8mm;border:.8pt solid #464276;border-radius:3mm;text-align:center;break-inside:avoid}
+.inote p{font:italic 400 12pt/1.5 CanelaText,serif!important;color:#1d1d1b;margin:0!important;text-align:center!important}
+/* photos of people (interviewee, writer) */
+.pics.person{width:40mm}
+.pics.person img{width:100%;max-height:56mm;object-fit:cover;object-position:50% 20%;border-radius:2mm}
+/* print (B/W) file: every page and every quote on white */
+.printbw .toc,.printbw .full.toc{background:#fff!important}
+.printbw .toc *{color:#1d1d1b!important}
+.printbw .toc img{filter:invert(1) grayscale(1)}
+.qbw .qtx{color:#1d1d1b!important;text-shadow:none!important}
+.qbw .qtx .qby{color:#1d1d1b!important}

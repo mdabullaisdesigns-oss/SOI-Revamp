@@ -4,6 +4,8 @@ import parts3 as P
 
 W = '/home/claude/mag/build/'
 A = json.load(open(W + 'content.json'))
+import issue_changes as IC          # the client's changes for this issue (V0.02)
+A = A[:1] + IC.apply(A[1:])
 for a in A:
     for k in ('title', 'sub'):
         if a.get(k):
@@ -187,6 +189,8 @@ def para(b, aid, img, first=False):
             return ''.join(f'<figure class="nph arch"><img src="{img}d{k}.jpg" alt=""></figure>' if k in NARCH else f'<figure class="nph{" wide" if k in NWIDE else ""}">{NPH}<img src="{img}d{k}.jpg" alt=""></figure>' for k in n)
         if aid == 'dua':
             return '<div class="prow">' + ''.join(f'<img src="{img}d{k}.jpg" alt="">' for k in n) + '</div>'
+        if b.get('cls') == 'person':
+            return '<div class="pics person">' + ''.join(f'<img src="{img}d{k}.jpg" alt="">' for k in n) + '</div>'
         cls = 'covers' if len(n) > 2 else 'pics'
         return f'<div class="{cls}">' + ''.join(f'<img src="{img}d{k}.jpg" alt="">' for k in n) + '</div>'
     h = b['h']
@@ -229,7 +233,7 @@ def header(a):
     if aid == 'love':
         return (f'<header id="{aid}" class="gp"><h1 class="tk">TOWARDS GLOBAL PEACE</h1>{P.divider("#464276")}'
                 f'<div class="gpi"><p>{PEACE_INTRO}</p><img class="dove" src="v3assets/dove.svg" alt=""></div><img class="ornd" src="v3assets/orn_divider_black.svg" alt="">'
-                f'<h2 class="t">The Power of Love</h2></header>')
+                f'<h2 class="t">{a['title']}</h2></header>')
     if aid == 'newsletter':
         return (f'<header id="{aid}" class="nwh"><h1>CPS NEWSLETTER</h1>'
                 f'<div class="note"><img class="notebg" src="v3assets/news_note.svg" alt=""><span>Note: Kindly open the magazine in a PDF reader for the links to be clickable</span></div></header>')
@@ -324,6 +328,9 @@ def article(a, plan, ctx):
                 s = s + f'<div class="tail" id="tail-{aid}"></div>'
         out.append(s)
     extra = ''
+    if plan.get('note') == aid:
+        extra += (f'<img class="flourish" src="{ctx["fl"]}" style="width:20mm" alt="">'
+                  f'<div class="inote"><p>{IC.NOTE}</p></div><div class="tail" id="qend-{aid}"></div>')
     for v in plan.get('quotes', {}).get(aid, []):
         qi, h = v[0], v[1]
         q, by = ALLQ[qi]
@@ -337,7 +344,7 @@ def article(a, plan, ctx):
         asp = _I.open(W + f'img/col/{ph}.jpg').size; asp = asp[0] / asp[1]
         qw = min(347.5, h * asp); qh = qw / asp          # the whole photo, never cropped
         fl = '' if aid in plan.get('qnofl', []) else f'<img class="flourish" src="{ctx["fl"]}" style="width:{plan.get("flw", {}).get(aid, 20)}mm" alt="">'
-        extra += fl + P.quote_box(q, by, qh, ctx['img'] + ph + '.jpg', st, f'{aid}{ctx["qn"]}', W=qw)
+        extra += fl + P.quote_box(q, by, qh, ctx['img'] + ph + '.jpg', st, f'{aid}{ctx["qn"]}', W=qw, printbw=plan.get('print', False))
         extra += f'<div class="tail" id="qend-{aid}"></div>'
         ctx['qn'] += 1
     if not extra and aid not in ('newsletter',):
@@ -382,7 +389,7 @@ def contents(plan):
     td = dict(TOC)
     for aid, t in [(i, td[i]) for i in order if i in td]:
         n = pages.get(aid)
-        rows += f'<li><a href="#{aid}"><span class="pl"><img class="plus" src="v3assets/toc_plus.svg" alt=""></span><span class="tt">{H.escape(t.upper())}</span><span class="pn">{(f"{n:02d}" if n else "00")}</span></a></li>'
+        rows += f'<li><a href="#{"jubilee2" if aid == "jubilee" else aid}"><span class="pl"><img class="plus" src="v3assets/toc_plus.svg" alt=""></span><span class="tt">{H.escape(t.upper())}</span><span class="pn">{(f"{n:02d}" if n else "00")}</span></a></li>'
     return (f'<section class="full toc" id="contents"><h1>CONTENTs</h1><img class="tocorn" src="v3assets/toc_divider.svg" alt="">'
             f'<div class="hint">(Click on a topic to read the corresponding article.)</div><ol>{rows}</ol></section>')
 
@@ -395,13 +402,16 @@ STARG = ('<pattern id="starg" width="20" height="20" patternUnits="userSpaceOnUs
          '<rect x="5" y="5" width="10" height="10"/><rect x="5" y="5" width="10" height="10" transform="rotate(45 10 10)"/></g></pattern>')
 
 
+PRINT = [False]
+
+
 def jubilee(mode):
     """Two-page opener for the 50th year of Al-Risala. Page 1 uses the owner's artwork (img/col/jubilee_art.*) when present."""
     j = A[0]
     img = 'img/col/'
     paras = ''.join('<p>' + b['h'] + '</p>' for b in j['body'])
     covers = ''.join(f'<figure><img src="{img}d{k}.jpg" alt=""></figure>' for k in (2, 3, 4, 5, 6, 7))
-    art = next((f for f in sorted(glob.glob(W + 'img/col/jubilee_art.*'))), None)
+    art = W + 'img/col/' + ('jubilee_art_print.jpg' if PRINT[0] else 'jubilee_art.jpg')
     if art:
         p1 = (f'<section class="full jubA art" id="jubilee"><img class="jart" src="img/col/{os.path.basename(art)}" alt="">'
               '<div class="jtop"><div class="kick">Celebrating</div><div class="jname">Fifty Years of <em>Al-Risala</em></div>'
@@ -423,26 +433,29 @@ def jubilee(mode):
 <div class="covgrid">{covers}</div>
 <img class="bq" src="img/col/jub_bouquet.png" alt="">
 </section>'''
-    return p1 + p2
+    return p1, p2.replace('<section class="full jubB">', '<section class="full jubB" id="jubilee2">', 1)
 
 
 def build(plan, mode='col'):
     ctx = {'qn': 0, 'bl': 0, 'img': 'img/col/' if mode == 'col' else 'img/', 'fl': 'v3assets/flourish_dt.png' if mode == 'col' else 'orn/flourish.png'}
-    out = [placeholder('notice'), placeholder('mast'), contents(plan)]
+    PRINT[0] = bool(plan.get('print'))
+    jA, jB = jubilee(mode)
+    # page 3: the 50 years of Al-Risala announcement (the Public Notice moves to the inside back cover)
+    out = [jA, placeholder('mast'), contents(plan)]
     for a in ordered():
         out.append(article(a, plan, ctx))
         if a['id'] == 'editorial':
             out.append(placeholder('infocus'))
         if a['id'] == 'purpose':
-            out.append(jubilee(mode))
+            out.append(jB)
         for qi in []:
             q, by = ALLQ[qi]
             st = QSTYLE[ctx['qn'] % len(QSTYLE)]
             out.append('<section class="qpage">' + P.quote_box(q, by, 495, ctx['img'] + QPHOTO[ctx['qn'] % len(QPHOTO)] + '.jpg', st, f'fq{ctx["qn"]}') + '</section>')
             ctx['qn'] += 1
-    ids = [f'tail-{a["id"]}' for a in A[1:]] + ['news-start', 'news-end', 'ph-notice', 'ph-mast', 'ph-infocus', 'contents', 'jubilee'] + [f'qend-{k}' for k in plan.get('quotes', {})]
+    ids = [f'tail-{a["id"]}' for a in A[1:]] + ['news-start', 'news-end', 'ph-mast', 'ph-infocus', 'contents', 'jubilee', 'jubilee2'] + [f'qend-{k}' for k in plan.get('quotes', {})]
     ids = list(ids) + [f'sep{n}' for n in range(1, 40)] + [f'bl-{a["id"]}-{j}' for a in A[1:] for j in range(len(a.get('blurbs') or []))]
     out.append('<div class="idx">' + ''.join(f'<a href="#{i}">.</a>' for i in ids) + '</div>')
     css = open(W + 'mag3.css').read()
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Spirit of Islam</title><style>{css}</style></head>
-<body class="{mode}">{"".join(out)}</body></html>'''
+<body class="{mode}{' printbw' if plan.get('print') else ''}">{"".join(out)}</body></html>'''
