@@ -468,3 +468,25 @@ h3.nh{clear:both}
 .printbw .toc img{filter:invert(1) grayscale(1)}
 .qbw .qtx{color:#1d1d1b!important;text-shadow:none!important}
 .qbw .qtx .qby{color:#1d1d1b!important}
+/* ===== V0.03 ===== */
+/* quote text: no text-shadow (some PDF viewers draw it as a black block); a slightly darker bubble keeps contrast */
+.qtx{text-shadow:none!important}
+/* question flower sits on the first line */
+p.qq::before{top:.95mm!important}
+/* the note to readers */
+.inote{margin-left:8mm!important;margin-right:8mm!important;padding:7mm 9mm!important}
+.flourish{max-width:32mm!important}
+/* contents: use the whole page */
+.toc{display:flex;flex-direction:column;padding-top:16mm!important;padding-bottom:12mm!important}
+.toc .hint{margin-bottom:9mm!important}
+.toc ol{flex:1;display:flex;flex-direction:column;justify-content:space-between;max-height:128mm}
+.toc a{padding:0!important}
+.toc .tstars{text-align:center;font:700 26pt JUST,sans-serif;letter-spacing:.12em;margin-top:auto;padding-bottom:2mm;line-height:1}
+.printbw .toc .tstars{color:#1d1d1b}
+.toc{box-sizing:border-box}
+.jubB .bq{width:auto!important;height:48mm;margin:2mm auto 0!important;opacity:1!important}
+.jubB .covgrid{margin-top:4mm!important;gap:5mm 7mm!important}
+.jubB .covgrid img{max-height:40mm!important}
+.jubB .bq{height:42mm!important;margin-top:3mm!important}
+.jubB .jtext p{margin-bottom:2.2mm!important}
+.full{width:148.4mm!important}

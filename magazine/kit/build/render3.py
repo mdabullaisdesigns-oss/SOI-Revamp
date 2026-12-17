@@ -136,7 +136,7 @@ def compose(src, out, bleed, bw=False):
                 if bleed: p.draw_rect(p.rect, color=None, fill=(0x94 / 255, 0xB5 / 255, 0xF0 / 255))
                 p.show_pdf_page(trim, nfpdf, 0)
                 p.draw_rect(fz.Rect(185, 505, 235, 552) + (B, B, B, B), color=None, fill=(0x94 / 255, 0xB5 / 255, 0xF0 / 255))
-            p.show_pdf_page(trim, s, i)
+            p.show_pdf_page(trim, s, i, keep_proportion=False)
             for dr in s[i].get_drawings():
                 r = dr['rect']
                 if dr['type'] == 's' and r.y0 < -5:
@@ -341,7 +341,10 @@ def plan_fill(plan, sp):
                 plan['flm'][k] = round(min(max((s - 40) * 0.62, 4), 75), 1)   # divider + quote set lower in the free space
             continue
         if s >= 45 and not plan.get('note') and k not in ('newsletter', 'wog', 'faq'):
-            plan['note'] = k; plan['flw'][k] = 20      # the client's note to readers, in place of a quote
+            plan['note'] = k      # the client's note to readers, in place of a quote: ornament, gap, note, spread evenly
+            fw = min(32, max(22, (s - 55) * 0.5)); plan['flw'][k] = round(fw, 1)
+            gap = max(4, (s - fw * FLR - 48) / 3)
+            plan['flm'][k] = round(min(gap, 28), 1)
             continue
         if s >= 72 and order:
             qi = next((q for q in order if src.get(q) != k), None)
@@ -366,8 +369,8 @@ def plan_fill(plan, sp):
                 plan['flw'][k] = fw
                 continue
         # no quote: the ornament a little larger and set lower, in the middle of the upper part of the free space
-        fw = min(28, (s - 14) / FLR)
+        fw = min(32, (s - 14) / FLR)
         if fw < 12: plan['nofl'].append(k); continue
         plan['flw'][k] = round(fw, 1)
-        plan['flm'][k] = round(min(max((s - fw * FLR - 6) / 2, 3), 22), 1)   # centred in the free space
+        plan['flm'][k] = round(min(max((s - fw * FLR - 6) / 2 + 2, 3), 30), 1)   # centred in the free space, a little lower
     return plan

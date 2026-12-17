@@ -96,15 +96,15 @@ def quote_box(text, by, H, photo, style, uid, W=347.5, fs=23.0, printbw=False):
     if style == 'R':     # key frame + rounded bubble (p13, p17)
         defs = f'<clipPath id="c{uid}"><path d="{_key(W, H)}"/></clipPath>'
         body = img     # no outer border (owner, 16 Dec)
-        bub = f'<rect x="{bx}" y="{by_:.2f}" width="{bw}" height="{bh:.2f}" rx="12" ry="12" fill="#000" fill-opacity=".58" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>'
+        bub = f'<rect x="{bx}" y="{by_:.2f}" width="{bw}" height="{bh:.2f}" rx="12" ry="12" fill="#000" fill-opacity=".62" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>'
     elif style == 'K':   # key-shaped photo, key-shaped bubble (p11)
         defs = f'<clipPath id="c{uid}"><path d="{_key(W, H)}"/></clipPath>'
         body = img
-        bub = f'<path d="{_key(bw + 2, bh, bx - 1, by_)}" fill="#000" fill-opacity=".58" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>'
+        bub = f'<path d="{_key(bw + 2, bh, bx - 1, by_)}" fill="#000" fill-opacity=".62" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>'
     elif style == 'O':   # key frame + octagon bubble (p50)
         defs = f'<clipPath id="c{uid}"><path d="{_key(W, H)}"/></clipPath>'
         body = img
-        bub = f'<path d="{_oct(bw, bh, 12, bx, by_)}" fill="#000" fill-opacity=".58" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>'
+        bub = f'<path d="{_oct(bw, bh, 12, bx, by_)}" fill="#000" fill-opacity=".62" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>'
     else:                # 'S' rounded photo with drop shadow + rounded bubble outline (p29)
         defs = f'<clipPath id="c{uid}"><rect x="0" y="0" width="{W - 6}" height="{H - 6}" rx="14" ry="14"/></clipPath>'
         body = (f'<rect x="6" y="6" width="{W - 6}" height="{H - 6}" rx="14" fill="#1d1c1b" fill-opacity=".35"/>'
@@ -114,7 +114,7 @@ def quote_box(text, by, H, photo, style, uid, W=347.5, fs=23.0, printbw=False):
         bub = f'<rect x="{bx}" y="{by_:.2f}" width="{bw}" height="{bh:.2f}" rx="12" fill="#000" fill-opacity=".40" stroke="#fff" stroke-width="1"/>'
     if printbw:   # print file: white, no photo behind the quote; the bubble shape stays as a thin black line
         body = ''
-        bub = bub.replace('fill="#000"', 'fill="#fff"').replace('stroke="#fff"', 'stroke="#1d1d1b"').replace('stroke-opacity=".8"', 'stroke-opacity="1"').replace('fill-opacity=".58"', 'fill-opacity="1"')
+        bub = bub.replace('fill="#000"', 'fill="#fff"').replace('stroke="#fff"', 'stroke="#1d1d1b"').replace('stroke-opacity=".8"', 'stroke-opacity="1"').replace('fill-opacity=".62"', 'fill-opacity="1"')
         uid = uid + 'bw'
     cap = f'<span class="qby">— {by}</span>' if by else ''
     mm = lambda v: f'{v * PT:.2f}mm'

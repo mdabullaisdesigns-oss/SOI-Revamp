@@ -329,8 +329,9 @@ def article(a, plan, ctx):
         out.append(s)
     extra = ''
     if plan.get('note') == aid:
-        extra += (f'<img class="flourish" src="{ctx["fl"]}" style="width:20mm" alt="">'
-                  f'<div class="inote"><p>{IC.NOTE}</p></div><div class="tail" id="qend-{aid}"></div>')
+        g = plan.get('flm', {}).get(aid, 8)
+        extra += (f'<img class="flourish" src="{ctx["fl"]}" style="width:{plan.get("flw", {}).get(aid, 26)}mm;margin-top:{g}mm" alt="">'
+                  f'<div class="inote" style="margin-top:{g}mm"><p>{IC.NOTE}</p></div><div class="tail" id="qend-{aid}"></div>')
     for v in plan.get('quotes', {}).get(aid, []):
         qi, h = v[0], v[1]
         q, by = ALLQ[qi]
@@ -391,7 +392,7 @@ def contents(plan):
         n = pages.get(aid)
         rows += f'<li><a href="#{"jubilee2" if aid == "jubilee" else aid}"><span class="pl"><img class="plus" src="v3assets/toc_plus.svg" alt=""></span><span class="tt">{H.escape(t.upper())}</span><span class="pn">{(f"{n:02d}" if n else "00")}</span></a></li>'
     return (f'<section class="full toc" id="contents"><h1>CONTENTs</h1><img class="tocorn" src="v3assets/toc_divider.svg" alt="">'
-            f'<div class="hint">(Click on a topic to read the corresponding article.)</div><ol>{rows}</ol></section>')
+            f'<div class="hint">(Click on a topic to read the corresponding article.)</div><ol>{rows}</ol><div class="tstars">***</div></section>')
 
 
 STAR = ('<pattern id="star" width="24" height="24" patternUnits="userSpaceOnUse"><g fill="none" stroke="#d9cfb8" stroke-width=".6">'
@@ -431,7 +432,7 @@ def jubilee(mode):
 <h1 class="jt">FIVE DECADES IN PRINT</h1><div class="jyrs2">1976 <i></i> 2026</div>
 <div class="jtext">{paras}</div>
 <div class="covgrid">{covers}</div>
-<img class="bq" src="img/col/jub_bouquet.png" alt="">
+<img class="bq" src="img/col/jub_wreath.png" alt="">
 </section>'''
     return p1, p2.replace('<section class="full jubB">', '<section class="full jubB" id="jubilee2">', 1)
 

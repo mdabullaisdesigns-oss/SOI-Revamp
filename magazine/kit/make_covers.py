@@ -2,10 +2,22 @@ import pymupdf as f
 from PIL import Image
 REF = '/mnt/user-data/uploads/05702b50-SOI_NOV_DEC_26_Magazine_file.pdf'
 U = '/home/claude/mag/build/fonts/user/'
-im = Image.open('clean.jpg'); W, H = im.size; mm = W / 308.7
-box = lambda x0, x1: (round(x0 * mm), round(6.35 * mm), round(x1 * mm), round(216.35 * mm))
-im.crop(box(6.35, 154.35)).save('photo_back.jpg', quality=93)
-im.crop(box(154.35, 302.35)).save('photo_front.jpg', quality=93)
+import os, sys
+def fit(src, dst, fx=0.5, fy=0.5):
+    """Crop a photo to the 148 x 210 cover shape around the focus point (fx, fy)."""
+    im = Image.open(src).convert('RGB'); W, H = im.size; r = 148 / 210
+    if W / H > r: w, h = round(H * r), H
+    else: w, h = W, round(W / r)
+    x = min(max(round(W * fx - w / 2), 0), W - w); y = min(max(round(H * fy - h / 2), 0), H - h)
+    im.crop((x, y, x + w, y + h)).save(dst, quality=93)
+if os.environ.get('COVER_FRONT'):
+    fit(os.environ['COVER_FRONT'], 'photo_front.jpg', float(os.environ.get('FX', .5)), float(os.environ.get('FY', .5)))
+    fit(os.environ['COVER_BACK'], 'photo_back.jpg', float(os.environ.get('BX', .5)), float(os.environ.get('BY', .5)))
+else:
+    im = Image.open('clean.jpg'); W, H = im.size; mm = W / 308.7
+    box = lambda x0, x1: (round(x0 * mm), round(6.35 * mm), round(x1 * mm), round(216.35 * mm))
+    im.crop(box(6.35, 154.35)).save('photo_back.jpg', quality=93)
+    im.crop(box(154.35, 302.35)).save('photo_front.jpg', quality=93)
 KIP = f.Font(fontfile=U + 'Kiprhany.ttf')
 
 def centered(p, text, rect, size):
