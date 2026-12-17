@@ -102,7 +102,10 @@ for y in (515.17, 550.82):
 marks(p)
 p.set_trimbox(TRIM); p.set_bleedbox(TRIM)
 q = o.new_page(width=SW, height=SH)              # inner spread from the previous issue, also cut to the trim
-q.show_pdf_page(TRIM, s, 1, clip=s[1].trimbox)
+# inner spread: inside front (left) + inside back = Public Notice (right), as in the colour magazine file
+MAG = f.open('/home/claude/mag/build/COL21.pdf')
+q.show_pdf_page(f.Rect(TRIM.x0, TRIM.y0, TRIM.x0 + half, TRIM.y1), MAG, 1)
+q.show_pdf_page(f.Rect(TRIM.x0 + half, TRIM.y0, TRIM.x1, TRIM.y1), MAG, MAG.page_count - 2)
 marks(q)
 q.set_trimbox(TRIM); q.set_bleedbox(TRIM)
 o.save('colour.pdf', garbage=3, deflate=True)
