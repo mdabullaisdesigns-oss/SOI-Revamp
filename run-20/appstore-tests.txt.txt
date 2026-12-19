@@ -1,0 +1,10 @@
+Test Case '-[SOIUITests.AppStoreShots testAppStoreSet]' started.
+Test Case '-[SOIUITests.AppStoreShots testAppStoreSet]' passed (180.366 seconds).
+Test Suite 'AppStoreShots' passed at 2026-12-19 11:02:46.632.
+Test Suite 'SOIUITests.xctest' passed at 2026-12-19 11:02:46.632.
+Test Suite 'Selected tests' passed at 2026-12-19 11:02:46.633.
+Test Case '-[SOIUITests.AppStoreShots testAppStoreSet]' started.
+Test Case '-[SOIUITests.AppStoreShots testAppStoreSet]' passed (149.713 seconds).
+Test Suite 'AppStoreShots' passed at 2026-12-19 11:07:12.708.
+Test Suite 'SOIUITests.xctest' passed at 2026-12-19 11:07:12.708.
+Test Suite 'Selected tests' passed at 2026-12-19 11:07:12.709.
