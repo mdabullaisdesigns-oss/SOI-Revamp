@@ -21,7 +21,7 @@ import 'home_sections.dart';
 import 'quote_spot.dart';
 import 'your_reading.dart';
 
-/// Lines under "Assalamu alaikum" (GREET in app/src/screens.js); the heading already says good morning or evening.
+/// Lines under the "Welcome to Spiritual Living" heading (GREET in app/src/screens.js), picked by the time of day.
 const greetLines = {
   Tod.dawn: [
     'Start the day with one good thought.',
@@ -279,8 +279,6 @@ class Sky extends StatelessWidget {
     Tod.night: ([Color(0xFF0B1E27), Color(0xFF173A48), Color(0xFF204E60)], [0.0, .70, 1.0]),
   };
 
-  static const _part = {Tod.dawn: 'Good morning', Tod.day: 'Good afternoon', Tod.eve: 'Good evening', Tod.night: 'Good night'};
-
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
@@ -306,16 +304,19 @@ class Sky extends StatelessWidget {
                     style: jakarta(12, w: FontWeight.w500, c: Colors.white.withValues(alpha: .85), ls: 12 * .06),
                   ),
                   const SizedBox(height: 8),
+                  // the client's line: "Welcome to" small, "Spiritual Living" as the heading
                   Semantics(
                     header: true,
+                    label: 'Welcome to Spiritual Living',
+                    excludeSemantics: true,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('${_part[tod]},', style: jakarta(17, c: Colors.white.withValues(alpha: .85))),
+                        Text('Welcome to', style: jakarta(17, c: Colors.white.withValues(alpha: .85))),
                         const SizedBox(height: 4),
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 270),
-                          child: Text('Assalamu alaikum', style: cita(34, h: 1.08, c: Colors.white)),
+                          child: Text('Spiritual Living', style: cita(34, h: 1.08, c: Colors.white)),
                         ),
                       ],
                     ),
