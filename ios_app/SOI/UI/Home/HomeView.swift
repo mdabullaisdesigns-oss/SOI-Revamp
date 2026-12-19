@@ -1,7 +1,7 @@
 import SwiftUI
 import TipKit
 
-/// Lines under "Assalamu alaikum"; the heading already says good morning or evening.
+/// Lines under "Welcome to Spiritual Living", picked for the time of day.
 private let greetLines: [TimeOfDay: [String]] = [
     .dawn: [
         "Start the day with one good thought.",
@@ -197,8 +197,8 @@ struct Sky: View {
                 .tracking(0.72)
                 .foregroundStyle(.white.opacity(0.85))
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(tod.greeting),").font(.jakarta(17, relativeTo: .headline)).foregroundStyle(.white.opacity(0.85))
-                Text("Assalamu alaikum").font(.cita(34, relativeTo: .largeTitle)).foregroundStyle(.white)
+                Text("Welcome to").font(.jakarta(17, relativeTo: .headline)).foregroundStyle(.white.opacity(0.85))
+                Text("Spiritual Living").font(.cita(34, relativeTo: .largeTitle)).foregroundStyle(.white)
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)

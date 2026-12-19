@@ -18,7 +18,7 @@ final class ScreenshotTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-SOI_UITEST", "YES", "-SOI_NOW", time, "-SOI_SEED", seed ? "YES" : "NO", "-SOI_DARK", dark ? "YES" : "NO"] + extra
         app.launch()
-        let mark = waitFor?(app) ?? app.staticTexts["Assalamu alaikum"]
+        let mark = waitFor?(app) ?? app.staticTexts["Spiritual Living"]
         XCTAssertTrue(mark.waitForExistence(timeout: 25))
         sleep(2) // let the photos fade in
         return app
@@ -280,7 +280,7 @@ final class ScreenshotTests: XCTestCase {
         // portrait: turning the simulator here would turn the pictures of the tests after it
         // (the App Store set has the landscape pictures)
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the sidebar is for iPad")
-        let app = launch("2026-12-12T08:30:00", extra: ["-SOI_PLAYING", "YES"], waitFor: { $0.staticTexts["Assalamu alaikum"].firstMatch })
+        let app = launch("2026-12-12T08:30:00", extra: ["-SOI_PLAYING", "YES"], waitFor: { $0.staticTexts["Spiritual Living"].firstMatch })
         shot("\(idiom)-p6-01-split-home")
         // the sidebar rows: tapped by their place, as a finger would
         for (name, file) in [("Archive", "p6-02-split-archive"), ("Quotes", "p6-03-split-quotes")] {

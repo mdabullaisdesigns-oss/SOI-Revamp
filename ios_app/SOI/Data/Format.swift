@@ -24,14 +24,5 @@ enum TimeOfDay: Sendable {
         self = h < 5 ? .night : h < 12 ? .dawn : h < 17 ? .day : h < 20 ? .eve : .night
     }
 
-    var greeting: String {
-        switch self {
-        case .dawn: "Good morning"
-        case .day: "Good afternoon"
-        case .eve: "Good evening"
-        case .night: "Good night"
-        }
-    }
-
     var isDark: Bool { self == .eve || self == .night }
 }
